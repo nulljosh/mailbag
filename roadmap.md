@@ -12,3 +12,8 @@
 
 ## Ingested 2026-11-13
 - [ ] Note: "Mailbag ?". Report its review status. Last known (root roadmap, 2026-11-08): waiting on Apple. Could not re-pull today: the asc API is blocked by an unaccepted Apple agreement (see vault blocked-on-joshua.md).
+
+## Ingested 2026-11-16
+- [ ] (Note "Mailbag") Trouble with Apple submissions, even though it works fine on our Mac (used 5-10+ times).
+- [ ] (Mailbag) GitHub repo is a mess: markdowns need a folder, etc.
+- [ ] (Mailbag) Better organization into more folders, e.g. Claude links go in a Claude folder. Automatically address some mail, given user consent. It should also ingest notes from the Mac into the wiki.
