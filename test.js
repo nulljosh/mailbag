@@ -124,6 +124,28 @@ console.log('smart folders: ok');
 }
 console.log('iCloud smart folders: ok');
 
+// Gmail over IMAP: archive goes to All Mail and delete to Trash, found by flag even when localized
+{
+  const cmds = [];
+  const client = {
+    async cmd(c) {
+      cmds.push(c);
+      if (c.startsWith('LIST')) return ['* LIST (\\HasNoChildren) "/" "INBOX"', '* LIST (\\All \\HasNoChildren) "/" "[Google Mail]/All Mail"', '* LIST (\\HasNoChildren \\Trash) "/" "[Google Mail]/Bin"', 'a1 OK'];
+      return ['a1 OK'];
+    },
+    async quit() {},
+  };
+  const action = runInNewContext(source + '\n;imapLogin = async () => client; icloudAction;', { client });
+  await action({ gmail: true }, { messageId: '5', action: 'archive' });
+  await action({ gmail: true }, { messageId: '6', action: 'delete' });
+  await action({}, { messageId: '7', action: 'archive' });
+  assert.ok(cmds.includes('UID MOVE 5 "[Google Mail]/All Mail"'));
+  assert.ok(cmds.includes('UID MOVE 6 "[Google Mail]/Bin"'));
+  assert.ok(cmds.includes('UID MOVE 7 "Archive"'));
+  assert.ok(!cmds.some((c) => c.includes('EXPUNGE')));
+}
+console.log('Gmail IMAP: ok');
+
 // LLM pass: only machine mail the rules left over may move; people and bad output are left alone
 {
   const ctx = runInNewContext(source + '\n;({ llmRefine });');

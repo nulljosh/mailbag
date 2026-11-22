@@ -130,8 +130,9 @@ enum Auth {
     static func demo() async throws -> String { try await token("auth/demo", body: nil) }
     static func mac() async throws -> String { try await token("auth/mac", body: nil) }
 
-    static func icloud(email: String, appPassword: String) async throws -> String {
-        try await token("auth/icloud", body: ["email": email, "appPassword": appPassword])
+    /// iCloud, or Gmail with a Google app password: both are plain IMAP on the server.
+    static func icloud(email: String, appPassword: String, gmail: Bool = false) async throws -> String {
+        try await token("auth/icloud", body: ["email": email, "appPassword": appPassword, "provider": gmail ? "gmail" : "icloud"])
     }
 
     private static func token(_ path: String, body: [String: String]?) async throws -> String {

@@ -361,8 +361,12 @@ class ImapClient {
   }
 }
 
-async function imapLogin(email, appPassword) {
-  const socket = connect({ hostname: IMAP_HOST, port: IMAP_PORT }, { secureTransport: "on" });
+// Gmail also signs in here, with a Google app password, so the native apps never hit
+// Google's "unverified app" OAuth screen. `gmail` is set by the sign-in form, so Workspace
+// addresses on their own domains work too.
+async function imapLogin({ email, appPassword, gmail }) {
+  const hostname = gmail ? "imap.gmail.com" : IMAP_HOST;
+  const socket = connect({ hostname, port: IMAP_PORT }, { secureTransport: "on" });
   const client = new ImapClient(socket);
   await client.readLine(); // server greeting
   await client.cmd(`LOGIN ${JSON.stringify(email)} ${JSON.stringify(appPassword)}`);
@@ -379,7 +383,7 @@ function parseImapHeaders(text) {
 }
 
 async function icloudList(session) {
-  const client = await imapLogin(session.email, session.appPassword);
+  const client = await imapLogin(session);
   try {
     const selectLines = await client.cmd("SELECT INBOX");
     const exists = Number((selectLines.find((l) => / EXISTS$/.test(l)) || "0 0").split(" ")[1]) || 0;
@@ -411,18 +415,34 @@ async function icloudList(session) {
   }
 }
 
+// Gmail has no "Archive" folder: archiving is a move to All Mail, and Trash is its own folder.
+// Their names are localized ("[Google Mail]/..."), so look them up by SPECIAL-USE flag.
+async function specialBox(client, flag, fallback) {
+  const lines = await client.cmd('LIST "" "*"');
+  const line = lines.find((l) => l.startsWith("* LIST") && l.includes(`\\${flag}`));
+  const m = line && line.match(/"([^"]+)"\s*$/);
+  return m ? m[1] : fallback;
+}
+const archiveBox = (session, client) => session.gmail ? specialBox(client, "All", "[Gmail]/All Mail") : "Archive";
+
 async function icloudAction(session, { messageId, action, listUnsubscribe, oneClick }) {
-  const client = await imapLogin(session.email, session.appPassword);
+  const client = await imapLogin(session);
   try {
     await client.cmd("SELECT INBOX");
     if (action === "unsubscribe") {
       const ok = listUnsubscribe ? await unsubscribe(listUnsubscribe, oneClick) : false;
-      const archived = await client.cmd(`UID MOVE ${messageId} Archive`).then(() => true, () => false);
+      const box = JSON.stringify(await archiveBox(session, client));
+      const archived = await client.cmd(`UID MOVE ${messageId} ${box}`).then(() => true, () => false);
       return { unsubscribed: ok, archived };
     }
     if (action === "archive") {
-      await client.cmd(`UID MOVE ${messageId} Archive`);
+      await client.cmd(`UID MOVE ${messageId} ${JSON.stringify(await archiveBox(session, client))}`);
       return { archived: true };
+    }
+    if (action === "delete" && session.gmail) {
+      // In Gmail, \Deleted + EXPUNGE in INBOX only drops the Inbox label. Delete means Trash, as on the web.
+      await client.cmd(`UID MOVE ${messageId} ${JSON.stringify(await specialBox(client, "Trash", "[Gmail]/Trash"))}`);
+      return { deleted: true };
     }
     if (action === "delete") {
       await client.cmd(`UID STORE ${messageId} +FLAGS (\\Deleted)`);
@@ -440,7 +460,7 @@ async function icloudOrganize(session, items) {
   const organized = {};
   let failed = 0;
   if (!Object.keys(groups).length) return { organized, failed };
-  const client = await imapLogin(session.email, session.appPassword);
+  const client = await imapLogin(session);
   try {
     await client.cmd("SELECT INBOX");
     for (const [folder, ids] of Object.entries(groups)) {
@@ -643,16 +663,17 @@ export default {
     // iCloud (and any IMAP+app-password provider): no OAuth exists, so the form posts the
     // email + app-specific password directly. We verify by logging in once before storing.
     if (pathname === "/auth/icloud" && request.method === "POST") {
-      const { email, appPassword } = await request.json();
+      const { email, appPassword, provider } = await request.json();
+      const gmail = provider === "gmail";
       if (!email || !appPassword) return new Response("missing email or app password", { status: 400 });
       try {
-        const client = await imapLogin(email, appPassword);
+        const client = await imapLogin({ email, appPassword, gmail });
         await client.quit();
       } catch (e) {
-        return new Response(`icloud login failed: ${e}`, { status: 401 });
+        return new Response(`${gmail ? "Gmail" : "iCloud"} sign-in failed. Check the address and the app password. (${e})`, { status: 401 });
       }
       const id = crypto.randomUUID();
-      await putSession(env, id, { provider: "icloud", email, appPassword });
+      await putSession(env, id, { provider: "icloud", email, appPassword, gmail });
       return Response.json({ token: id });
     }
 

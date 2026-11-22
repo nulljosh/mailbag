@@ -8,20 +8,25 @@ private let aiNote = "To sort machine mail the rules cannot place, its sender, s
 
 struct SignInView: View {
     @EnvironmentObject var session: Session
-    @State private var showICloud = false
+    /// Which app-password form is open: "", "iCloud" or "Gmail".
+    @State private var imap = ""
     @State private var email = ""
     @State private var appPassword = ""
 
-    @ViewBuilder private var icloudFields: some View {
-        TextField("you@icloud.com", text: $email)
+    private func toggle(_ provider: String) { withAnimation { imap = imap == provider ? "" : provider } }
+
+    @ViewBuilder private var imapFields: some View {
+        let gmail = imap == "Gmail"
+        TextField(gmail ? "you@gmail.com" : "you@icloud.com", text: $email)
             .textContentType(.emailAddress)
             #if os(iOS)
             .keyboardType(.emailAddress).textInputAutocapitalization(.never)
             #endif
-        SecureField("App-specific password", text: $appPassword)
-        Link("How to make an app-specific password", destination: URL(string: "https://support.apple.com/en-us/102654")!)
+        SecureField(gmail ? "Google app password" : "App-specific password", text: $appPassword)
+        Link(gmail ? "How to make a Google app password" : "How to make an app-specific password",
+             destination: URL(string: gmail ? "https://support.google.com/accounts/answer/185833" : "https://support.apple.com/en-us/102654")!)
             .font(.mb(.footnote))
-        Button("Sign in to iCloud") { Task { await session.icloud(email: email, appPassword: appPassword) } }
+        Button("Sign in to \(imap)") { Task { await session.icloud(email: email, appPassword: appPassword, gmail: gmail) } }
             .disabled(email.isEmpty || appPassword.isEmpty)
     }
 
@@ -35,9 +40,9 @@ struct SignInView: View {
 
             VStack(spacing: 10) {
                 wide("Continue with Gmail", prominent: true) { session.gmail() }
-                wide("Continue with iCloud Mail") { withAnimation { showICloud.toggle() } }
-                if showICloud {
-                    VStack(spacing: 8) { icloudFields }.textFieldStyle(.roundedBorder).frame(width: 260).padding(.vertical, 4)
+                wide("Continue with iCloud Mail") { toggle("iCloud") }
+                if imap == "iCloud" {
+                    VStack(spacing: 8) { imapFields }.textFieldStyle(.roundedBorder).frame(width: 260).padding(.vertical, 4)
                 }
                 wide("Use Mail on this Mac") { Task { await session.macMail() } }
             }
@@ -82,9 +87,12 @@ struct SignInView: View {
                     Text(pitch).foregroundStyle(.secondary)
                 }
                 Section("Sign in") {
-                    Button("Continue with Gmail") { session.gmail() }
-                    Button("Continue with iCloud Mail") { withAnimation { showICloud.toggle() } }
-                    if showICloud { icloudFields }
+                    // ponytail: Gmail on iPhone and iPad signs in with an app password over IMAP, so it never
+                    // meets Google's "unverified app" screen. Back to session.gmail() once the OAuth app is verified.
+                    Button("Continue with Gmail") { toggle("Gmail") }
+                    if imap == "Gmail" { imapFields }
+                    Button("Continue with iCloud Mail") { toggle("iCloud") }
+                    if imap == "iCloud" { imapFields }
                 }
                 Section {
                     Button("Try the demo inbox") { Task { await session.demo() } }
