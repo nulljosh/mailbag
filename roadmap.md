@@ -17,3 +17,11 @@
 - [ ] (Note "Mailbag") Trouble with Apple submissions, even though it works fine on our Mac (used 5-10+ times).
 - [ ] (Mailbag) GitHub repo is a mess: markdowns need a folder, etc.
 - [ ] (Mailbag) Better organization into more folders, e.g. Claude links go in a Claude folder. Automatically address some mail, given user consent. It should also ingest notes from the Mac into the wiki.
+
+## Ingested 2026-11-23
+
+- [ ] **Mailbag**
+  - Screenshots (not yet read): `notes/attachments/2026-11-23/22799-1.png`
+- [ ] **Mailbag**: Mailbag
+  - Inspo
+  - Screenshots (not yet read): `notes/attachments/2026-11-23/22921-1.png`
