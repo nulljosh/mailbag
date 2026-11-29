@@ -1,9 +1,9 @@
-// Hero wall: Mailbag sorting, one card per folder. Sample mail (never anyone's real inbox) lands in the inbox, takes its
-// folder chip, files away and the folder count goes up. The People card shows mail from people staying put.
+// Hero: Mailbag sorting, one full-bleed inbox. Sample mail (never anyone's real inbox) lands in the inbox, takes its
+// folder chip, files away and the folder count goes up.
 (function () {
   var wall = document.getElementById('mwall'); if (!wall) return;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var n = innerWidth <= 560 ? 3 : innerWidth <= 900 ? 6 : 9;
+  var n = 1;
   var CARDS = [
     ['Receipts', 41, [['Apple', 'Your receipt from Apple'], ['Uber', 'Your Thursday evening trip'], ['Amazon', 'Your order has shipped']]],
     ['Travel', 12, [['Air Canada', 'Your boarding pass: YVR to SFO'], ['Airbnb', 'Your stay in Tofino is confirmed'], ['BC Ferries', 'Sailing reminder: 7:00 am']]],
@@ -26,7 +26,7 @@
     function add(m) {
       var r = el('div', 'mc-row'); r.appendChild(el('b', '', m[0])); r.appendChild(el('span', '', m[1]));
       r.appendChild(el('i', '', kind === 'unsub' ? 'Unsubscribe' : 'Inbox')); list.insertBefore(r, list.firstChild);
-      while (list.children.length > 3) list.removeChild(list.lastChild);
+      while (list.children.length > 2) list.removeChild(list.lastChild);
       return r;
     }
     function step() {
@@ -48,7 +48,7 @@
   })(CARDS[i % CARDS.length], i);
 })();
 
-// Hero parallax: the wall drifts at 0.45, the copy lifts at 0.2 and fades. Off under reduced motion.
+// Hero parallax: the inbox drifts at 0.45, the copy lifts at 0.2 and fades. Off under reduced motion.
 (function () {
   var bg = document.querySelector('.hero-bg'), copy = document.querySelector('.hero-copy');
   if (!bg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
