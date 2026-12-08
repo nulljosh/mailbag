@@ -56,4 +56,4 @@ The first Gmail clear put a TSI collections notice in Junk and two school emails
 
 ## The loop
 
-State: `docs/LOOP-HANDOFF.md`. Goal: QA the landing, iPhone and Mac apps with screenshots until A+, then ship the next store build with the new icon and fonts. Outlook waits on a personal Microsoft account.
+No loop is live. State: `docs/LOOP-HANDOFF.md`. Next: submit Mac 1.0.1 on 2026-12-14 or on Joshua's yes, watch the iPhone 1.0 review. Outlook waits on a personal Microsoft account.
