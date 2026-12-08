@@ -63,7 +63,7 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(JSON.stringify(performAction({ provider: 'demo' }, { action: 'archive' })), JSON.stringify({ demo: true, archived: true }));
 }
 
-// smart folders: seven boxes, real people stay in the inbox, nothing is deleted
+// smart folders: one box per kind, real people stay in the inbox, nothing is deleted
 {
   const calls = [];
   const fetchMock = async (url, opts = {}) => {
@@ -72,9 +72,32 @@ console.log('iCloud archive results and connection cleanup: ok');
     if (url.endsWith('/labels')) return { ok: true, json: async () => ({ id: 'L2' }) };
     return { ok: true, json: async () => ({}) };
   };
-  const ctx = runInNewContext(source + '\n;({ categorize, groupByFolder, gmailOrganize, FOLDERS });', { fetch: fetchMock });
+  const ctx = runInNewContext(source + '\n;({ categorize, groupByFolder, gmailOrganize, FOLDERS, scoreMessage, forClient, resortTarget, labelName });', { fetch: fetchMock });
   const mail = (from, subject, extra = {}) => ctx.categorize({ from, subject, snippet: '', listUnsubscribe: '', isJunk: false, ...extra });
-  assert.equal(ctx.FOLDERS.length, 7, 'seven boxes');
+  assert.equal(ctx.FOLDERS.length, 11);
+  for (const [from, subject, want] of [
+    ['RBC <catch@payments.interac.ca>', 'Your transfer was deposited', 'Money'],
+    ['Marthee <marthee.d@rbc.com>', 'Promotion update', 'Inbox'],
+    ['Claude <no-reply-x@mail.anthropic.com>', 'Your secure link to Claude is here', 'AI'],
+    ['Cloudflare <noreply@notify.cloudflare.com>', 'Your invoice is available', 'Receipts'],
+    ['Bot <notifications@github.com>', '[me/app] fix your receipt and 2FA', 'Dev'],
+    ['KPU <admissions.noreply@kpu.ca>', 'Next Steps', 'School'],
+    ['Teacher <jane.doe@kpu.ca>', 'Your essay', 'Inbox'],
+    ['craigslist <robot@craigslist.org>', '1 craigslist posting ready to renew', 'Accounts'],
+  ]) assert.equal(mail(from, subject), want, subject);
+  assert.notEqual(mail('RBC <alerts@rbc.com.evil.example>', 'Low balance'), 'Money', 'a lookalike is not a bank');
+  assert.equal(ctx.scoreMessage({ from: 'RBC Royal Bank <catch@payments.interac.ca>', subject: 'x', snippet: '' }).isJunk, false);
+  // apps up to 1.0.1 only know seven folders
+  const cats = (v) => Array.from(ctx.forClient([{ category: 'Money' }, { category: 'School' }, { category: 'Dev' }], v), m => m.category).join();
+  assert.equal(cats(undefined), 'Receipts,Inbox,Dev');
+  assert.equal(cats('2'), 'Money,School,Dev');
+  // old mail: people leave machine folders, unplaced machine mail stays, archived mail never turns into Junk
+  assert.equal(ctx.resortTarget({ from: 'Mom <m@shaw.example>', subject: 'x', category: 'Inbox' }, 'Receipts'), 'Archive');
+  assert.equal(ctx.resortTarget({ from: 'A <hello@a.example>', subject: 'x', category: 'Inbox' }, 'Junk'), null);
+  assert.equal(ctx.resortTarget({ category: 'Junk' }, undefined), null);
+  assert.equal(ctx.resortTarget({ category: 'AI' }, 'Junk'), 'AI');
+  assert.equal(ctx.labelName('School', { School: 'L9' }), 'School');
+  assert.equal(ctx.labelName('Dev', { Dev: 'L9' }), 'Mailbag/Dev');
   assert.equal(mail('GitHub <noreply@github.com>', 'Run failed'), 'Dev');
   assert.equal(mail('Stripe <receipts@stripe.com>', 'Your receipt from Acme'), 'Receipts');
   assert.equal(mail('Air Canada <noreply@aircanada.com>', 'Your boarding pass'), 'Travel');
@@ -101,7 +124,7 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(mail('Shop <orders@shop.example>', 'Your Shop order has been received!'), 'Receipts');
   assert.equal(mail('Jordi <a@creators.gumroad.com>', 'MacWhisper 15.2'), 'Newsletters');
   assert.equal(mail('Jeremy <sysadmin@myeducation.gov.bc.ca>', 'Online Fall Start-Up 2026'), 'Inbox');
-  assert.equal(mail('Google <no-reply@accounts.google.com>', 'Security alert for you@gmail.com'), 'Dev');
+  assert.equal(mail('Google <no-reply@accounts.google.com>', 'Security alert for you@gmail.com'), 'Accounts');
   assert.equal(mail('GitGuardian <security@getgitguardian.com>', 'Password exposed on GitHub'), 'Dev');
   assert.equal(mail('Bad <a@bad.example>', 'x', { isJunk: true }), 'Junk');
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.groupByFolder([{ messageId: 'a', category: 'Dev' }, { messageId: 'b', category: 'Inbox' }, { messageId: 'c', category: 'Dev' }]))), { Dev: ['a', 'c'] });

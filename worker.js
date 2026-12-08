@@ -84,20 +84,33 @@ function scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe }) {
   // Junk means it looks like a scam, not that it is bulk. A sender that offers an unsubscribe link and is not
   // pretending to be someone else is a promotion or a newsletter, however pushy. Scams rarely offer one.
   const bulk = !!listUnsubscribe && !mismatch;
-  return { score, reasons, isJunk: score >= 2 && !bulk && !KNOWN_SERVICES.test(fromDomain) };
+  return { score, reasons, isJunk: score >= 2 && !bulk && !KNOWN_SERVICES.test(fromDomain) && !BANKS.test(fromDomain) };
 }
 
-// --- smart folders: seven of them, one per kind of machine mail ---
+// --- smart folders: one per kind of machine mail ---
 // Mail from real people has no folder and stays in the inbox. Everything else gets filed, never deleted.
 const FOLDER_PARENT = "Mailbag";
-const FOLDERS = ["Receipts", "Travel", "Dev", "Newsletters", "Social", "Promotions", "Junk"];
-const DEV = /(?:github|gitlab|vercel|sentry|cloudflare|supabase|netlify|npmjs|circleci|atlassian|linear|appstoreconnect|itunesconnect|developer\.apple|testflight|twilio|kaggle|apify|getgitguardian)\./i;
-const DEV_WORDS = /\b(build (?:failed|succeeded)|deploy(?:ment)?|pull request|workflow run|app store connect|testflight|new sign-in|your [^.]{1,60} submission|uploaded build|available to test|invited you to test|webhook|security alert)\b/i;
-const RECEIPT = /\b(receipts?|invoices?|your order|order confirmation|payment|statement|billing|renewal|charged|bill is ready|order (?:has been )?(?:received|confirmed|shipped))\b/i;
+const FOLDERS = ["Receipts", "Money", "Travel", "School", "Dev", "AI", "Accounts", "Newsletters", "Social", "Promotions", "Junk"];
+// Apps up to 1.0.1 only know the first seven folders and would archive the rest, so without v=2 they get the nearest old one.
+const OLD_FOLDER = { Money: "Receipts", AI: "Dev", Accounts: "Dev", School: "Inbox" };
+const forClient = (items, v) => (Number(v) >= 2 ? items : items.map((m) => ({ ...m, category: OLD_FOLDER[m.category] || m.category })));
+// These match the end of the domain, so rbc.com.evil.example is not a bank.
+const site = (list) => new RegExp(`(?:^|\\.)(?:${list})$`, "i");
+const BANKS = site("rbc\\.com|interac\\.ca|td\\.com|bmo\\.com|cibc\\.com|scotiabank\\.com|tangerine\\.ca|vancity\\.com|wealthsimple\\.com|questrade\\.com|interactivebrokers\\.com|alpaca\\.markets|coinbase\\.com|kraken\\.com|chase\\.com|wise\\.com");
+const AI_SITES = site("anthropic\\.com|claude\\.(?:ai|com)|openai\\.com|ollama\\.com|elevenlabs\\.io|moonshot\\.ai|mistral\\.ai|perplexity\\.ai|groq\\.com?|huggingface\\.co|midjourney\\.com");
+// Not a machine sign by itself: teachers and classmates write from these domains too.
+const SCHOOLS = site("edu|edu\\.[a-z]{2}|ac\\.[a-z]{2}|sd\\d+\\.bc\\.ca|kpu\\.ca|ubc\\.ca|sfu\\.ca|bcit\\.ca|educationplannerbc\\.ca|registerbc\\.ca|schoolcashonline\\.com");
+const ACCOUNT_WORDS = /\b(security alert|new (?:sign-?in|login|device)|(?:verification|security|login|sign-in) code|password (?:reset|changed|was changed)|reset your password|(?:verify|confirm) your e-?mail|2fa|two-factor|two-step|2-step verification|passkey|your \w+ password|password change|signed in to your|successful (?:social +)?log-?in|verify your identity|recovery token|google account data|posting ready to renew)\b/i;
+// A bill from a dev or AI company is still a bill. "[owner/repo] ..." is code talk, whatever words are in it.
+const BILL = /\b(your (?:receipt|invoice|bill)|receipt from|invoice is available|purchase confirmed|payment receipt|subscription is confirmed)\b/i;
+const REPO = /\[[\w.-]+\/[\w.-]+\]/;
+const DEV = /(?:github|gitlab|vercel|sentry|cloudflare|supabase|netlify|npmjs|circleci|atlassian|linear|appstoreconnect|itunesconnect|developer\.apple|testflight|twilio|kaggle|apify|getgitguardian|snaptrade|passiv|insideapple\.apple|plaid|oeis|producthunt)\./i;
+const DEV_WORDS = /\b(build (?:failed|succeeded)|deploy(?:ment)?|pull request|workflow run|app store connect|testflight|your [^.]{1,60} submission|uploaded build|available to test|invited you to test|webhook|apple developer)\b/i;
+const RECEIPT = /\b(receipts?|invoices?|your order|order confirmation|payment|statement|billing|renewal|charged|bill is ready|order$|order (?:has been )?(?:received|confirmed|shipped))\b/i;
 const PAYMENTS = /(?:stripe|paypal|square|squareup|shopify|venmo)\./i;
 const TRAVEL = /\b(flights?|boarding pass|itinerary|booking confirmation|reservation|hotel|check-in)\b/i;
 const TRAVEL_SITES = /(?:airbnb|expedia|booking|aircanada|westjet|kayak|tripadvisor|airlines?)\./i;
-const SOCIAL = /(?:linkedin|facebookmail|twitter|instagram|reddit|redditmail|discord|pinterest|tiktok|snapchat|nextdoor)\./i;
+const SOCIAL = /(?:^|\.)x\.com\.$|(?:linkedin|facebookmail|twitter|instagram|reddit|redditmail|discord|pinterest|tiktok|snapchat|nextdoor|twitch)\./i;
 const PROMO_WORDS = /\b(sale|\d+% off|deals?|offers?|coupon|discount|free shipping|limited time)\b/i;
 const LETTER_SITES = /(?:substack|medium|beehiiv|gumroad|mailchimp|convertkit|buttondown)\./i;
 const LETTER_WORDS = /\b(newsletter|digest|weekly|monthly|issue #?\d+)\b/i;
@@ -110,14 +123,15 @@ const GOVERNMENT = /@(?:[\w-]+\.)*(?:gc\.ca|canada\.ca|gov(?:\.[a-z]{2}){0,2})\s
 
 // Signs that a machine sent it: an unsubscribe header, a Gmail bulk label, a no-reply style address, or a
 // domain the rules already know. Mail with none of these is treated as written by a person.
-const AUTOMATED_LOCAL = /(?:^|[._+-])(?:info|hello|hi|news|updates?|support|help|team|orders?|receipts?|invoices?|statements?|sales|marketing|bounces?|admin|security|accounts?|service|contact|robot|automated|system|digest|feedback|alerts?|notify|welcome|rewards|membership)(?:$|[._+-])|no[._-]?reply|do[._-]?not[._-]?reply|notification|newsletter|billing|mailer/i;
+const AUTOMATED_LOCAL = /(?:^|[._+-])(?:info|hello|hi|news|updates?|support|help|team|orders?|receipts?|invoices?|statements?|sales|marketing|bounces?|admin|security|accounts?|service|contact|robot|automated|system|digest|feedback|alerts?|notify|welcome|rewards|membership|admissions|registrar|orientation)(?:$|[._+-])|no[._-]?reply|do[._-]?not[._-]?reply|notification|newsletter|billing|mailer/i;
 function looksAutomated({ from, listUnsubscribe, labelIds = [] }) {
   if (listUnsubscribe) return true;
   if (labelIds.some((l) => /^CATEGORY_(?:PROMOTIONS|SOCIAL|UPDATES|FORUMS)$/.test(l))) return true;
   const address = ((from || "").match(/<([^>]+)>/) || [, from || ""])[1].trim();
   const d = domainOf(from || "");
   if (AUTOMATED_LOCAL.test(address.split("@")[0])) return true;
-  return KNOWN_SERVICES.test(d) || [DEV, PAYMENTS, TRAVEL_SITES, SOCIAL, LETTER_SITES].some((re) => re.test(d + "."));
+  // banks and AI companies: machines write from a subdomain (alerts.rbc.com), staff from the bare one
+  return KNOWN_SERVICES.test(d) || ((BANKS.test(d) || AI_SITES.test(d)) && d.split(".").length > 2) || [DEV, PAYMENTS, TRAVEL_SITES, SOCIAL, LETTER_SITES].some((re) => re.test(d + "."));
 }
 
 // Only machine mail that asks nothing urgent of the user may be put in a folder, by the rules or by the model.
@@ -131,7 +145,13 @@ function categorize({ from, subject, snippet, listUnsubscribe, isJunk, labelIds 
   if (!fileable({ from, subject, listUnsubscribe, labelIds })) return "Inbox";
   const d = domainOf(from) + ".";
   const text = `${subject || ""} ${snippet || ""}`;
-  if (DEV.test(d) || DEV_WORDS.test(subject || "")) return "Dev";
+  const host = domainOf(from), subj = subject || "", repo = REPO.test(subj);
+  if (SCHOOLS.test(host)) return "School";
+  if (!repo && ACCOUNT_WORDS.test(subj)) return "Accounts";
+  if (!repo && BILL.test(subj)) return "Receipts";
+  if (AI_SITES.test(host) || /google-gemini/i.test(from)) return "AI";
+  if (DEV.test(d) || DEV_WORDS.test(subj)) return "Dev";
+  if (BANKS.test(host)) return "Money";
   if (PAYMENTS.test(d) || RECEIPT.test(subject || "")) return "Receipts";
   if (TRAVEL_SITES.test(d) || TRAVEL.test(subject || "")) return "Travel";
   if (SOCIAL.test(d) || labelIds.includes("CATEGORY_SOCIAL")) return "Social";
@@ -140,7 +160,10 @@ function categorize({ from, subject, snippet, listUnsubscribe, isJunk, labelIds 
   return "Inbox";
 }
 
-// group [{ messageId, category }] by folder, dropping anything that is not one of the seven
+// The newer folders use a label of the same name if the user already has one, so nobody ends up with two Schools.
+const labelName = (folder, labels) => (OLD_FOLDER[folder] && labels[folder] ? folder : `${FOLDER_PARENT}/${folder}`);
+
+// group [{ messageId, category }] by folder, dropping anything that is not one of ours
 function groupByFolder(items) {
   const groups = {};
   for (const { messageId, category } of items || []) {
@@ -176,6 +199,10 @@ async function gmailList(session) {
   const listRes = await gmailFetch(session, "/messages?maxResults=30&labelIds=INBOX");
   if (!listRes.ok) throw new Error(`gmail list failed: ${listRes.status}`);
   const { messages = [] } = await listRes.json();
+  return (await gmailRead(session, messages)).map(({ labelIds, ...m }) => m);
+}
+
+async function gmailRead(session, messages) {
   const out = [];
   for (const m of messages) {
     const r = await gmailFetch(session, `/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Reply-To&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Unsubscribe-Post`);
@@ -190,7 +217,7 @@ async function gmailList(session) {
     const snippet = msg.snippet || "";
     const { score, reasons, isJunk } = scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe });
     const category = categorize({ from, subject, snippet, listUnsubscribe, isJunk, labelIds: msg.labelIds || [] });
-    out.push({ id: m.id, from, subject, snippet, score, reasons, isJunk, category, listUnsubscribe, oneClick });
+    out.push({ id: m.id, from, subject, snippet, score, reasons, isJunk, category, listUnsubscribe, oneClick, labelIds: msg.labelIds || [] });
   }
   return out;
 }
@@ -223,7 +250,7 @@ async function gmailOrganize(session, items) {
   if (!listRes.ok) throw new Error(`gmail labels failed: ${listRes.status}`);
   const labels = Object.fromEntries(((await listRes.json()).labels || []).map((l) => [l.name, l.id]));
   for (const [folder, ids] of Object.entries(groups)) {
-    const name = `${FOLDER_PARENT}/${folder}`;
+    const name = labelName(folder, labels);
     if (!labels[name]) {
       const r = await gmailFetch(session, "/labels", { method: "POST", headers: json, body: JSON.stringify({ name, labelListVisibility: "labelShow", messageListVisibility: "show" }) });
       if (r.ok) labels[name] = (await r.json()).id;
@@ -480,6 +507,50 @@ async function icloudOrganize(session, items) {
   }
 }
 
+// Where already-cleared mail should go: a folder, "Archive" (a person sitting in a machine folder), or null to leave it.
+// Rules only. Mail the rules cannot place stays put, and nothing that was archived gets called Junk after the fact.
+function resortTarget(m, current) {
+  if (m.category === "Inbox") return current && !fileable(m) ? "Archive" : null;
+  if (m.category === current || (m.category === "Junk" && !current)) return null;
+  return m.category;
+}
+
+// 15 a page keeps reads plus moves under the 50 subrequest limit.
+// Sorts one page of Gmail that is out of the inbox. Only labels change. Mail under the user's own labels is left alone.
+async function gmailResort(session, pageToken) {
+  const q = encodeURIComponent("-in:inbox -in:sent -in:drafts -in:chats");
+  const listRes = await gmailFetch(session, `/messages?maxResults=15&q=${q}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`);
+  const labelRes = await gmailFetch(session, "/labels");
+  if (!listRes.ok || !labelRes.ok) throw new Error(`gmail resort failed: ${listRes.status} ${labelRes.status}`);
+  const { messages = [], nextPageToken = null } = await listRes.json();
+  const all = (await labelRes.json()).labels || [];
+  const labels = Object.fromEntries(all.map((l) => [l.name, l.id]));
+  const ours = Object.fromEntries(FOLDERS.filter((f) => labels[`${FOLDER_PARENT}/${f}`]).map((f) => [labels[`${FOLDER_PARENT}/${f}`], f]));
+  const theirs = new Set(all.filter((l) => l.type === "user" && !ours[l.id] && l.name !== FOLDER_PARENT).map((l) => l.id));
+  const json = { "Content-Type": "application/json" };
+  let moved = 0, failed = 0;
+  for (const m of await gmailRead(session, messages)) {
+    if (m.labelIds.some((l) => theirs.has(l))) continue;
+    const had = m.labelIds.filter((l) => ours[l]);
+    // two of our labels on one message: pass the one that is wrong, so it gets fixed
+    const target = resortTarget(m, had.map((l) => ours[l]).find((f) => f !== m.category) || ours[had[0]]);
+    if (!target) continue;
+    let add = [];
+    if (target !== "Archive") {
+      const name = labelName(target, labels);
+      if (!labels[name]) {
+        const r = await gmailFetch(session, "/labels", { method: "POST", headers: json, body: JSON.stringify({ name, labelListVisibility: "labelShow", messageListVisibility: "show" }) });
+        if (!r.ok) { failed++; continue; }
+        labels[name] = (await r.json()).id;
+      }
+      add = [labels[name]];
+    }
+    const r = await gmailFetch(session, `/messages/${m.id}/modify`, { method: "POST", headers: json, body: JSON.stringify({ addLabelIds: add, removeLabelIds: had.filter((l) => !add.includes(l)) }) });
+    if (r.ok) moved++; else failed++;
+  }
+  return { moved, failed, next: nextPageToken };
+}
+
 // ======================= demo inbox =======================
 // Sample mail for App Review and curious visitors: no Google or Apple account, no network calls.
 // It goes through the same scoreMessage as a real inbox, so the triage you see is the real triage.
@@ -721,7 +792,7 @@ export default {
       try {
         // ?ai=0 is the user turning smart sorting off: rules only, nothing goes to the model
         const listed = await listMessages(session);
-        return Response.json(searchParams.get("ai") === "0" ? listed : await llmRefine(env, listed));
+        return Response.json(forClient(searchParams.get("ai") === "0" ? listed : await llmRefine(env, listed), searchParams.get("v")));
       } catch (e) {
         return new Response(String(e), { status: 502 });
       }
@@ -745,8 +816,21 @@ export default {
     // sort mail the client already has (Mac Mail mode): same rules + LLM pass, nothing is stored
     if (pathname === "/api/sort" && request.method === "POST") {
       if (!(await getSession(env, sessionIdFromRequest(request)))) return new Response("not connected", { status: 401 });
-      const { items = [], ai = true } = await request.json();
-      return Response.json(ai === false ? sortItems(items) : await llmRefine(env, sortItems(items)));
+      const { items = [], ai = true, v } = await request.json();
+      return Response.json(forClient(ai === false ? sortItems(items) : await llmRefine(env, sortItems(items)), v));
+    }
+
+    if (pathname === "/api/resort" && request.method === "POST") {
+      const id = sessionIdFromRequest(request);
+      let session = await getSession(env, id);
+      if (session) session = await refreshIfNeeded(env, id, session);
+      if (!session) return new Response("session expired", { status: 401 });
+      const { pageToken, items } = await request.json();
+      // Mail.app sends its own cleared mail, each item with the folder it sits in, and gets back where it should go.
+      // Its own endpoint, not a flag on /api/sort: a server that does not know it must fail, not sort by inbox rules.
+      if (items) return Response.json(sortItems(items).map((m, i) => ({ ...m, category: resortTarget(m, items[i].folder) })));
+      if (session.provider !== "gmail") return new Response("Sorting old mail works with Gmail only", { status: 400 });
+      try { return Response.json(await gmailResort(session, pageToken)); } catch (e) { return new Response(String(e), { status: 502 }); }
     }
 
     if (pathname === "/api/organize" && request.method === "POST") {

@@ -47,6 +47,9 @@ Ran `scoreMessage` + `categorize` over Joshua's Mail.app inboxes (iCloud 21, Gma
 - After the fixes: iCloud 15 of 21 filed, Ja 5 of 9; everything left is a person, school or a collections notice.
 - Filed for real in Mail.app via AppleScript into `Mailbag/<Folder>`. Gotcha: `mailbox "Mailbag/Dev"` does not resolve, use `mailbox "Dev" of mailbox "Mailbag"`, and re-query each message (move invalidates the list).
 
+## Eleven folders (2026-12-08)
+Money, School, AI and Accounts are new. Only clients that send `v=2` get them: the web page and apps up to 1.0.1 know seven, so `forClient` maps the new ones back. Public copy says seven until the next Mac version ships. "Sort old mail" in Mac Settings (`-sortOld YES`) runs the rules, no model, over cleared mail: `/api/resort`, for Gmail pages and for Mail.app items. Wait a minute after a deploy before testing on real mail: the first run hit the old Worker and misfiled. It skips mail under the user's own labels.
+
 ## Who may be filed (changed 2026-10-04, after real misfiles)
 The first Gmail clear put a TSI collections notice in Junk and two school emails in Newsletters. The rules now are, in `worker.js`:
 - `scoreMessage`: Junk means scam signs (name/domain mismatch, urgency plus a generic greeting, a different reply-to). An unsubscribe header no longer adds to the score. Bulk mail with an unsubscribe link and no impersonation is never Junk.

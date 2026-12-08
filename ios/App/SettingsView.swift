@@ -6,6 +6,8 @@ struct SettingsView: View {
     @EnvironmentObject var session: Session
     @AppStorage("aiSort") private var aiSort = true
     @State private var rows: [Row] = []
+    @State private var sorting = false
+    @State private var sortLine = ""
 
     private struct Row: Identifiable {
         let name: String, detail: String, count: Int
@@ -43,6 +45,18 @@ struct SettingsView: View {
                 Toggle("Smart sorting", isOn: $aiSort)
             } footer: {
                 Text("Rules sort most mail. For machine mail they cannot place, the sender, subject and a short preview go to a language model on our server. Mail from people is never sent. Turn this off to use rules only.")
+            }
+            if session.token != nil, !session.isDemo {
+                Section {
+                    Button(sorting ? "Sorting..." : "Sort old mail") {
+                        Task {
+                            sorting = true; defer { sorting = false }
+                            do { sortLine = "Moved \(try await session.sortOldMail()). Nothing was deleted." } catch { sortLine = error.localizedDescription }
+                        }
+                    }.disabled(sorting).accessibilityIdentifier("sortold")
+                } footer: {
+                    Text(sortLine.isEmpty ? "Puts mail you already cleared into the right folders. Works with Gmail and Mail on this Mac." : sortLine)
+                }
             }
             if session.token != nil {
                 Section {

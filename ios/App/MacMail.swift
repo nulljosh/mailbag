@@ -69,26 +69,74 @@ enum MacMail {
         }
     }
 
+    /// Mail that was already cleared: what sits in Mailbag's folders and the newest 500 in Archive, per non-Gmail account.
+    /// The id is "account<US>message id<US>mailbox".
+    static func cleared() throws -> [MailItem] {
+        let names = (smartFolders + ["Archive"]).map(quoted).joined(separator: ", ")
+        let out = try run("""
+        set us to (ASCII character 31)
+        set rs to (ASCII character 30)
+        set out to ""
+        tell application "Mail"
+            repeat with a in every account
+                if (server name of a) does not contain "gmail" then
+                    repeat with f in {\(names)}
+                        try
+                            set f to f as string
+                            if f is "Archive" then
+                                set b to mailbox "Archive" of a
+                            else
+                                set b to mailbox f of mailbox "Mailbag" of a
+                            end if
+                            set n to count of messages of b
+                            if n > 500 then set n to 500
+                            if n > 0 then
+                                set ms to messages 1 thru n of b
+                                repeat with m in ms
+                                    set out to out & (name of a) & us & (id of m) & us & f & us & (sender of m) & us & (subject of m) & rs
+                                end repeat
+                            end if
+                        end try
+                    end repeat
+                end if
+            end repeat
+        end tell
+        return out
+        """)
+        return out.components(separatedBy: rowSep).compactMap { row in
+            let f = row.components(separatedBy: sep)
+            return f.count == 5 ? MailItem(id: f[0...2].joined(separator: sep), from: f[3], subject: f[4], folder: f[2] == "Archive" ? nil : f[2]) : nil
+        }
+    }
+
     /// Files each message into Mailbag/<folder> in its own account; mail from people goes to Archive. Nothing is deleted.
     /// Returns how many of each kind really moved, counted by Mail itself, since any single move can fail.
     static func clear(_ messages: [Message]) throws -> (filed: Int, archived: Int) {
         var lines: [String] = []
         for m in messages {
             let f = m.id.components(separatedBy: sep)
-            guard f.count == 2, let mid = Int(f[1]) else { continue }
+            guard f.count >= 2, let mid = Int(f[1]) else { continue }
             let acct = "account \(quoted(f[0]))"
-            let dest = m.folder.map { "mailbox \(quoted($0)) of mailbox \"Mailbag\" of \(acct)" } ?? "mailbox \"Archive\" of \(acct)"
-            let make = m.folder.map { "if not (exists mailbox \"Mailbag/\($0)\" of \(acct)) then make new mailbox with properties {name:\"Mailbag/\($0)\"} at \(acct)\n" } ?? ""
+            let box = f.count == 3 ? f[2] : "INBOX"
+            let src = ["INBOX", "Archive"].contains(box) ? "mailbox \(quoted(box)) of \(acct)" : "mailbox \(quoted(box)) of mailbox \"Mailbag\" of \(acct)"
+            // The newer folders use the user's own mailbox of that name if there is one, so nobody ends up with two Schools.
+            let own = m.folder.map { ["Money", "School", "AI", "Accounts"].contains($0) } ?? false
+            let inMailbag = m.folder.map { """
+            if not (exists mailbox "Mailbag/\($0)" of \(acct)) then make new mailbox with properties {name:"Mailbag/\($0)"} at \(acct)
+            set dest to mailbox \(quoted($0)) of mailbox "Mailbag" of \(acct)
+            """ } ?? "set dest to mailbox \"Archive\" of \(acct)"
+            let pick = own ? "if exists mailbox \(quoted(m.folder!)) of \(acct) then\nset dest to mailbox \(quoted(m.folder!)) of \(acct)\nelse\n\(inMailbag)\nend if" : inMailbag
             let counter = m.folder == nil ? "nArchived" : "nFiled"
             lines.append("""
             set moved to false
             try
-                \(make)move (first message of mailbox "INBOX" of \(acct) whose id is \(mid)) to \(dest)
+                \(pick)
+                move (first message of \(src) whose id is \(mid)) to dest
                 set moved to true
             on error
                 -- Mail can report an error for a move that worked, so look
                 try
-                    set moved to ((count of (messages of mailbox "INBOX" of \(acct) whose id is \(mid))) is 0)
+                    set moved to ((count of (messages of \(src) whose id is \(mid))) is 0)
                 end try
             end try
             if moved then set \(counter) to \(counter) + 1
@@ -97,6 +145,22 @@ enum MacMail {
         let out = try run("set nFiled to 0\nset nArchived to 0\ntell application \"Mail\"\n\(lines.joined(separator: "\n"))\nend tell\nreturn (nFiled as string) & \",\" & (nArchived as string)")
         let n = out.split(separator: ",").map { Int($0) ?? 0 }
         return (n.first ?? 0, n.count > 1 ? n[1] : 0)
+    }
+}
+
+extension Session {
+    /// Runs today's rules over mail that was cleared before. Nothing is deleted and the inbox is not touched.
+    func sortOldMail() async throws -> Int {
+        guard let api, !isDemo else { return 0 }
+        guard isMacMail else { return try await api.resortGmail() }
+        var moved = 0
+        let items = try MacMail.cleared()
+        for start in stride(from: 0, to: items.count, by: 200) {
+            let sorted = try await api.sort(Array(items[start..<min(start + 200, items.count)]), resort: true).filter { $0.category != nil }
+            if !sorted.isEmpty { let n = try MacMail.clear(sorted); moved += n.filed + n.archived }
+        }
+        for token in gmailTokens.values { moved += try await API(token: token).resortGmail() }
+        return moved
     }
 }
 #endif

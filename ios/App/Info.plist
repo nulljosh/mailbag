@@ -19,7 +19,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Mailbag files your Mail.app inbox into its seven boxes.</string>
+	<string>Mailbag files your Mail.app inbox into folders.</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>UIAppFonts</key>

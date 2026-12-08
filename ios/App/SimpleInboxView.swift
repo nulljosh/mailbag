@@ -18,6 +18,7 @@ struct SimpleInboxView: View {
     @State private var gmailToConnect: String?
     @State private var clearAfterSignIn = false
     @State private var autoClear = launchFlag("clear")
+    @State private var autoSortOld = launchFlag("sortOld")
 
     /// Mail.app cannot move Gmail, so once the rest is clear the button becomes the Gmail sign-in.
     private var needsGmail: Bool { count == 0 && gmailLeft > 0 }
@@ -166,6 +167,11 @@ struct SimpleInboxView: View {
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
             if error.localizedDescription.hasPrefix("Session expired") { session.signOut(); return }
             failed = true; line = error.localizedDescription; return
+        }
+        // `-sortOld YES`: the Settings button, without the click
+        if autoSortOld {
+            autoSortOld = false
+            do { line = "Moved \(try await session.sortOldMail()). Nothing was deleted." } catch { line = error.localizedDescription }
         }
         // `-clear YES`, or arriving from "Sign in to Gmail": an empty inbox was already asked for, so finish the job.
         if (count ?? 0) > 0, autoClear || clearAfterSignIn {

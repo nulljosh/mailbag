@@ -23,15 +23,15 @@ struct Message: Codable, Identifiable, Equatable {
         return name.isEmpty ? from : name
     }
     var domain: String { senderDomain(from) }
-    /// One of the seven smart folders, or nil when the mail is from a person and stays in the inbox.
+    /// One of the smart folders, or nil when the mail is from a person and stays in the inbox.
     var folder: String? { smartFolders.contains(category ?? "") ? category : nil }
 }
 
-/// The seven smart folders, one per kind of machine mail.
-let smartFolders = ["Receipts", "Travel", "Dev", "Newsletters", "Social", "Promotions", "Junk"]
+/// The smart folders, one per kind of machine mail.
+let smartFolders = ["Receipts", "Money", "Travel", "School", "Dev", "AI", "Accounts", "Newsletters", "Social", "Promotions", "Junk"]
 
 /// Mail the app read itself, sent to /api/sort with no body text.
-struct MailItem: Codable { let id: String; let from: String; let subject: String }
+struct MailItem: Codable { let id: String; let from: String; let subject: String; var folder: String? = nil }
 
 enum Action: String { case archive, delete, unsubscribe, organize }
 
@@ -74,7 +74,8 @@ struct API {
 
     func messages() async throws -> [Message] {
         var r = request("api/messages")
-        if !aiSortEnabled { r.url = URL(string: r.url!.absoluteString + "?ai=0") }
+        // v=2: this app knows all eleven folders
+        r.url = URL(string: r.url!.absoluteString + "?v=2" + (aiSortEnabled ? "" : "&ai=0"))
         let (data, response) = try await session.data(for: r)
         try check(response, data)
         return try JSONDecoder().decode([Message].self, from: data)
@@ -101,11 +102,27 @@ struct API {
     func logout() async { _ = try? await session.data(for: request("auth/logout", method: "POST")) }
 
     /// Sorts mail the app read itself (Mail.app), same rules and AI pass as the server's own inboxes.
-    func sort(_ items: [MailItem]) async throws -> [Message] {
-        struct Body: Encodable { let items: [MailItem]; let ai: Bool }
-        let (data, response) = try await session.data(for: request("api/sort", method: "POST", body: try JSONEncoder().encode(Body(items: items, ai: aiSortEnabled))))
+    func sort(_ items: [MailItem], resort: Bool = false) async throws -> [Message] {
+        struct Body: Encodable { let items: [MailItem]; let ai: Bool; let v = 2 }
+        let (data, response) = try await session.data(for: request(resort ? "api/resort" : "api/sort", method: "POST", body: try JSONEncoder().encode(Body(items: items, ai: aiSortEnabled))))
         try check(response, data)
         return try JSONDecoder().decode([Message].self, from: data)
+    }
+
+    /// Sorts Gmail that is already out of the inbox, page by page. Only labels change. Returns how many moved.
+    func resortGmail() async throws -> Int {
+        struct Body: Encodable { let pageToken: String? }
+        struct Page: Decodable { let moved: Int; let next: String? }
+        var moved = 0, next: String?
+        // ponytail: newest 2,000 messages, raise the page count if someone needs more
+        for _ in 0..<140 {
+            let (data, response) = try await session.data(for: request("api/resort", method: "POST", body: try JSONEncoder().encode(Body(pageToken: next))))
+            try check(response, data)
+            let page = try JSONDecoder().decode(Page.self, from: data)
+            moved += page.moved; next = page.next
+            if next == nil { break }
+        }
+        return moved
     }
 
     /// Files every message that has a smart folder, in one pass. Nothing is deleted.
