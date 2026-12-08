@@ -14,23 +14,21 @@ One bold flat white glyph on an accent gradient tile. No text, no outline, no em
 `mascot.svg` is the sack awake: the icon's sack with two eyes, a smile and two stubby legs, a letter in its mouth, flat in the icon blues on a pale disc. Show it at 112 px (hero or call to action) or 28 px (nav), never with a ring, shadow or animation. It is the same object as the icon, never a bird (a blue bird reads as Twitter).
 
 ## Colour
-clrs.cc blue on near white in light, clrs.cc navy in dark. One accent, flat surfaces, no gradients except the icon tile, no shadows.
+Warm paper and bark ink, shared with Joshua Tree since 2026-12-07. One blue accent.
 
 | Role | Light | Dark |
 |---|---|---|
-| Accent (actions, links, glyph band) | `#0074D9` (clrs.cc blue) | `#66b5f7` |
+| Accent (actions, links) | `#0062cc` | `#4da3ff` |
+| Buttons, white label | `#0062cc` | same |
 | Icon tile | `#0074D9` to `#004C8F` | same |
-| Buttons, white label | `#0074D9` | same |
-| Blue band (full bleed sections) | `#006ac6` | `#004C8F` |
-| Band text, secondary | `#e6f2fd` | `#d4e8fa` |
-| Halftone art on the band | `#a8d4f8` | `#5da6e6` |
-| Background | `#fdfdfd` | `#001f3f` (clrs.cc navy) |
-| Surface | `#f2f4f8` | `#072a4d` |
-| Line | `#dcdfe6` | `#17406b` |
-| Text | `#1a1a1a` | `#f2f2f5` |
-| Secondary text | `#5a5f6e` | `#a3b8cf` |
+| Hero headline, second half | `#ffd98a` | same |
+| Background | `#f4f3ec` | `#15110e` |
+| Surface | `#fbfaf5` | `#1e1813` |
+| Line | `#ddd6c6` | `#3b3128` |
+| Text | `#261a13` | `#f2ece1` |
+| Secondary text | `#66574a` | `#b8aa96` |
 
-Filed, waiting and failed dots keep the shared greens, ambers and reds. The accent is for actions, links and the icon. Never pink (retired 2026-10-20), brown, beige, purple or teal.
+Filed, waiting and failed dots keep the shared greens, ambers and reds. The accent is for actions, links and the icon. Never pink (retired 2026-10-20), purple or teal. Warm paper replaced the old no-beige rule when the landing took the Joshua Tree look.
 
 ## Type
 Two faces, both shipped in `fonts/` with their licences.
