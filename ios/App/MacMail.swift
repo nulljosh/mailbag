@@ -81,10 +81,17 @@ enum MacMail {
             let make = m.folder.map { "if not (exists mailbox \"Mailbag/\($0)\" of \(acct)) then make new mailbox with properties {name:\"Mailbag/\($0)\"} at \(acct)\n" } ?? ""
             let counter = m.folder == nil ? "nArchived" : "nFiled"
             lines.append("""
+            set moved to false
             try
                 \(make)move (first message of mailbox "INBOX" of \(acct) whose id is \(mid)) to \(dest)
-                set \(counter) to \(counter) + 1
+                set moved to true
+            on error
+                -- Mail can report an error for a move that worked, so look
+                try
+                    set moved to ((count of (messages of mailbox "INBOX" of \(acct) whose id is \(mid))) is 0)
+                end try
             end try
+            if moved then set \(counter) to \(counter) + 1
             """)
         }
         let out = try run("set nFiled to 0\nset nArchived to 0\ntell application \"Mail\"\n\(lines.joined(separator: "\n"))\nend tell\nreturn (nFiled as string) & \",\" & (nArchived as string)")
