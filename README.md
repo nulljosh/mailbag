@@ -24,4 +24,4 @@ In Gmail the folders are labels under one called Mailbag. In iCloud they are rea
 
 `/mail` handles dev-tool alerts: App Store Connect and GitHub Actions emails matched to the right project, then fixed or filed. `/mail` is a dry run, `/mail apply` is the real pass. Details in [SKILL.md](SKILL.md).
 
-<img src="architecture.svg" width="600">
+<img src="docs/architecture.svg" width="600">
