@@ -1,27 +1,40 @@
-/* Hero: Mailbag's own sorting behind the copy, one full-bleed inbox: sample mail arrives, takes its folder chip and
-   files away, and the count goes up. Blended into the page, parallax in hero.js. */
-.hero { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - 56px); display: grid; align-items: center; padding: var(--sp-8) 0; }
-.hero-copy { position: relative; z-index: 2; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 56% 48% at 50% 50%, var(--bg) 50%, transparent 100%); }
-.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; z-index: 1; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
-.hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; transform: translate3d(0, var(--py, 0), 0); will-change: transform; }
-.mwall { height: 100%; opacity: .75; text-align: left; }
-.mc { height: 100%; background: var(--surface); padding: 40px 80px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
-.mc-hd { display: flex; align-items: baseline; justify-content: space-between; max-width: 560px; font-size: 16px; font-weight: 700; color: var(--text); }
-.mc-hd b { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
-.mc-hd b.bump { animation: mc-bump .4s ease; }
-.mc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 16px; align-items: center; max-width: 560px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 20px; line-height: 26px; transition: opacity .5s ease, transform .5s ease; animation: mc-in .4s ease both; }
-.mc-row b { font-weight: 600; color: var(--text); }
-.mc-row span { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mc-row i { font-style: normal; justify-self: start; padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--sub); transition: color .3s, border-color .3s; }
-.mc-row.on i { color: var(--accent); border-color: var(--accent); }
-.mc-row.filed { opacity: .55; }
-.mc-note { margin-top: auto; font-size: 16px; color: var(--sub); }
-@keyframes mc-in { from { opacity: 0; transform: translateY(-6px); } }
-@keyframes mc-bump { 40% { transform: scale(1.18); } }
-@media (max-width: 560px) { .mc { padding: 24px 20px; } .mc-hd b { font-size: 28px; } .mc-row { font-size: 16px; line-height: 22px; } .mwall { opacity: .5; } .hero::before { background: radial-gradient(ellipse 120% 46% at 50% 50%, var(--bg) 62%, transparent 100%); } }
-@media (max-width: 600px) { .nav { grid-template-columns: auto 1fr; } .nav-brand { grid-column: 1; } .nav-end { grid-column: 2; justify-self: end; } }
-@media (prefers-reduced-motion: reduce) { .mc-row { animation: none; transition: none; } .mc-hd b.bump { animation: none; } }
-/* the live inbox, under the hero now, no window chrome */
+/* Hero: the promise, two buttons, and the top of the inbox showing under them. */
+.hero { padding: var(--sp-8) 0 var(--sp-7); }
+.hero h1 { font-size: clamp(52px, 7.4vw, 104px); }
+.hero .lead { margin-top: var(--sp-5); }
 .try { padding: 0 0 var(--sp-8); }
 .try .demo-wrap { margin-top: 0; }
+.inbox { scroll-margin-top: 80px; }
+
+/* The demo: a count, one button, inbox zero */
+.demo-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-5); }
+.demo-count { display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; color: var(--sub); font-size: 15px; }
+.demo-count b { font-family: var(--display); font-size: 64px; line-height: 64px; letter-spacing: -.04em; color: var(--text); font-variant-numeric: tabular-nums; }
+.demo-top .btn { flex-shrink: 0; height: 48px; padding: 0 var(--sp-5); font-size: 17px; }
+.demo-top .btn[aria-disabled] { opacity: .6; cursor: default; }
+.demo-list { list-style: none; padding: 0; }
+.demo-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; height: 40px; border-top: 1px solid var(--line); }
+.demo-list b, .demo-list span { transition: opacity .3s ease; }
+.demo-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-list b { font-weight: 600; }
+.demo-list .chip { font-style: normal; margin: 0; opacity: 0; transition: opacity .2s ease; }
+.demo-list .filed b, .demo-list .filed span { opacity: .6; }
+.demo-list .filed .chip { opacity: 1; }
+.connect-title { font-weight: 600; font-size: 17px; margin-bottom: var(--sp-3); }
+
+@media (max-width: 600px) {
+  .nav { grid-template-columns: auto 1fr; }
+  .nav-brand { grid-column: 1; }
+  .nav-end { grid-column: 2; }
+  .hero { padding: var(--sp-7) 0 var(--sp-6); }
+  .demo-top { flex-wrap: wrap; }
+  .demo-top .btn { width: 100%; justify-content: center; }
+  /* no room for seven boxes: the folder takes the subject's place instead */
+  #autoDemo .boxes { display: none; }
+  .demo-list li { grid-template-columns: 88px minmax(0, 1fr); gap: var(--sp-2); }
+  .demo-list span, .demo-list .chip { grid-area: 1 / 2; }
+  .demo-list .chip { justify-self: end; }
+  .demo-list .filed span { opacity: 0; }
+  #inboxBody > div > .btn { flex: 1 1 0; justify-content: center; padding: 0 var(--sp-1); font-size: 14px; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .demo-list b, .demo-list span, .demo-list .chip { transition: none; } .boxes li.bump { animation: none; } }

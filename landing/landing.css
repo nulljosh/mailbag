@@ -35,7 +35,7 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 .btn-ghost:hover { border-color: var(--text); }
 .btn:focus-visible, .foot-cols a:focus-visible, .prod a:focus-visible, .nav-brand:focus-visible, .nav-links a:focus-visible, .mini:focus-visible, .inbox input:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 
-.nav { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp-5); height: 56px; padding: 0 var(--sp-5); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--line); }
+.nav { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp-5); height: 56px; padding: 0 var(--sp-5); background: color-mix(in srgb, var(--bg) 96%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--line); }
 .nav-brand { display: flex; align-items: center; gap: var(--sp-2); font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -.01em; text-decoration: none; }
 .nav-brand img { width: 28px; height: 28px; border-radius: var(--r-icon); }
 .nav-links, .nav-get { display: flex; gap: var(--sp-5); font-size: 15px; font-weight: 500; }
@@ -86,7 +86,7 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 .body { color: var(--sub); margin-top: var(--sp-5); max-width: 560px; }
 .center .body { margin-left: auto; margin-right: auto; }
 /* three product cards, each with its own crop of the engraving */
-.prods { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-4); text-align: left; }
+.prods { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-7); text-align: left; }
 .prod { display: grid; align-content: start; gap: var(--sp-2); }
 .prod-art { margin: 0 0 var(--sp-3); aspect-ratio: 3 / 2; }
 .prod .label { margin-bottom: 0; }
@@ -151,7 +151,7 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .btn, .mini, #autoDemo .row { transition: none; }
+  .btn, .mini { transition: none; }
 }
 
 /* the inbox card: the real triage UI, restyled to the system (markup and classes come from the page script) */
@@ -160,7 +160,8 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 .inbox-head .lights { display: flex; gap: var(--sp-2); }
 .inbox-head .lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
 .inbox-head .label { margin: 0; }
-#inboxBody { padding: var(--sp-5); max-height: 560px; overflow-y: auto; }
+#inboxBody { padding: var(--sp-5); }
+#inboxBody:not(:has(#autoDemo)) { max-height: 560px; overflow-y: auto; }
 #inboxBody > p { text-align: center; }
 .inbox .btn { background: var(--surface); color: var(--text); border-color: var(--line); cursor: pointer; }
 .inbox .btn:hover:not(:disabled) { border-color: var(--text); }
@@ -177,9 +178,6 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 .inbox .row { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); transition: opacity var(--motion); }
 .inbox .row:last-child { border-bottom: 0; }
 #autoDemo { margin-bottom: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--line); }
-#autoDemo .row { transition: opacity .6s ease .3s; }
-#autoDemo .row.filed { opacity: .35; }
-.demo-summary { font-size: 13px; color: var(--sub); margin-bottom: var(--sp-2); }
 .boxes li.bump { animation: bump .4s ease; }
 @keyframes bump { 40% { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); } }
 .chip { display: inline-block; font-weight: 600; font-size: 11px; line-height: 16px; border: 1px solid var(--accent); color: var(--accent); padding: 0 6px; margin-right: var(--sp-2); border-radius: var(--r-sq); }
@@ -187,9 +185,6 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 .mini:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .mini.quiet { color: var(--sub); border-color: transparent; }
 .mini:disabled { opacity: .5; cursor: default; }
-.runs { max-width: 680px; margin: var(--sp-7) auto 0; text-align: left; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); padding: var(--sp-5); }
-.runs pre { margin-top: var(--sp-2); font: 13px/20px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre-wrap; color: var(--sub); }
-.runs .label { margin: 0; }
 .privacy { max-width: 760px; margin: 0 auto; padding: var(--sp-8) var(--sp-5) var(--sp-9); display: grid; gap: var(--sp-6); }
 .privacy section { display: grid; gap: var(--sp-3); }
 .privacy h1 { font-size: clamp(56px, 8vw, 104px); line-height: .95; }
@@ -198,3 +193,13 @@ h3 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.02e
 .privacy a { color: var(--accent); }
 @media (max-width: 700px) { .boxes { grid-template-columns: repeat(4, 1fr); } .boxes li { padding-inline: 2px; } .boxes span { font-size: 10px; letter-spacing: -.01em; } .inbox .row { flex-direction: column; } #inboxBody { padding: var(--sp-4); } }
 [hidden] { display: none !important; }
+/* FAQ */
+.faq{max-width:720px;margin:0 auto;padding:64px 20px}
+.faq h2{font-size:clamp(32px,4vw,48px);margin:0 0 20px}
+.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}
+.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";opacity:.6}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}

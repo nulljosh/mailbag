@@ -21,8 +21,8 @@
 <meta name="twitter:description" content="One button clears your inbox. Machine mail goes into seven folders, people go to your archive. Nothing is deleted.">
 <meta name="twitter:image" content="https://mailbag.jaybulb.com/og.png">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="landing.css">
-<link rel="stylesheet" href="hero.css?v=3">
+<link rel="stylesheet" href="landing.css?v=4">
+<link rel="stylesheet" href="hero.css?v=4">
 <script src="landing.js" defer></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
   <a class="nav-brand" href="#top" aria-label="Mailbag home"><img src="icon.svg" alt="" width="28" height="28"><span>Mailbag</span></a>
   <div class="nav-end">
     <a class="nav-get" href="https://github.com/nulljosh/mailbag">Source</a>
-    <a class="btn btn-solid" href="#inbox">Try it</a>
+    <a class="btn btn-solid" href="https://apps.apple.com/app/id6811141466?mt=12">Get for Mac</a>
   </div>
 </header>
 
@@ -45,16 +45,15 @@
      (Naples); Velazquez, Mercury and Argus (Prado). Every image is used once. -->
 <main id="top">
 <section class="hero" id="hero">
-  <div class="hero-bg" aria-hidden="true" inert><div class="mwall" id="mwall"></div></div>
   <div class="wrap center hero-copy">
     <p class="label">Sisyphus never got here</p>
     <h1>Inbox zero, one button</h1>
-    <p class="lead">Machine mail files itself into seven folders. People stay put. Nothing is deleted.</p>
+    <p class="lead">Receipts, alerts and newsletters go into folders. Mail from people goes to your archive. Nothing is deleted.</p>
     <div class="cta">
-      <a class="btn btn-solid" href="#inbox">Try the demo</a>
-      <a class="btn btn-ghost" href="#features">See how it sorts</a>
+      <a class="btn btn-solid" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a>
+      <a class="btn btn-ghost" href="#inbox">Try the demo</a>
     </div>
-    <p class="fine">Web, iPhone and Mac. Gmail and iCloud.</p>
+    <p class="fine">Free on the Mac App Store, macOS 26 or later. Also on the web, for Gmail and iCloud.</p>
   </div>
 
 </section>
@@ -68,7 +67,7 @@
         <div id="inboxBody"></div>
       </div>
     </div>
-    <p class="demo-hint">The demo is sample mail. Connect Gmail or iCloud to clear your own.</p>
+    <p class="demo-hint">Sample mail until you connect an account.</p>
   </div>
 </section>
 
@@ -83,7 +82,7 @@
   </div>
   <div class="frows">
     <article class="frow reveal"><div class="art" style="--img: url(art/pandora-waterhouse.png)" aria-hidden="true"></div><div><p class="label">Seven folders</p><h3>Shut the box</h3><p>Receipts, travel, dev, newsletters, social, promotions and junk. Each one is a real label in Gmail or a real folder in iCloud, under a folder called Mailbag.</p></div></article>
-    <article class="frow reveal"><div class="art" style="--img: url(art/pandora-rossetti.png)" aria-hidden="true"></div><div><p class="label">Sorted twice</p><h3>Rules first, then a small model</h3><p>Plain rules know a receipt, a build alert and a boarding pass. A small AI model then reads the sender and subject of machine mail the rules could not place. It never sees mail from people.</p></div></article>
+    <article class="frow reveal"><div class="art" style="--img: url(art/pandora-rossetti.png)" aria-hidden="true"></div><div><p class="label">Sorted twice</p><h3>Rules first, then a small model</h3><p>Plain rules know a receipt, a build alert and a boarding pass. A small AI model then reads the sender, subject and a short preview of machine mail the rules could not place. It never sees mail from people.</p></div></article>
     <article class="frow reveal"><div class="art" style="--img: url(art/prometheus.png)" aria-hidden="true"></div><div><p class="label">People come first</p><h3>A person is never filed</h3><p>Mail with no sign of a machine, no unsubscribe link and no no-reply address is treated as a person. Debt and legal notices are never filed either. If something seems missing, look in a folder.</p></div></article>
   </div>
   <div class="cells">
@@ -108,21 +107,25 @@
       </article>
       <article class="prod reveal">
         <div class="art prod-art" style="--img: url(art/card-atlas.png)" aria-hidden="true"></div>
-        <p class="label">iPhone and Mac</p><h3>Native, no web view</h3><p>SwiftUI. On the Mac, a count and one button.</p><a href="https://github.com/nulljosh/mailbag">Source &rarr;</a>
+        <p class="label">Mac</p><h3>A count and one button</h3><p>A native app, free on the Mac App Store. The iPhone app is waiting on App Review.</p><a href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac &rarr;</a>
       </article>
       <article class="prod reveal">
         <div class="art prod-art" style="--img: url(art/card-argus.png)" aria-hidden="true"></div>
         <p class="label">Claude Code</p><h3>The /mail skill</h3><p>Dev-tool alerts filed to the right roadmap, with eyes on every one.</p><a href="https://github.com/nulljosh/mailbag/blob/main/SKILL.md">SKILL.md &rarr;</a>
       </article>
     </div>
-    <div class="runs reveal" id="history">
-      <p class="label">Run history</p>
-      <pre id="historyList">loading...</pre>
-    </div>
   </div>
 </section>
 
-<section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What does Mailbag do?</summary><p>It clears your Gmail or iCloud inbox in one click.</p></details><details><summary>Where does my mail go?</summary><p>Machine mail goes into seven folders. Mail from people goes to your archive.</p></details><details><summary>Is anything deleted?</summary><p>No. Nothing is deleted.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does Mailbag do?", "acceptedAnswer": {"@type": "Answer", "text": "It clears your Gmail or iCloud inbox in one click."}}, {"@type": "Question", "name": "Where does my mail go?", "acceptedAnswer": {"@type": "Answer", "text": "Machine mail goes into seven folders. Mail from people goes to your archive."}}, {"@type": "Question", "name": "Is anything deleted?", "acceptedAnswer": {"@type": "Answer", "text": "No. Nothing is deleted."}}]}</script></section>
+<section class="faq" id="faq">
+  <h2>Questions</h2>
+  <details><summary>Where does my mail go?</summary><p>Machine mail goes into seven folders under one called Mailbag. Mail from people goes to your archive. It all stays in your own account.</p></details>
+  <details><summary>Is anything deleted?</summary><p>Not by Clear inbox. Delete is its own button, and you have to press it.</p></details>
+  <details><summary>Does an AI read my mail?</summary><p>Not mail from people. Rules do most of the sorting. A small model sees the sender, subject and a short preview of machine mail the rules could not place, and you can turn it off in the app's Settings.</p></details>
+  <details><summary>Which accounts work?</summary><p>Gmail and iCloud. The Mac app can also clear other accounts you have set up in Apple Mail.</p></details>
+  <details><summary>Why does Google show a warning?</summary><p>Google has not verified Mailbag yet, so it shows an extra screen when you connect Gmail. The code is public if you want to check it first.</p></details>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does my mail go?", "acceptedAnswer": {"@type": "Answer", "text": "Machine mail goes into seven folders under one called Mailbag. Mail from people goes to your archive. It all stays in your own account."}}, {"@type": "Question", "name": "Is anything deleted?", "acceptedAnswer": {"@type": "Answer", "text": "Not by Clear inbox. Delete is its own button, and you have to press it."}}, {"@type": "Question", "name": "Does an AI read my mail?", "acceptedAnswer": {"@type": "Answer", "text": "Not mail from people. Rules do most of the sorting. A small model sees the sender, subject and a short preview of machine mail the rules could not place, and you can turn it off in the app's Settings."}}, {"@type": "Question", "name": "Which accounts work?", "acceptedAnswer": {"@type": "Answer", "text": "Gmail and iCloud. The Mac app can also clear other accounts you have set up in Apple Mail."}}, {"@type": "Question", "name": "Why does Google show a warning?", "acceptedAnswer": {"@type": "Answer", "text": "Google has not verified Mailbag yet, so it shows an extra screen when you connect Gmail. The code is public if you want to check it first."}}]}</script>
+</section>
 </main>
 
 <footer class="foot" id="footer">
@@ -130,7 +133,7 @@
     <img class="mascot" src="mascot.svg" width="112" height="112" alt="">
     <p class="label">Ready</p>
     <h2>Press the button</h2>
-    <div class="cta"><a class="btn btn-solid" href="#inbox">Try the demo</a><a class="btn btn-ghost" href="https://github.com/nulljosh/mailbag">Source</a></div>
+    <div class="cta"><a class="btn btn-solid" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn btn-ghost" href="#inbox">Try the demo</a></div>
   </div>
   <div class="foot-top">
     <div class="foot-brand"><img src="icon.svg" alt="" width="40" height="40"><b>Mailbag</b><p>Inbox zero, one button.</p></div>
@@ -145,7 +148,6 @@
 </footer>
 
 <script src="footer-band.js" defer></script>
-<script src="hero.js?v=3" defer></script>
 <script>
 // inbox: real triage, gated on a connected session (cookie for web, ?token= for native).
 (function(){
@@ -266,7 +268,7 @@
   }
 
   const native = params.get('native');
-  // Signed out: a sample inbox sorts itself on a loop, so the page shows the product before anyone connects.
+  // Signed out: sample mail and the one button, the same shape as the Mac app. Press it and it clears.
   const SAMPLE = [
     { from: 'Air Canada', subject: 'Your boarding pass: YVR to SFO', category: 'Travel' },
     { from: 'Mom', subject: 'Dinner Sunday?', category: null },
@@ -278,51 +280,37 @@
     { from: 'Best Buy', subject: '48 hour sale starts now', category: 'Promotions' },
   ];
   function playDemo(el) {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260;
     const people = SAMPLE.filter(m => !m.category).length;
-    function frame() {
-      el.innerHTML = renderBoxes([]) + `<div class="demo-summary" id="demoSummary">${SAMPLE.length} in your inbox. Sorting…</div>` +
-        SAMPLE.map((m, i) => `<div class="row" data-i="${i}"><div style="min-width:0;">
-          <div style="font-size:13px;font-weight:600;">${esc(m.from)}</div>
-          <div style="font-size:13px;">${esc(m.subject)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px;"><span class="chip" style="border-color:var(--line);color:var(--sub);">Inbox</span></div>
-        </div></div>`).join('');
-    }
-    function done() { el.querySelector('#demoSummary').textContent = `Filed ${SAMPLE.length - people}. ${people} people stay. Nothing deleted.`; }
-    function run() {
-      frame();
-      const steps = SAMPLE.map((m, i) => [m, i]).filter(([m]) => m.category);
-      // the row takes its folder chip, fades where it sits (like the real inbox, so nothing below jumps), and its box counts up
-      const file = ([m, i]) => {
-        const row = el.querySelector(`[data-i="${i}"]`), chip = row.querySelector('.chip'), b = el.querySelector(`[data-box="${m.category}"]`);
-        chip.textContent = m.category; chip.removeAttribute('style'); row.classList.add('filed');
-        b.textContent = +b.textContent + 1; b.parentNode.classList.remove('bump'); void b.offsetWidth; b.parentNode.classList.add('bump');
-      };
-      if (still) { steps.forEach(file); return done(); }
-      let k = 0;
-      const tick = () => {
-        if (k === steps.length) { done(); return setTimeout(run, 3200); }
-        file(steps[k++]);
-        setTimeout(tick, 1100);
-      };
-      setTimeout(tick, 1200);
-    }
-    // only animate while on screen
-    if (still || !('IntersectionObserver' in window)) return run();
-    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); run(); } });
-    io.observe(el);
+    el.innerHTML = `<div class="demo-top"><p class="demo-count"><b id="demoCount">${SAMPLE.length}</b> <span id="demoSummary" role="status">in your inbox</span></p>
+        <button class="btn primary" id="demoClear">Clear inbox</button></div>` + renderBoxes([]) +
+      `<ul class="demo-list">${SAMPLE.map(m => `<li><b>${esc(m.from)}</b><span>${esc(m.subject)}</span><i class="chip">${m.category || 'Archive'}</i></li>`).join('')}</ul>`;
+    const btn = el.querySelector('#demoClear'), count = el.querySelector('#demoCount'), summary = el.querySelector('#demoSummary');
+    const rows = [...el.querySelectorAll('.demo-list li')];
+    btn.addEventListener('click', async () => {
+      if (!+count.textContent) { playDemo(el); el.querySelector('#demoClear').focus({ preventScroll: true }); return; }
+      btn.setAttribute('aria-disabled', 'true'); if (btn.dataset.busy) return; btn.dataset.busy = 1;
+      for (const [i, m] of SAMPLE.entries()) {
+        rows[i].classList.add('filed');
+        count.textContent = SAMPLE.length - i - 1;
+        const box = el.querySelector(`[data-box="${m.category}"]`);
+        if (box) { box.textContent = +box.textContent + 1; box.parentNode.classList.add('bump'); }
+        if (wait) await new Promise(done => setTimeout(done, wait));
+      }
+      summary.textContent = `Inbox zero. Filed ${SAMPLE.length - people}, archived ${people}, deleted none.`;
+      btn.removeAttribute('aria-disabled'); delete btn.dataset.busy; btn.textContent = 'Start over';
+    });
   }
 
   function connectPicker() {
     body.innerHTML = `
-      <div id="autoDemo" aria-live="off"></div>
+      <div id="autoDemo"></div>
+      <p class="connect-title">Now do yours</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
         <a class="btn" href="/auth/start">Connect Gmail</a>
         <a class="btn" id="outlookBtn" href="/auth/start/outlook" hidden>Connect Outlook</a>
         <button class="btn" id="icloudBtn">Connect iCloud</button>
-        <button class="btn primary" id="demoBtn">Try the demo inbox</button>
       </div>
-      <p style="font-size:12px;color:var(--muted);text-align:center;margin:12px auto 0;">The demo is sample mail. No account, nothing real is touched.</p>
       <form id="icloudForm" style="display:none;margin:12px auto 0;max-width:320px;text-align:left;">
         <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">iCloud has no sign-in flow like Gmail. Use an <a href="https://support.apple.com/en-us/102654" target="_blank" rel="noopener">app-specific password</a>, not your Apple ID password.</p>
         <input name="email" type="email" placeholder="you@icloud.com" required style="width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;border-radius:3px;">
@@ -333,13 +321,6 @@
     playDemo(document.getElementById('autoDemo'));
     // Outlook only shows once the server says its sign-in is switched on
     fetch('/api/providers').then(r => r.json()).then(p => { if (p.outlook) document.getElementById('outlookBtn').hidden = false; }).catch(() => {});
-    document.getElementById('demoBtn').addEventListener('click', async () => {
-      const r = await fetch('/auth/demo', { method: 'POST' });
-      if (!r.ok) return;
-      const { token } = await r.json();
-      localStorage.setItem('sieve_token', token);
-      location.reload();
-    });
     document.getElementById('icloudBtn').addEventListener('click', () => {
       document.getElementById('icloudForm').style.display = 'block';
     });
@@ -365,19 +346,6 @@
     return r.json().then(render);
   });
 })();
-// run history, fetched from the worker's KV-backed log
-(function(){
-  const el = document.getElementById('historyList');
-  fetch('/api/runs').then(r => r.json()).then(runs => {
-    if(!runs.length){ el.textContent = "No runs logged yet. /mail apply reports here."; return; }
-    el.innerHTML = runs.slice(0, 10).map(r => {
-      const d = new Date(r.at);
-      const when = d.toLocaleDateString(undefined, {month:'short', day:'numeric'}) + ' ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
-      return `${when}, ${r.mode}: ${r.filed} filed, ${r.fixed} fixed, ${r.unsubscribed} unsubscribed, ${r.archived} archived`;
-    }).join('\n');
-  }).catch(() => { el.textContent = "Couldn't load run history."; });
-})();
-
 </script>
 </body>
 </html>
