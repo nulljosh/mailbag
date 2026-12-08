@@ -823,7 +823,8 @@ export default {
     if (pathname === "/api/resort" && request.method === "POST") {
       const id = sessionIdFromRequest(request);
       let session = await getSession(env, id);
-      if (session) session = await refreshIfNeeded(env, id, session);
+      // a Mail.app session holds no mail token, so there is nothing to refresh
+      if (session && session.provider !== "mac") session = await refreshIfNeeded(env, id, session);
       if (!session) return new Response("session expired", { status: 401 });
       const { pageToken, items } = await request.json();
       // Mail.app sends its own cleared mail, each item with the folder it sits in, and gets back where it should go.
