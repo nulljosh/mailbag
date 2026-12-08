@@ -10,7 +10,7 @@ Connect Gmail or iCloud, press Clear inbox. Machine mail goes into seven folders
 
 ## Get it
 
-Open [mailbag.jaybulb.com](https://mailbag.jaybulb.com), or use the iOS and macOS app.
+[Download for Mac](https://apps.apple.com/app/id6811141466?mt=12), free on the App Store. Or open [mailbag.jaybulb.com](https://mailbag.jaybulb.com) and press the button there. The iPhone app is waiting on App Review.
 
 ## Features
 

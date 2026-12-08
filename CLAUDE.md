@@ -3,9 +3,9 @@
 Inbox triage app (web + iOS/macOS), plus the original `/mail` Claude Code skill for dev-tool-alert filing. One button, Clear inbox: machine mail goes into seven folders (Receipts, Travel, Dev, Newsletters, Social, Promotions, Junk), people go to the archive, nothing is deleted. Reads are user-invoked only. No cron, no background polling, per `~/CLAUDE.md`.
 
 Names so far: Sieve, Siftbox (2026-09-11), Pare, Hagaki, Outtray (all 2026-10-04), now **Mailbag** (2026-10-04, Apple accepted it as a listing name). Joshua found Hagaki too Japanese and Outtray hard to say. What carries which name:
-- Mailbag: display name, Xcode project/target/scheme (`Mailbag.xcodeproj`), landing, docs, icon, the `Mailbag/<Folder>` labels, `mailbag.heyitsmejosh.com`.
+- Mailbag: display name, Xcode project/target/scheme (`Mailbag.xcodeproj`), landing, docs, icon, the `Mailbag/<Folder>` labels, `mailbag.jaybulb.com`.
 - Store (2026-12-07): the Mac app is live as Mailbag since 2026-11-17. iPhone 1.0, build 202611212115, is waiting for review. Its description said Hagaki until 2026-12-07, when it was corrected in place (Apple allows that while WAITING_FOR_REVIEW). The live Mac description still says Hagaki and can only change with a new Mac version.
-- `hagaki.heyitsmejosh.com` stays the API and Google OAuth host: `GOOGLE_REDIRECT` and the apps' `apiBase` point at it because that callback is the one saved in GCP Web client 1. `MS_REDIRECT` already uses the mailbag host, since the Microsoft registration is new. `pare`, `siftbox` and `sieve` hosts still resolve too. Add `https://mailbag.heyitsmejosh.com/auth/callback` in GCP before moving any of that.
+- `hagaki.jaybulb.com` stays the API and Google OAuth host: `GOOGLE_REDIRECT` and the apps' `apiBase` point at it because that callback is the one saved in GCP Web client 1. `MS_REDIRECT` already uses the mailbag host, since the Microsoft registration is new. `pare`, `siftbox` and `sieve` hosts still resolve too. Add `https://mailbag.jaybulb.com/auth/callback` in GCP before moving any of that.
 - Never renamed: bundle ID `com.nulljosh.sieve`, Worker name `sieve`, the `sieve_session` cookie and `sieve_token` key.
 - Launch flags are name-free and take a value: `-demo YES`, `-clear YES`, `-signedOut YES`, `-dark YES`, `-macMail YES` (Debug). `-demo` and `-signedOut` run on a throwaway session (`Session.scripted`, also true inside the unit-test host): they never read or write the saved sign-in. The demo is never saved either. Before this, one test run left the installed app sitting in the demo inbox.
 
@@ -23,7 +23,7 @@ Names so far: Sieve, Siftbox (2026-09-11), Pare, Hagaki, Outtray (all 2026-10-04
 
 ## Follow-ups
 - Next Mac version: take the description from `metadata/`, which drops Hagaki from the live Mac listing.
-- Add `https://mailbag.heyitsmejosh.com/auth/callback` to GCP Web client 1 (jaybulb-signin, Chrome account jatrommel@gmail.com), then point `GOOGLE_REDIRECT` and `apiBase` at the mailbag host. Until then a web Gmail sign-in lands on hagaki.heyitsmejosh.com.
+- Add `https://mailbag.jaybulb.com/auth/callback` to GCP Web client 1 (jaybulb-signin, Chrome account jatrommel@gmail.com), then point `GOOGLE_REDIRECT` and `apiBase` at the mailbag host. Until then a web Gmail sign-in lands on hagaki.jaybulb.com.
 - Joshua's iCloud folder from the 2026-10-04 test was renamed Hagaki to Mailbag. His Ja Gmail may still carry a few `Hagaki/...` labels next to the new `Mailbag/...` ones.
 - Submit for Google OAuth verification to drop the "unverified app" warning and lift the 100-user cap.
 - Outlook: see `docs/LOOP-HANDOFF.md`. Needs an Entra app registration (`az` is installed, Joshua has to `az login` first), then `MS_OAUTH_CLIENT_ID` and `MS_CLIENT_SECRET` as Worker secrets. `/api/providers` keeps the button hidden until both exist. The Graph code has never run against a real mailbox.
