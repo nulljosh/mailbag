@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mailbag. Inbox zero, one button.</title>
 <meta name="description" content="Mailbag clears your Gmail or iCloud inbox in one click. Machine mail goes into seven folders, people go to your archive. Nothing is deleted.">
-<meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#001f3f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://mailbag.jaybulb.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -20,100 +20,54 @@
 <meta name="twitter:title" content="Mailbag. Inbox zero, one button.">
 <meta name="twitter:description" content="One button clears your inbox. Machine mail goes into seven folders, people go to your archive. Nothing is deleted.">
 <meta name="twitter:image" content="https://mailbag.jaybulb.com/og.png">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="landing.css?v=4">
-<link rel="stylesheet" href="hero.css?v=4">
-<script src="landing.js" defer></script>
+<link rel="stylesheet" href="tokens.css?v=5">
+<link rel="stylesheet" href="landing.css?v=5">
 </head>
 <body>
 
-<header class="nav" aria-label="Site">
-  <nav class="nav-links" aria-label="Main">
-    <a href="#features">Features</a>
-    <a href="#more">More</a>
-  </nav>
-  <a class="nav-brand" href="#top" aria-label="Mailbag home"><img src="icon.svg" alt="" width="28" height="28"><span>Mailbag</span></a>
-  <div class="nav-end">
-    <a class="nav-get" href="https://github.com/nulljosh/mailbag">Source</a>
-    <a class="btn btn-solid" href="https://apps.apple.com/app/id6811141466?mt=12">Get for Mac</a>
+<nav class="localnav" aria-label="Main">
+  <div class="pill">
+    <a class="brand" href="#top" aria-label="Mailbag home"><img src="icon.svg" alt="" width="24" height="24"><span>Mailbag</span></a>
+    <a class="link" href="#features">Features</a><a class="link" href="#faq">Questions</a><a class="link" href="https://github.com/nulljosh/mailbag">Source</a>
+    <a class="get" href="https://apps.apple.com/app/id6811141466?mt=12">Get for Mac</a>
+  </div>
+</nav>
+
+<main id="top">
+<!-- The dunes are Joshua Tree's own wallpaper, art/wallpaper/dunes.jpg in nulljosh/joshuatree. -->
+<header class="hero">
+  <div class="hero-card">
+    <div class="glass" aria-hidden="true"><i class="l" style="--c:0;--r:1;--d:0"></i><i class="l" style="--c:0;--r:2;--d:4"></i><i class="l" style="--c:1;--r:2;--d:1"></i><i class="l" style="--c:1;--r:3;--d:3"></i><i class="r" style="--c:0;--r:0;--d:0"></i><i class="r" style="--c:0;--r:1;--d:2"></i><i class="r" style="--c:1;--r:1;--d:4"></i><i class="r" style="--c:0;--r:3;--d:1"></i></div>
+    <h1>Inbox zero, <em>one button.</em></h1>
+    <p class="hero-sub">Receipts, alerts and newsletters go into folders. Mail from people goes to your archive. Nothing is deleted.</p>
+    <p class="cta"><a class="btn-paper" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn-glass" href="#inbox">Try the demo</a></p>
+    <div class="inbox" id="inbox" role="region" aria-label="Your inbox, live">
+      <div id="inboxBody"></div>
+    </div>
+    <p class="hero-fine">Free on the Mac App Store, macOS 26 or later. Also on the web, for Gmail and iCloud.</p>
   </div>
 </header>
 
-<!-- Art, dithered to halftone by hand, all public domain via Wikimedia Commons: Titian, Sisyphus (Prado);
-     Pierre-Narcisse Guerin, Morpheus and Iris (Hermitage); J. W. Waterhouse, Pandora; D. G. Rossetti, Pandora;
-     Heinrich Fueger, Prometheus Brings Fire to Mankind; Winged Victory of Samothrace (Louvre); the Farnese Atlas
-     (Naples); Velazquez, Mercury and Argus (Prado). Every image is used once. -->
-<main id="top">
-<section class="hero" id="hero">
-  <div class="wrap center hero-copy">
-    <p class="label">Sisyphus never got here</p>
-    <h1>Inbox zero, one button</h1>
-    <p class="lead">Receipts, alerts and newsletters go into folders. Mail from people goes to your archive. Nothing is deleted.</p>
-    <div class="cta">
-      <a class="btn btn-solid" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a>
-      <a class="btn btn-ghost" href="#inbox">Try the demo</a>
-    </div>
-    <p class="fine">Free on the Mac App Store, macOS 26 or later. Also on the web, for Gmail and iCloud.</p>
-  </div>
-
-</section>
-
-<section class="try" id="try">
-  <div class="demo-wrap reveal">
-    <div class="stage">
-      <div class="art stage-art" style="--img: url(art/sisyphus.png)" aria-hidden="true"></div>
-      <div class="inbox" id="inbox" role="region" aria-label="Your inbox, live">
-        <div class="inbox-head"><p class="label">Your inbox</p></div>
-        <div id="inboxBody"></div>
-      </div>
-    </div>
-    <p class="demo-hint">Sample mail until you connect an account.</p>
+<section class="sec" id="features">
+  <h2>Everything lands somewhere sensible.</h2>
+  <p class="sub">Seven folders for the machines. Your archive for the people.</p>
+  <div class="bento">
+    <article class="tile tint wide"><h3>Seven folders.</h3><p>Receipts, travel, dev, newsletters, social, promotions and junk. They are real labels in Gmail and real folders in iCloud, under one called Mailbag.</p></article>
+    <article class="tile"><h3>A person is never filed.</h3><p>Mail with no sign of a machine is treated as a person. Debt, legal and government mail is never filed either.</p></article>
+    <article class="tile"><h3>Look first.</h3><p>On the web you see the whole list before you press anything.</p></article>
+    <article class="tile"><h3>Unsubscribe in one click.</h3><p>Sent the way the sender&rsquo;s own list expects it.</p></article>
+    <article class="tile"><h3>A gentler button.</h3><p>File everything sorts the machine mail and leaves people in your inbox.</p></article>
+    <article class="tile tint full"><h3>Rules first, then a small model.</h3><p>Plain rules know a receipt from a boarding pass. A small AI model then reads the sender, subject and a short preview of machine mail the rules could not place. It never sees mail from people.</p></article>
   </div>
 </section>
 
-<section class="band" id="features">
-  <div class="band-head">
-    <div class="art band-art" style="--img: url(art/iris.png)" aria-hidden="true"></div>
-    <div class="band-copy reveal">
-      <p class="label">Iris carries the post</p>
-      <h2>Seven folders</h2>
-      <p>Machine mail goes into a folder. People go to your archive. Your inbox ends up empty.</p>
-    </div>
-  </div>
-  <div class="frows">
-    <article class="frow reveal"><div class="art" style="--img: url(art/pandora-waterhouse.png)" aria-hidden="true"></div><div><p class="label">Seven folders</p><h3>Shut the box</h3><p>Receipts, travel, dev, newsletters, social, promotions and junk. Each one is a real label in Gmail or a real folder in iCloud, under a folder called Mailbag.</p></div></article>
-    <article class="frow reveal"><div class="art" style="--img: url(art/pandora-rossetti.png)" aria-hidden="true"></div><div><p class="label">Sorted twice</p><h3>Rules first, then a small model</h3><p>Plain rules know a receipt, a build alert and a boarding pass. A small AI model then reads the sender, subject and a short preview of machine mail the rules could not place. It never sees mail from people.</p></div></article>
-    <article class="frow reveal"><div class="art" style="--img: url(art/prometheus.png)" aria-hidden="true"></div><div><p class="label">People come first</p><h3>A person is never filed</h3><p>Mail with no sign of a machine, no unsubscribe link and no no-reply address is treated as a person. Debt, legal and government mail is never filed either. If something seems missing, look in a folder.</p></div></article>
-  </div>
-  <div class="cells">
-    <article class="cell reveal"><p class="label">One button</p><h3>Clear inbox</h3><p>Files the machine mail and archives the rest. File everything is the gentler one: it leaves mail from people where it is.</p></article>
-    <article class="cell reveal"><p class="label">Nothing is deleted</p><h3>Everything has a place</h3><p>Filing moves mail out of your inbox. Delete is a separate button, and in Gmail it goes to Trash, not the void.</p></article>
-    <article class="cell reveal"><p class="label">Look first</p><h3>Preview, then press</h3><p>The list is a preview. Nothing moves until you press a button. Unsubscribe is one click, sent the way the sender’s own list expects it.</p></article>
-  </div>
-</section>
-
-<section class="sec field" id="more">
-  <div class="wrap center">
-    <div class="reveal">
-      <i class="glyph" aria-hidden="true"></i>
-      <p class="label">Everywhere you read mail</p>
-      <h2>Same button, every screen</h2>
-      <p class="body">One inbox, three places to press it. Reads happen only when you open the app. No background polling.</p>
-    </div>
-    <div class="prods">
-      <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/card-nike.png)" aria-hidden="true"></div>
-        <p class="label">Web</p><h3>In the browser</h3><p>Connect Gmail or iCloud, or try the demo inbox above.</p><a href="#inbox">Open the inbox &rarr;</a>
-      </article>
-      <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/card-atlas.png)" aria-hidden="true"></div>
-        <p class="label">Mac</p><h3>A count and one button</h3><p>A native app, free on the Mac App Store. The iPhone app is waiting on App Review.</p><a href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac &rarr;</a>
-      </article>
-      <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/card-argus.png)" aria-hidden="true"></div>
-        <p class="label">Claude Code</p><h3>The /mail skill</h3><p>Dev-tool alerts filed to the right roadmap, with eyes on every one.</p><a href="https://github.com/nulljosh/mailbag/blob/main/SKILL.md">SKILL.md &rarr;</a>
-      </article>
-    </div>
+<section class="sec" id="more">
+  <h2>Same button, wherever you are.</h2>
+  <p class="sub">Your mail is read only when you open Mailbag.</p>
+  <div class="bento">
+    <article class="tile"><h3>On the Mac.</h3><p>A count and one button, in a native app.</p><a href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a></article>
+    <article class="tile"><h3>On the web.</h3><p>Connect Gmail or iCloud and press it here.</p><a href="#inbox">Open the inbox</a></article>
+    <article class="tile"><h3>On iPhone, soon.</h3><p>The app is built and waiting on App Review.</p></article>
   </div>
 </section>
 
@@ -128,26 +82,19 @@
 </section>
 </main>
 
-<footer class="foot" id="footer">
-  <div class="foot-cta">
-    <img class="mascot" src="mascot.svg" width="112" height="112" alt="">
-    <p class="label">Ready</p>
-    <h2>Press the button</h2>
-    <div class="cta"><a class="btn btn-solid" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn btn-ghost" href="#inbox">Try the demo</a></div>
+<footer>
+  <div class="foot-story">
+    <img src="mascot.svg" width="112" height="112" alt="" loading="lazy">
+    <div><h2>Press the button.<br>Get on with your day.</h2><p class="cta"><a class="btn-ink" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn-line" href="#inbox">Try the demo</a></p></div>
   </div>
-  <div class="foot-top">
-    <div class="foot-brand"><img src="icon.svg" alt="" width="40" height="40"><b>Mailbag</b><p>Inbox zero, one button.</p></div>
-    <nav class="foot-cols" aria-label="Footer">
-      <div><p class="label">Mailbag</p><a href="#inbox">Try it</a><a href="#features">Features</a><a href="#more">More</a><a href="privacy">Privacy</a></div>
-      <div><p class="label">Source</p><a href="https://github.com/nulljosh/mailbag">GitHub</a><a href="https://github.com/nulljosh/mailbag/blob/main/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/mailbag/blob/main/docs/ARCHITECTURE.md">Architecture</a><a href="https://github.com/nulljosh/mailbag/blob/main/SECURITY.md">Security</a><a href="https://github.com/nulljosh/mailbag/issues">Report a bug</a></div>
-      <div><p class="label">More</p><a href="https://github.com/nulljosh/mailbag/blob/main/LICENSE">License (MIT)</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
-    </nav>
-  </div>
-  <div class="word-band" aria-hidden="true"><canvas class="word-canvas"></canvas></div>
-  <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; Made in Vancouver, BC &middot; <a href="privacy">Privacy</a></p>
+  <nav class="foot-dir" aria-label="Footer">
+    <div><h3>Mailbag</h3><a href="#inbox">Try the demo</a><a href="#features">Features</a><a href="privacy">Privacy</a></div>
+    <div><h3>Source</h3><a href="https://github.com/nulljosh/mailbag">GitHub</a><a href="https://github.com/nulljosh/mailbag/blob/main/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/mailbag/blob/main/SECURITY.md">Security</a></div>
+    <div><h3>More</h3><a href="https://github.com/nulljosh/mailbag/blob/main/SKILL.md">The /mail skill</a><a href="https://github.com/nulljosh/mailbag/issues">Report a bug</a><a href="https://jaybulb.com">More apps</a></div>
+  </nav>
+  <p class="legal">&copy; 2026 Joshua Trommel &middot; <a href="https://github.com/nulljosh/mailbag/blob/main/LICENSE">MIT License</a> &middot; Made in Vancouver, BC</p>
 </footer>
 
-<script src="footer-band.js" defer></script>
 <script>
 // inbox: real triage, gated on a connected session (cookie for web, ?token= for native).
 (function(){

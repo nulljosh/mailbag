@@ -39,12 +39,10 @@ Two faces, both shipped in `fonts/` with their licences.
 - **Mailbag Display**, headlines and big numbers only: Inter's display cut (optical size 32, SF Pro Display in spirit, OFL). Sentence case, bold, tight tracking the way Apple sets SF: hero 12vw at 700 and -.045em, section heads 5.6vw at 700 and -.035em, card heads 28 at 600. Buttons, labels and chips are Mailbag Sans in sentence case, no tracking. The apps use the one Bold static for the big count and the title. Condensed Antonio caps were dropped on 2026-10-30.
 
 ## The landing
-Dressed after the Hermes landing (same clrs.cc blue): a navy page in a 4 px blue frame down both edges, giant thin condensed caps, small square buttons (2 px radius, 40 px), and full-bleed blue bands with film grain.
-
-- **Halftone art.** Public domain Greek art, dithered to dot masks (`landing/art/*.png`, Floyd-Steinberg on a grey equalised crop) and tinted with the band-art colour. Each image appears once: Titian's Sisyphus behind the live inbox, Guerin's Morpheus and Iris over the band head, Waterhouse and Rossetti for Pandora, Fueger's Prometheus, then the Winged Victory, the Farnese Atlas and Velazquez's Mercury and Argus on the three cards. Sources are in the HTML comment above `<main>`. Why these: Sisyphus never reached inbox zero, Iris carried the post, Pandora's box is a box you shut.
-- **The live inbox** sits in a card on the stage in front of the art. It is the real triage UI; its markup keeps the old variable names (`--border`, `--muted`, `--panel`, `--on-accent`), which `tokens.css` aliases.
-- **The footer** is the big one: a Press the button headline, brand and link columns, then a 40 vw engraved band of ten glyphs (rainbow of seven arcs, letter, out-tray, stamp, Doric column, sack, amphora, postmark, Pandora's box, wing) drawn in canvas as thin rules that thicken inside each glyph and again on the shadow edge. A narrow screen keeps the first eight. `landing/footer-band.js`.
-- **Shape.** Panels and inbox card 4 px radius, chips and buttons 2 px, icon 22.5 percent.
+Dressed after the Joshua Tree landing since 2026-12-07: warm paper `#f4f3ec` (dark `#15110e`), bark ink, one blue accent, a floating glass pill for a nav, and rounded tiles.
+- **The hero card** holds the dunes (Joshua Tree's own wallpaper, `landing/dunes.webp`), a two-tone headline, and the live inbox where Joshua Tree has its dock.
+- **The demo** is the product: a count, one Clear inbox button, zero.
+- **The footer** is the mascot, one big line and the links.
 
 ## Space and shape (app)
 - Space on the 8 point grid: 4, 8, 12, 16, 24, 32, 48, 64, 96. Side margin 20. Reading column 680. Page width 1120.

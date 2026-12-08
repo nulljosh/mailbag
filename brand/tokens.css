@@ -1,32 +1,32 @@
 /* Mailbag design tokens, shared with the landing (the native apps keep their own accent in the asset catalog).
    Shared system: 8 point grid, one radius set, 48 point capsule controls. The accent is the only colour Mailbag owns. */
-/* Type: the system font, bold for headlines and big numbers (custom faces retired 2026-11-01) */
+/* Type: Mailbag Sans and Display (Inter), matching the Joshua Tree landing */
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Semibold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Mailbag Display"; src: url(fonts/MailbagDisplay.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
 
 :root {
   /* colour */
-  --accent: #0074D9;          /* actions and links; clrs.cc blue, AA on paper */
-  --btn: #0074D9;             /* solid buttons, white label */
-  --frame: #0074D9;           /* the thin frame down the window edges */
-  --band: #006ac6;            /* full-bleed blue sections */
-  --band-sub: #e6f2fd;        /* secondary text on the band, AA */
-  --band-art: #a8d4f8;        /* engraving on the band */
-  --band-line: rgba(255, 255, 255, .22);
+  --accent: #0062cc;          /* actions and links; the one accent, AA on paper */
+  --btn: #0062cc;             /* solid buttons, white label */
   --accent-light: #0074D9;    /* icon gradient top, clrs.cc blue */
   --accent-deep: #004C8F;     /* icon gradient bottom */
   --ring: color-mix(in srgb, var(--accent) 30%, transparent);
-  --bg: #fdfdfd;
-  --surface: #f2f4f8;
-  --line: #dcdfe6;
-  --text: #1a1a1a;
-  --sub: #5a5f6e;
+  --bg: #f4f3ec;
+  --surface: #fbfaf5;
+  --line: #ddd6c6;
+  --text: #261a13;
+  --sub: #66574a;
   --live: #2f8a4e;            /* filed */
   --pending: #b07a00;         /* waiting */
   --bad: #c0392b;             /* failed */
   --idle: #8a8d99;            /* unknown */
 
   /* type */
-  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display: "Mailbag Display", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font: "Mailbag Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --size-display: 64px;       /* hero: 64 line, -0.01em */
   --size-title: 34px;         /* section heads: 40 line */
   --size-headline: 20px;      /* card heads: 28 line */
@@ -54,17 +54,13 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #66b5f7;
-    --btn: #0074D9;
-    --frame: #0074D9;
-    --band: #004C8F;
-    --band-sub: #d4e8fa;
-    --band-art: #5da6e6;
-    --bg: #001f3f;            /* clrs.cc navy */
-    --surface: #072a4d;
-    --line: #17406b;
-    --text: #f2f2f5;
-    --sub: #a3b8cf;
+    --accent: #4da3ff;
+    --btn: #0062cc;
+    --bg: #15110e;            /* clrs.cc navy */
+    --surface: #1e1813;
+    --line: #3b3128;
+    --text: #f2ece1;
+    --sub: #b8aa96;
     --live: #4caf6e;
     --pending: #e0a800;
     --bad: #d9534f;

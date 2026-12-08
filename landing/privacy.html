@@ -5,27 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mailbag Privacy</title>
 <meta name="description" content="What Mailbag reads, what it stores and what it never does.">
-<meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#001f3f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://mailbag.jaybulb.com/privacy">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="tokens.css?v=5">
+<link rel="stylesheet" href="landing.css?v=5">
 </head>
 <body>
 
-<header class="nav" aria-label="Site">
-  <nav class="nav-links" aria-label="Main">
-    <a href="/#features">Features</a>
-    <a href="/#more">More</a>
-  </nav>
-  <a class="nav-brand" href="/" aria-label="Mailbag home"><img src="icon.svg" alt="" width="28" height="28"><span>Mailbag</span></a>
-  <div class="nav-end">
-    <a class="nav-get" href="https://github.com/nulljosh/mailbag">Source</a>
-    <a class="btn btn-solid" href="/#inbox">Try it</a>
+<nav class="localnav" aria-label="Main">
+  <div class="pill">
+    <a class="brand" href="/" aria-label="Mailbag home"><img src="icon.svg" alt="" width="24" height="24"><span>Mailbag</span></a>
+    <a class="link" href="/#features">Features</a><a class="link" href="/#faq">Questions</a><a class="link" href="https://github.com/nulljosh/mailbag">Source</a>
+    <a class="get" href="https://apps.apple.com/app/id6811141466?mt=12">Get for Mac</a>
   </div>
-</header>
+</nav>
 
 <main>
 <article class="privacy">
@@ -58,16 +54,13 @@
 </article>
 </main>
 
-<footer class="foot" id="footer">
-  <div class="foot-top">
-    <div class="foot-brand"><img src="icon.svg" alt="" width="40" height="40"><b>Mailbag</b><p>Inbox zero, one button.</p></div>
-    <nav class="foot-cols" aria-label="Footer">
-      <div><p class="label">Mailbag</p><a href="/#inbox">Try it</a><a href="/#features">Features</a><a href="/#more">More</a><a href="privacy">Privacy</a></div>
-      <div><p class="label">Source</p><a href="https://github.com/nulljosh/mailbag">GitHub</a><a href="https://github.com/nulljosh/mailbag/blob/main/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/mailbag/blob/main/docs/ARCHITECTURE.md">Architecture</a><a href="https://github.com/nulljosh/mailbag/blob/main/SECURITY.md">Security</a><a href="https://github.com/nulljosh/mailbag/issues">Report a bug</a></div>
-      <div><p class="label">More</p><a href="https://github.com/nulljosh/mailbag/blob/main/LICENSE">License (MIT)</a><a href="https://jaybulb.com">More apps</a><a href="/#top">Back to top</a></div>
-    </nav>
-  </div>
-    <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; Made in Vancouver, BC &middot; <a href="privacy">Privacy</a></p>
+<footer>
+  <nav class="foot-dir" aria-label="Footer">
+    <div><h3>Mailbag</h3><a href="/#inbox">Try the demo</a><a href="/#features">Features</a><a href="privacy">Privacy</a></div>
+    <div><h3>Source</h3><a href="https://github.com/nulljosh/mailbag">GitHub</a><a href="https://github.com/nulljosh/mailbag/blob/main/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/mailbag/blob/main/SECURITY.md">Security</a></div>
+    <div><h3>More</h3><a href="https://github.com/nulljosh/mailbag/blob/main/SKILL.md">The /mail skill</a><a href="https://github.com/nulljosh/mailbag/issues">Report a bug</a><a href="https://jaybulb.com">More apps</a></div>
+  </nav>
+  <p class="legal">&copy; 2026 Joshua Trommel &middot; <a href="https://github.com/nulljosh/mailbag/blob/main/LICENSE">MIT License</a> &middot; Made in Vancouver, BC</p>
 </footer>
 </body>
 </html>
