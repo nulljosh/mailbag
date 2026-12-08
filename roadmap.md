@@ -8,6 +8,9 @@
 ## Ready to submit
 - [ ] Submit Mac 1.0.1 (build 202612072300, staged, validates with 0 errors) when the weekly submission gate opens: the evening of 2026-12-14 Pacific, or on Joshua's explicit yes. Nothing else is submitted first.
 
+## Open
+- [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has only been tested on one made-up email.
+
 ## Ingested 2026-10-16
 
 ## Ingested 2026-10-25
@@ -16,8 +19,7 @@
 
 ## Ingested 2026-11-16
 - [ ] (Note "Mailbag") Trouble with Apple submissions, even though it works fine on our Mac (used 5-10+ times).
-- [ ] (Mailbag) GitHub repo is a mess: markdowns need a folder, etc.
-- [ ] (Mailbag) Better organization into more folders, e.g. Claude links go in a Claude folder. Automatically address some mail, given user consent. It should also ingest notes from the Mac into the wiki.
+- [ ] (Mailbag) Address some mail automatically, with the user's consent. Ingest Mac notes into the wiki.
 
 ## Ingested 2026-11-23
 
