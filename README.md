@@ -14,7 +14,7 @@ Open [mailbag.jaybulb.com](https://mailbag.jaybulb.com), or use the iOS and macO
 
 ## Features
 
-Plain rules sort first. A small model on Cloudflare then reads the sender, subject and a short preview of machine mail the rules could not place. Mail with no sign of a machine is treated as a person: it is never filed and never shown to the model. Debt and legal notices are never filed either.
+Plain rules sort first. A small model on Cloudflare then reads the sender, subject and a short preview of machine mail the rules could not place. Mail with no sign of a machine is treated as a person: it is never filed and never shown to the model. Debt, legal and government mail is never filed either.
 
 File everything is the gentler button. It files machine mail and leaves people where they are. Delete is its own button, and in Gmail it goes to Trash. Unsubscribe sends the sender's own one-click request. Nothing moves until you press a button.
 

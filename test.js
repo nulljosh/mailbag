@@ -89,6 +89,9 @@ console.log('iCloud archive results and connection cleanup: ok');
   // debts and legal notices are never filed, even from a bulk sender
   assert.equal(mail('TSI Canada <bell@collections.tsico.ca>', 'Helpful options to resolve your account', { listUnsubscribe: '<https://x>' }), 'Inbox');
   assert.equal(mail('Billing <billing@utility.example>', 'Your account is past due', { listUnsubscribe: '<https://x>' }), 'Inbox');
+  for (const from of ['NSLSC <info@mail.csnpe-nslsc.canada.ca>', 'StudentAid <do-not-reply-aest@notification.gov.bc.ca>', 'noreply@irs.gov'])
+    assert.equal(mail(from, 'Action Required: Complete your agreement', { listUnsubscribe: '<https://x>' }), 'Inbox', `${from} is government mail`);
+  assert.notEqual(mail('News <news@notcanada.ca>', 'This week', { listUnsubscribe: '<https://x>' }), 'Inbox', 'a lookalike domain is not government mail');
   // machine signs are what make mail fileable
   assert.equal(mail('TELUS <telusbilling@info.telus.example>', 'Your mobility e.Bill is ready'), 'Receipts');
   assert.equal(mail('Someone <someone@gmail.example>', 'Your receipt', { labelIds: ['CATEGORY_UPDATES'] }), 'Receipts');

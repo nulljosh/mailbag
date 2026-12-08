@@ -105,6 +105,8 @@ const LETTER_WORDS = /\b(newsletter|digest|weekly|monthly|issue #?\d+)\b/i;
 // Debts, collections and legal notices need a human. They are never filed, whoever sends them.
 // ponytail: a short word list, extend it when a miss shows up. A false hit only leaves mail in the inbox.
 const NEEDS_YOU = /\bcollections?\b|\bdebt\b|\boverdue\b|\bpast[- ]due\b|\bcourt\b|\bsummons\b|\blegal notice\b|\bfinal demand\b/i;
+// Government mail (student loans, benefits, tax) is never filed either: gc.ca, canada.ca, gov.bc.ca, irs.gov, gov.uk
+const GOVERNMENT = /@(?:[\w-]+\.)*(?:gc\.ca|canada\.ca|gov(?:\.[a-z]{2}){0,2})\s*(?:>|$)/i;
 
 // Signs that a machine sent it: an unsubscribe header, a Gmail bulk label, a no-reply style address, or a
 // domain the rules already know. Mail with none of these is treated as written by a person.
@@ -120,7 +122,7 @@ function looksAutomated({ from, listUnsubscribe, labelIds = [] }) {
 
 // Only machine mail that asks nothing urgent of the user may be put in a folder, by the rules or by the model.
 function fileable(m) {
-  return !NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) && looksAutomated(m);
+  return !NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) && !GOVERNMENT.test(m.from || "") && looksAutomated(m);
 }
 
 function categorize({ from, subject, snippet, listUnsubscribe, isJunk, labelIds = [] }) {

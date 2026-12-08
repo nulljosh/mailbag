@@ -50,7 +50,7 @@ Ran `scoreMessage` + `categorize` over Joshua's Mail.app inboxes (iCloud 21, Gma
 ## Who may be filed (changed 2026-10-04, after real misfiles)
 The first Gmail clear put a TSI collections notice in Junk and two school emails in Newsletters. The rules now are, in `worker.js`:
 - `scoreMessage`: Junk means scam signs (name/domain mismatch, urgency plus a generic greeting, a different reply-to). An unsubscribe header no longer adds to the score. Bulk mail with an unsubscribe link and no impersonation is never Junk.
-- `fileable`: mail may be filed only if `looksAutomated` (unsubscribe header, Gmail bulk label, no-reply style local part, or a domain the rules know) and it does not match `NEEDS_YOU` (collections, debt, overdue, court). Everything else is `Inbox` and is only ever archived.
+- `fileable`: mail may be filed only if `looksAutomated` (unsubscribe header, Gmail bulk label, no-reply style local part, or a domain the rules know) and it does not match `NEEDS_YOU` (collections, debt, overdue, court) or `GOVERNMENT` (gc.ca, canada.ca, gov.*, added 2026-12-07 after a student loan notice went to Newsletters). Everything else is `Inbox` and is only ever archived.
 - `llmRefine` only receives `fileable` leftovers, so mail from people never reaches the model. The site, README, sign-in screen, Settings and `privacy.html` all say this. Keep them true.
 - Known soft spot: any bulk mail with an unsubscribe header that no rule names still falls to Newsletters.
 
