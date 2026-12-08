@@ -1,6 +1,6 @@
 {
   "name": "sieve",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "description": "Inbox triage and cleanup skill for Claude Code — files real alerts, scores and clears junk.",
   "keywords": [
     "email",

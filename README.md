@@ -1,6 +1,6 @@
 <img src="icon.svg" width="80" height="80" alt="Mailbag icon">
 
-![version](https://img.shields.io/badge/version-v1.0.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-v1.0.0-blue) ![license](https://img.shields.io/badge/license-Apache%202.0-green)
 
 Inbox zero in one button.
 
