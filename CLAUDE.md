@@ -23,7 +23,7 @@ Names so far: Sieve, Siftbox (2026-09-11), Pare, Hagaki, Outtray (all 2026-10-04
 
 ## Follow-ups
 - Next Mac version: take the description from `metadata/`, which drops Hagaki from the live Mac listing.
-- Add `https://mailbag.jaybulb.com/auth/callback` to GCP Web client 1 (jaybulb-signin, Chrome account jatrommel@gmail.com), then point `GOOGLE_REDIRECT` and `apiBase` at the mailbag host. Until then a web Gmail sign-in lands on hagaki.jaybulb.com.
+- Add `https://mailbag.jaybulb.com/auth/callback` to GCP Web client 1 (jaybulb-signin, on Joshua's Gmail Chrome profile), then point `GOOGLE_REDIRECT` and `apiBase` at the mailbag host. Until then a web Gmail sign-in lands on hagaki.jaybulb.com.
 - Joshua's iCloud folder from the 2026-10-04 test was renamed Hagaki to Mailbag. His Ja Gmail may still carry a few `Hagaki/...` labels next to the new `Mailbag/...` ones.
 - Submit for Google OAuth verification to drop the "unverified app" warning and lift the 100-user cap.
 - Outlook: see `docs/LOOP-HANDOFF.md`. Needs an Entra app registration (`az` is installed, Joshua has to `az login` first), then `MS_OAUTH_CLIENT_ID` and `MS_CLIENT_SECRET` as Worker secrets. `/api/providers` keeps the button hidden until both exist. The Graph code has never run against a real mailbox.
