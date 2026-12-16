@@ -10,6 +10,7 @@
 - iPhone 1.0 (build 202611212115), resubmitted 2026-11-21 after a 2.1 rejection.
 
 ## Open
+- [ ] Better filtering, next up (Joshua, 2026-12-16). Ideas for small-business mail: keep contact-form leads in the inbox even when they look automatic, let people set their own sender rules, and add Customers and Suppliers folders.
 - [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has only been tested on one made-up email.
 
 ## Ingested 2026-10-16
