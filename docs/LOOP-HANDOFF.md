@@ -1,4 +1,4 @@
-# Mailbag loop handoff (2026-12-08)
+# Mailbag loop handoff (2026-12-15)
 
 ## What the loop is
 
@@ -9,6 +9,7 @@ No loop is live. The October QA loop (landing, iPhone and Mac screenshots until 
 - Mac 1.0 is live on the Mac App Store as Mailbag since 2026-11-17. Its store description still says Hagaki until 1.0.1 ships.
 - iPhone 1.0 (build 202611212115) is WAITING_FOR_REVIEW, not accepted yet. Its description was corrected in place from Hagaki to Mailbag on 2026-12-07, which Apple allows while it waits. No appeal was sent and none is needed.
 - Mac 1.0.1 (build 202612072300) was submitted 2026-12-15 and is WAITING_FOR_REVIEW. It carries the Mail.app inbox count fix in `ios/App/MacMail.swift`, which compiles but has not been tried on a real inbox yet.
+- A Clear inbox run was started on the real inboxes on 2026-12-15. Its result is not confirmed; check the counts against Mail.app before calling it done.
 - Government mail (gc.ca, canada.ca, gov.*) is never filed into a folder. Fixed in `worker.js` and deployed.
 - The sorting rules now know eleven folders (Money, School, AI and Accounts are new). The shipped apps and the website still show seven until the next Mac version. A bank e-Transfer junk bug is fixed.
 - Sort old mail: a button in the Mac app's Settings, in Joshua's own build only, not on the App Store. It has not run successfully on real mail. The first run misfiled some iCloud mail and five moves were undone; the second moved nothing because of a session check bug, now fixed and tested with one made-up email. Still misplaced: Cloudflare invoices, a Claude sign-in link and Ollama mail in Dev, a Craigslist renewal in Archive. Mailbag deleted nothing.
