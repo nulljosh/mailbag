@@ -5,8 +5,9 @@
 ## Blocked on Joshua
 - Outlook needs a personal Microsoft account with its own directory. The current Microsoft account cannot register apps. See docs/LOOP-HANDOFF.md.
 
-## Ready to submit
-- [ ] Submit Mac 1.0.1 (build 202612072300, staged, validates with 0 errors) when the weekly submission gate opens: the evening of 2026-12-14 Pacific, or on Joshua's explicit yes. Nothing else is submitted first.
+## Waiting on Apple
+- Mac 1.0.1 (build 202612072300), submitted 2026-12-15 on Joshua's yes.
+- iPhone 1.0 (build 202611212115), resubmitted 2026-11-21 after a 2.1 rejection.
 
 ## Open
 - [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has only been tested on one made-up email.
