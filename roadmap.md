@@ -30,3 +30,8 @@
 - [ ] **Mailbag**: Mailbag
   - Inspo
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22921-1.png`
+
+## Ingested 2026-12-17
+- [ ] (Note "Mailbox") Add a feature that goes through all our mailboxes and simplifies them into a few, then addresses anything that needs addressing until the remaining mail can be archived.
+- [ ] (Note "Mailbox") Add smart mailbox integration, and some sort of interface for the app if we need one.
+- [ ] (Note "Mailbag") Why not on iOS? The App Store page on iPhone says "Not compatible with this device" and "Only on Mac". (notes/attachments/2026-12-17/24281-1.png)
