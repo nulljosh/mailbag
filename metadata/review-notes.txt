@@ -8,6 +8,8 @@ With a real account, filing creates labels (Gmail) or folders (iCloud Mail) name
 
 Smart sorting: rules sort most mail in the app's own server code. Mail with no sign of an automated sender (no unsubscribe header, no no-reply style address) is treated as personal: it is never filed and never sent to any model. For automated mail the rules cannot place, the sender, subject and a short preview are sent to a language model that runs on our own server host (Cloudflare Workers AI). This is disclosed on the sign-in screen and in the privacy policy, and it can be turned off (Settings on Mac, the menu in the inbox on iPhone and iPad). With it off, only the rules run.
 
+Mailbag Pro (new in 1.1.0): smart sorting is now part of an auto-renewing subscription, monthly or yearly, with a 3-day free trial. To see it, choose "Try the demo inbox", open the More menu on iPhone and iPad (Settings, Command-comma, on the Mac) and choose "Get Mailbag Pro". Restore Purchases is on the same screen. Everything else is free. People who had the app before 1.1.0 keep smart sorting at no cost.
+
 Real sign-in: "Continue with Gmail" uses Google sign-in in the system browser (PKCE). "Continue with iCloud Mail" uses an app-specific password. The session token is kept in the Keychain. The app reads or changes mail only when the user taps.
 
 This build responds to the earlier 4.3(a) feedback. The first build wrapped a web page. This one is fully native: native sign-in, a native inbox, a Keychain session, and smart folders. The app was renamed from Siftbox to Mailbag. The bundle ID is unchanged.
