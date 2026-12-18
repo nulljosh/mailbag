@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class PaywallTests: XCTestCase {
     // The app's own words and the way to its Get Pro button. The rest is the same in every app.
-    private let name = "Mailbag Pro", plans = "Mailbag", yearly = "com.nulljosh.sieve.pro.yearly"
+    private let proName = "Mailbag Pro", plans = "Mailbag", yearly = "com.nulljosh.sieve.pro.yearly"
 
     /// A fresh launch, on the screen with the Get Pro button.
     private func openPro() {
@@ -33,27 +33,27 @@ final class PaywallTests: XCTestCase {
     /// The "paywall" picture is also the App Review image.
     func testBuyUnlocksAndExpiryLocks() throws {
         openPro()
-        waitFor("Get \(name)")
+        waitFor("Get \(proName)")
         app.buttons["get-pro"].firstMatch.tap()
         let screen = waitFor("14.99")
         sleep(5)   // the plans fade in, and a sheet in the wrong place closes itself
         picture("paywall")
-        for (what, pattern) in [("title", name), ("yearly price", "14\\.99"), ("monthly price", "[^0-9]1\\.99"), ("3-day trial", "(3|three)[ -]?days?"), ("restore", "restore")] {
+        for (what, pattern) in [("title", proName), ("yearly price", "14\\.99"), ("monthly price", "[^0-9]1\\.99"), ("3-day trial", "(3|three)[ -]?days?"), ("restore", "restore")] {
             XCTAssertNotNil(screen.range(of: pattern, options: [.regularExpression, .caseInsensitive]), "\(what) missing from: \(screen)")
         }
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Try It Free'")).firstMatch.tap()
         waitFor("Clear inbox")
         XCTAssertEqual(store.allTransactions().map(\.productIdentifier), [yearly])
         app.buttons["More"].firstMatch.tap()
-        waitFor("You have \(name)")
+        waitFor("You have \(proName)")
         picture("bought")
 
         openPro()
-        waitFor("You have \(name)")
+        waitFor("You have \(proName)")
 
         try store.expireSubscription(productIdentifier: yearly)
         openPro()
-        waitFor("Get \(name)")
+        waitFor("Get \(proName)")
         picture("expired")
     }
 
