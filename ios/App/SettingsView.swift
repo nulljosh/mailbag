@@ -5,6 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var session: Session
     @AppStorage("aiSort") private var aiSort = true
+    @ObservedObject private var pro = ProStore.shared
     @State private var rows: [Row] = []
     @State private var sorting = false
     @State private var sortLine = ""
@@ -42,9 +43,10 @@ struct SettingsView: View {
                 if let error = session.error { Text(error).font(.mb(.caption)).foregroundStyle(.red) }
             }
             Section {
-                Toggle("Smart sorting", isOn: $aiSort)
+                Toggle("Smart sorting", isOn: $aiSort.needingPro)
+                ProRow()
             } footer: {
-                Text("Rules sort most mail. For machine mail they cannot place, the sender, subject and a short preview go to a language model on our server. Mail from people is never sent. Turn this off to use rules only.")
+                Text("Rules sort most mail. Smart sorting is part of Mailbag Pro. For machine mail they cannot place, the sender, subject and a short preview go to a language model on our server. Mail from people is never sent. Turn this off to use rules only.")
             }
             if session.token != nil, !session.isDemo {
                 Section {
@@ -66,6 +68,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .sheet(isPresented: $pro.showingPlans) { ProPlansView() }
         .frame(width: 440).fixedSize(horizontal: false, vertical: true)
         .task(id: [session.token ?? ""] + session.gmailTokens.keys.sorted()) { await load() }
     }

@@ -8,6 +8,7 @@ struct InboxView: View {
     @State private var note: String?
     @State private var filing = false
     @AppStorage("aiSort") private var aiSort = true
+    @ObservedObject private var pro = ProStore.shared
 
     private var filable: [Message] { messages.filter { $0.folder != nil } }
     private var staying: [Message] { messages.filter { $0.folder == nil } }
@@ -47,7 +48,10 @@ struct InboxView: View {
                 Button(filing ? "Filing..." : "File everything") { Task { await fileAll() } }
                     .disabled(filable.isEmpty || filing)
                 Menu {
-                    Toggle("Smart sorting", isOn: $aiSort)
+                    Toggle("Smart sorting", isOn: $aiSort.needingPro)
+                    if pro.isPro { Label("You have \(pro.plan.name)", systemImage: "checkmark.seal.fill") } else {
+                        Button("Get \(pro.plan.name)", systemImage: pro.plan.symbol) { pro.showingPlans = true }.accessibilityIdentifier("get-pro")
+                    }
                     Button("Refresh") { Task { await load() } }
                     Button("Sign out", role: .destructive) { session.signOut() }
                 } label: { Label("More", systemImage: "ellipsis.circle") }
@@ -55,6 +59,8 @@ struct InboxView: View {
             .overlay { if !loaded && error == nil { ProgressView() } }
             .task(id: session.token) { await load() }
             .onChange(of: aiSort) { Task { await load() } }
+            .onChange(of: pro.isPro) { Task { await load() } }
+            .sheet(isPresented: $pro.showingPlans) { ProPlansView() }
         }
     }
 

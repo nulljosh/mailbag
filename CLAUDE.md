@@ -21,6 +21,8 @@ Names so far: Sieve, Siftbox (2026-09-11), Pare, Hagaki, Outtray (all 2026-10-04
 - ASC app id `6811141466`, bundle `com.nulljosh.sieve`. Store listing name is **Mailbag**.
 - The README is the house writing reference. Do not loosen it.
 
+- Mailbag Pro (from 1.1.0): smart sorting is the one paid feature. `ios/App/AppPro.swift` is the same file in every app; `MailbagPro.swift` has this app's words. `aiSortEnabled` is the gate. Plans are `com.nulljosh.sieve.pro.yearly` and `.monthly`; keep `ios/UITests/Mailbag.storekit` the same as App Store Connect. The web stays free. Money: `MONEY.md`.
+
 ## Follow-ups
 - Next Mac version: take the description from `metadata/`, which drops Hagaki from the live Mac listing.
 - Add `https://mailbag.jaybulb.com/auth/callback` to GCP Web client 1 (jaybulb-signin, on Joshua's Gmail Chrome profile), then point `GOOGLE_REDIRECT` and `apiBase` at the mailbag host. Until then a web Gmail sign-in lands on hagaki.jaybulb.com.

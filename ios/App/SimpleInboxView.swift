@@ -8,6 +8,7 @@ let paper = Color(nsColor: .textBackgroundColor)
 struct SimpleInboxView: View {
     @EnvironmentObject var session: Session
     @AppStorage("aiSort") private var aiSort = true
+    @ObservedObject private var pro = ProStore.shared
     @State private var count: Int?
     @State private var busy = false
     @State private var line = ""
@@ -55,6 +56,7 @@ struct SimpleInboxView: View {
         .background(Button("Check again") { Task { await load() } }.keyboardShortcut("r").opacity(0).accessibilityHidden(true))
         .task(id: session.token) { await load() }
         .onChange(of: aiSort) { Task { await load() } }
+        .onChange(of: pro.isPro) { Task { await load() } }
         .onChange(of: session.gmailTokens) { Task { await load() } }
         // Mail is only read when you look: on launch and whenever the app comes forward.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
