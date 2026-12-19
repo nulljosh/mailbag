@@ -20,15 +20,9 @@
 ## Ingested 2026-11-13
 
 ## Ingested 2026-11-16
-- [ ] (Mailbag) Address some mail automatically, with the user's consent. Ingest Mac notes into the wiki.
 
 ## Ingested 2026-11-23
 
-- [ ] **Mailbag**
-  - Screenshots (not yet read): `notes/attachments/2026-11-23/22799-1.png`
-- [ ] **Mailbag**: Mailbag
-  - Inspo
-  - Screenshots (not yet read): `notes/attachments/2026-11-23/22921-1.png`
 
 ## Ingested 2026-12-17
 - [ ] (Note "Mailbox") Add a feature that goes through all our mailboxes and simplifies them into a few, then addresses anything that needs addressing until the remaining mail can be archived.
