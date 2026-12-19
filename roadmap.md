@@ -20,7 +20,6 @@
 ## Ingested 2026-11-13
 
 ## Ingested 2026-11-16
-- [ ] (Note "Mailbag") Trouble with Apple submissions, even though it works fine on our Mac (used 5-10+ times).
 - [ ] (Mailbag) Address some mail automatically, with the user's consent. Ingest Mac notes into the wiki.
 
 ## Ingested 2026-11-23
