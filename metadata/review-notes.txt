@@ -2,7 +2,7 @@ Mailbag is a native SwiftUI app (iOS and macOS) that empties an inbox in one tap
 
 On iPhone and iPad the inbox is a list, with each message under its folder (Receipts, Travel, Dev, Newsletters, Social, Promotions, Junk). "Clear inbox" in the top bar files every message that has a folder and archives the rest. "File everything" files the folder mail and leaves mail from people in the inbox. Swipe offers File, Archive, Unsubscribe and Delete.
 
-On the Mac the window shows one number, the count of messages in the inbox, and one button, "Clear inbox". Settings (Command-comma) lists the account, has the Smart sorting switch, and Sign out.
+On the Mac the window shows the count of messages in the inbox, the "Clear inbox" button, and a to-do list of those messages, each with its own File or Archive button. Settings (Command-comma) lists the account, has the Smart sorting switch, and Sign out.
 
 With a real account, filing creates labels (Gmail) or folders (iCloud Mail) named Mailbag/<folder> and moves the messages there. Nothing is deleted. Delete is a separate action, and in Gmail it goes to Trash.
 
