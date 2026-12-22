@@ -260,8 +260,8 @@
       </div>
       <form id="icloudForm" style="display:none;margin:12px auto 0;max-width:320px;text-align:left;">
         <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">iCloud has no sign-in flow like Gmail. Use an <a href="https://support.apple.com/en-us/102654" target="_blank" rel="noopener">app-specific password</a>, not your Apple ID password.</p>
-        <input name="email" type="email" placeholder="you@icloud.com" required style="width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;border-radius:3px;">
-        <input name="appPassword" type="password" placeholder="app-specific password" required style="width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;border-radius:3px;">
+        <input name="email" type="email" autocomplete="email" placeholder="you@icloud.com" required style="width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;border-radius:3px;">
+        <input name="appPassword" type="password" autocomplete="current-password" placeholder="app-specific password" required style="width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;border-radius:3px;">
         <button type="submit" class="btn">Connect</button>
         <p id="icloudErr" style="color:var(--accent);font-size:13px;margin:8px 0 0;"></p>
       </form>`;
