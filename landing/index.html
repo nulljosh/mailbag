@@ -132,8 +132,19 @@
     </div>`;
   }
 
+  // Standing consent to press File everything on each visit. Off until ticked, kept in this browser, dropped when signed out.
+  const AUTO_FILE = 'mailbag_auto_file';
+  const autoFileOn = () => localStorage.getItem(AUTO_FILE) === '1';
+  const autoFileBox = () => `<label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--muted);cursor:pointer;">
+      <input type="checkbox" id="autoFile" style="width:16px;height:16px;padding:0;margin:0;flex-shrink:0;" ${autoFileOn() ? 'checked' : ''}>
+      From my next visit, file machine mail for me when I open this page</label>`;
+  body.addEventListener('change', (e) => {
+    if (e.target.id !== 'autoFile') return;
+    if (e.target.checked) localStorage.setItem(AUTO_FILE, '1'); else localStorage.removeItem(AUTO_FILE);
+  });
+
   function render(messages) {
-    if (!messages.length) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Inbox is clean. Nothing to file.</p>'; return; }
+    if (!messages.length) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Inbox is clean. Nothing to file.</p>' + autoFileBox(); return; }
     // debt, legal and government mail comes first, and Clear inbox leaves it until it is archived by hand
     const needing = messages.filter(m => m.needsYou);
     messages = [...needing, ...messages.filter(m => !m.needsYou)];
@@ -147,7 +158,7 @@
           <button class="btn primary" id="clearAll" style="margin:0;" ${needing.length < messages.length ? '' : 'disabled'}>Clear inbox</button>
         </span>
       </div>` +
-      renderRollup(messages) + messages.map(m => {
+      autoFileBox() + renderRollup(messages) + messages.map(m => {
         const folder = FOLDERS.includes(m.category) ? m.category : null;
         const canUnsub = m.listUnsubscribe && ['Junk', 'Promotions', 'Newsletters'].includes(m.category);
         return `
@@ -215,6 +226,9 @@
       btn.closest('[data-rollup]').style.opacity = '0.35';
       for (const m of group) fade(body.querySelector(`[data-id="${CSS.escape(m.id)}"]`));
     }));
+
+    // same button, same rules: people and mail that needs the user stay in the inbox
+    if (autoFileOn() && filable.length) fileBtn.click();
   }
 
   const native = params.get('native');
@@ -253,6 +267,7 @@
   }
 
   function connectPicker() {
+    localStorage.removeItem(AUTO_FILE); // the next account to sign in here has not agreed to anything
     body.innerHTML = `
       <div id="autoDemo"></div>
       <p class="connect-title">Now do yours</p>
