@@ -11,7 +11,8 @@ struct InboxView: View {
     @ObservedObject private var pro = ProStore.shared
 
     private var filable: [Message] { messages.filter { $0.folder != nil } }
-    private var staying: [Message] { messages.filter { $0.folder == nil } }
+    private var needing: [Message] { messages.filter { $0.needsYou == true } }
+    private var staying: [Message] { messages.filter { $0.folder == nil && $0.needsYou != true } }
 
     var body: some View {
         NavigationStack {
@@ -21,6 +22,7 @@ struct InboxView: View {
                 if loaded && messages.isEmpty {
                     Text("Inbox is clean. Nothing to triage.").foregroundStyle(.secondary)
                 }
+                if !needing.isEmpty { Section("Needs you (\(needing.count))") { ForEach(needing) { row($0) } } }
                 let repeats = repeatSenders(messages)
                 if !repeats.isEmpty {
                     Section("Repeat senders") {
@@ -44,7 +46,7 @@ struct InboxView: View {
             .navigationTitle("Inbox")
             .toolbar {
                 Button(filing ? "Clearing..." : "Clear inbox") { Task { await clearAll() } }
-                    .disabled(messages.isEmpty || filing)
+                    .disabled((filable.isEmpty && staying.isEmpty) || filing)
                 Button(filing ? "Filing..." : "File everything") { Task { await fileAll() } }
                     .disabled(filable.isEmpty || filing)
                 Menu {
@@ -68,7 +70,7 @@ struct InboxView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(m.sender).font(.mb(.subheadline, .semibold)).foregroundStyle(m.isJunk ? Color.accentColor : .primary)
             Text(m.subject ?? "(no subject)").font(.mb(.subheadline))
-            Text(m.isJunk ? "\(m.score) signals: \(m.reasons.joined(separator: ", "))" : (m.folder == nil ? "A person, stays put" : "Goes to \(m.folder!)"))
+            Text(caption(m))
                 .font(.mb(.caption)).foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
@@ -90,6 +92,12 @@ struct InboxView: View {
             Button("Archive") { Task { await run(.archive, m) } }
             Button("Delete", role: .destructive) { Task { await run(.delete, m) } }
         }
+    }
+
+    private func caption(_ m: Message) -> String {
+        if m.needsYou == true { return "Stays until you archive it" }
+        if m.isJunk { return "\(m.score) signals: \(m.reasons.joined(separator: ", "))" }
+        return m.folder.map { "Goes to \($0)" } ?? "A person, stays put"
     }
 
     private func load() async {
@@ -115,11 +123,12 @@ struct InboxView: View {
         } catch { self.error = error.localizedDescription }
     }
 
-    /// Inbox zero: file what has a box, archive the people. Nothing is deleted.
+    /// Inbox zero: file what has a box, archive the people, leave what needs the user. Nothing is deleted.
     private func clearAll() async {
         await fileAll()
         for m in staying { await run(.archive, m) }
-        if error == nil { note = "Inbox cleared. Machine mail is in its box, people are in your archive. Nothing was deleted." }
+        let left = needing.isEmpty ? "" : " \(needing.count) left for you to deal with, then archive."
+        if error == nil { note = "Inbox cleared. Machine mail is in its box, people are in your archive.\(left) Nothing was deleted." }
     }
 
     private func run(_ action: Action, _ m: Message) async {
