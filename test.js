@@ -91,6 +91,14 @@ console.log('iCloud archive results and connection cleanup: ok');
   const cats = (v) => Array.from(ctx.forClient([{ category: 'Money' }, { category: 'School' }, { category: 'Dev' }], v), m => m.category).join();
   assert.equal(cats(undefined), 'Receipts,Inbox,Dev');
   assert.equal(cats('2'), 'Money,School,Dev');
+  // debt, legal and government mail is marked, so Clear inbox can leave it; people, folders and scams are not
+  const needs = (from, subject, category = 'Inbox') => ctx.forClient([{ from, subject, category }], '2')[0].needsYou;
+  assert.equal(needs('TSI Canada <bell@collections.tsico.ca>', 'Your account'), true);
+  assert.equal(needs('NSLSC <info@mail.csnpe-nslsc.canada.ca>', 'Complete your agreement'), true);
+  assert.equal(needs('Sam <sam@example.org>', 'Lunch Thursday?'), false);
+  assert.equal(needs('GitHub <noreply@github.com>', 'Run failed', 'Dev'), false);
+  assert.equal(needs('Bad <a@bad.example>', 'Your debt is overdue', 'Junk'), false);
+  assert.equal(ctx.forClient([{ from: 'noreply@irs.gov', subject: 'x', category: 'Inbox' }])[0].needsYou, true, 'the web page sends no v');
   // old mail: people leave machine folders, unplaced machine mail stays, archived mail never turns into Junk
   assert.equal(ctx.resortTarget({ from: 'Mom <m@shaw.example>', subject: 'x', category: 'Inbox' }, 'Receipts'), 'Archive');
   assert.equal(ctx.resortTarget({ from: 'A <hello@a.example>', subject: 'x', category: 'Inbox' }, 'Junk'), null);

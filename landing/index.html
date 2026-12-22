@@ -134,6 +134,9 @@
 
   function render(messages) {
     if (!messages.length) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Inbox is clean. Nothing to file.</p>'; return; }
+    // debt, legal and government mail comes first, and Clear inbox leaves it until it is archived by hand
+    const needing = messages.filter(m => m.needsYou);
+    messages = [...needing, ...messages.filter(m => !m.needsYou)];
     const filable = messages.filter(m => FOLDERS.includes(m.category));
     const staying = messages.length - filable.length;
     body.innerHTML = renderBoxes(messages) +
@@ -141,7 +144,7 @@
         <div id="summary" style="font-size:13px;color:var(--muted);">${filable.length} to file. ${staying} stay${staying === 1 ? 's' : ''} in your inbox.</div>
         <span style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="fileAll" style="margin:0;" ${filable.length ? '' : 'disabled'}>File everything</button>
-          <button class="btn primary" id="clearAll" style="margin:0;">Clear inbox</button>
+          <button class="btn primary" id="clearAll" style="margin:0;" ${needing.length < messages.length ? '' : 'disabled'}>Clear inbox</button>
         </span>
       </div>` +
       renderRollup(messages) + messages.map(m => {
@@ -152,7 +155,7 @@
         <div style="min-width:0;">
           <div style="font-size:13px;font-weight:600;">${esc(m.from)}</div>
           <div style="font-size:13px;color:var(--text);">${esc(m.subject || '(no subject)')}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${folder ? `<span class="chip">${folder}</span>` : '<span class="chip" style="border-color:var(--border);color:var(--muted);">Inbox</span>'}${m.isJunk ? esc(`${m.score} signals: ${m.reasons.join(', ')}`) : (folder ? '' : 'a person, stays put')}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${folder ? `<span class="chip">${folder}</span>` : '<span class="chip" style="border-color:var(--border);color:var(--muted);">Inbox</span>'}${m.needsYou ? 'needs you, stays until you archive it' : m.isJunk ? esc(`${m.score} signals: ${m.reasons.join(', ')}`) : (folder ? '' : 'a person, stays put')}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;flex-wrap:wrap;justify-content:flex-end;">
           ${folder ? `<button class="mini" data-act="organize" data-cat="${folder}">File to ${folder}</button>` : ''}
@@ -183,17 +186,17 @@
       summary.textContent = `Filed ${done.total} into ${done.names.length} ${done.names.length === 1 ? 'folder' : 'folders'}${done.failed ? `, ${done.failed} failed` : ''}. ${staying} stay${staying === 1 ? 's' : ''} in your inbox. Nothing was deleted.`;
     });
 
-    // inbox zero: file what has a folder, archive the people. Nothing is deleted.
+    // inbox zero: file what has a folder, archive the people, leave what needs the user. Nothing is deleted.
     clearBtn.addEventListener('click', async () => {
       clearBtn.disabled = fileBtn.disabled = true; clearBtn.textContent = 'Clearing…';
       const done = await fileAll();
       if (!done) { clearBtn.disabled = false; fileBtn.disabled = !filable.length; clearBtn.textContent = 'Clear inbox'; summary.textContent = 'Could not clear. Try again.'; return; }
-      const people = messages.filter(m => !FOLDERS.includes(m.category));
+      const people = messages.filter(m => !FOLDERS.includes(m.category) && !m.needsYou);
       const results = await Promise.all(people.map(m => post('/api/action', { messageId: m.id, action: 'archive' }).then(r => r.ok, () => false)));
       people.forEach((m, i) => { if (results[i]) fade(body.querySelector(`[data-id="${CSS.escape(m.id)}"]`)); });
       const failed = done.failed + results.filter(ok => !ok).length;
       clearBtn.textContent = failed ? 'Clear inbox' : 'Cleared'; clearBtn.disabled = !failed;
-      summary.textContent = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}. Nothing was deleted.`;
+      summary.textContent = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}${needing.length ? `, left ${needing.length} for you` : ''}. Nothing was deleted.`;
     });
 
     body.querySelectorAll('.row button').forEach(btn => btn.addEventListener('click', async () => {
