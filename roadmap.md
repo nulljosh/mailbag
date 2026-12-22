@@ -38,3 +38,6 @@
 ## Ingested 2026-12-19
 - [ ] (Note "Mailbag") App needs a splash screen.
 - [ ] (Note "Mailbag") Easier login with email providers.
+
+## Ingested 2026-12-22
+- [ ] (Note "Mailbag") The main interface should be a to do list of all the mail that hasn't been organized and or replied to yet.
