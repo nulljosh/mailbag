@@ -127,6 +127,11 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(mail('Google <no-reply@accounts.google.com>', 'Security alert for you@gmail.com'), 'Accounts');
   assert.equal(mail('GitGuardian <security@getgitguardian.com>', 'Password exposed on GitHub'), 'Dev');
   assert.equal(mail('Bad <a@bad.example>', 'x', { isJunk: true }), 'Junk');
+  // contact-form leads stay in the inbox, however automatic they look
+  for (const subject of ['New contact form submission', 'Form Submission - Contact Us', 'Contact 1 got a new submission', 'New enquiry from your website', 'Quote request: garage door'])
+    assert.equal(mail('Website <no-reply@forms.example>', subject, { listUnsubscribe: '<https://x>' }), 'Inbox', subject);
+  assert.equal(mail('Bot <notifications@github.com>', '[me/app] fix the contact form'), 'Dev');
+  assert.equal(ctx.scoreMessage({ from: 'Website <no-reply@forms.example>', replyTo: 'pat@customer.example', subject: 'New contact form submission', snippet: 'Please click here to see my photo', listUnsubscribe: '' }).isJunk, false, 'a lead is not junk for replying to the customer');
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.groupByFolder([{ messageId: 'a', category: 'Dev' }, { messageId: 'b', category: 'Inbox' }, { messageId: 'c', category: 'Dev' }]))), { Dev: ['a', 'c'] });
   const result = await ctx.gmailOrganize({ access_token: 't' }, [{ messageId: 'm1', category: 'Receipts' }, { messageId: 'm2', category: 'Travel' }, { messageId: 'm3', category: 'Inbox' }]);
   assert.deepEqual(JSON.parse(JSON.stringify(result)), { organized: { Receipts: 1, Travel: 1 }, failed: 0 });

@@ -79,7 +79,8 @@ function scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe }) {
   if (mismatch) { score += 2; reasons.push("sender name/domain mismatch"); }
   if (URGENCY.test(subject) || URGENCY.test(snippet)) { score += 1; reasons.push("urgency language"); }
   if (/dear (customer|user|member)/i.test(snippet)) { score += 1; reasons.push("generic bulk greeting"); }
-  if (replyTo && domainOf(replyTo) && domainOf(replyTo) !== fromDomain) { score += 1; reasons.push("reply-to domain differs"); }
+  // A website form replies to whoever filled it in, so there a different reply-to is expected.
+  if (!isLead(subject) && replyTo && domainOf(replyTo) && domainOf(replyTo) !== fromDomain) { score += 1; reasons.push("reply-to domain differs"); }
 
   // Junk means it looks like a scam, not that it is bulk. A sender that offers an unsubscribe link and is not
   // pretending to be someone else is a promotion or a newsletter, however pushy. Scams rarely offer one.
@@ -121,6 +122,11 @@ const NEEDS_YOU = /\bcollections?\b|\bdebt\b|\boverdue\b|\bpast[- ]due\b|\bcourt
 // Government mail (student loans, benefits, tax) is never filed either: gc.ca, canada.ca, gov.bc.ca, irs.gov, gov.uk
 const GOVERNMENT = /@(?:[\w-]+\.)*(?:gc\.ca|canada\.ca|gov(?:\.[a-z]{2}){0,2})\s*(?:>|$)/i;
 
+// A customer writing through a website contact form arrives as machine mail. It is never filed either.
+// ponytail: goes by the subject lines form tools and sites commonly use, extend it when a miss shows up.
+const LEAD = /\bcontact(?:[- ]us)? form\b|\bform submission\b|\bnew submission from\b|\bgot a new submission\b|\b(?:new|website|web) (?:[ie]nquiry|lead)\b|\b(?:quote|estimate) request\b|\brequest (?:for )?(?:a )?(?:free )?(?:quote|estimate)\b|\bnew message (?:from|via) your (?:web)?site\b/i;
+const isLead = (subject) => LEAD.test(subject || "") && !REPO.test(subject || "");
+
 // Signs that a machine sent it: an unsubscribe header, a Gmail bulk label, a no-reply style address, or a
 // domain the rules already know. Mail with none of these is treated as written by a person.
 const AUTOMATED_LOCAL = /(?:^|[._+-])(?:info|hello|hi|news|updates?|support|help|team|orders?|receipts?|invoices?|statements?|sales|marketing|bounces?|admin|security|accounts?|service|contact|robot|automated|system|digest|feedback|alerts?|notify|welcome|rewards|membership|admissions|registrar|orientation)(?:$|[._+-])|no[._-]?reply|do[._-]?not[._-]?reply|notification|newsletter|billing|mailer/i;
@@ -136,7 +142,7 @@ function looksAutomated({ from, listUnsubscribe, labelIds = [] }) {
 
 // Only machine mail that asks nothing urgent of the user may be put in a folder, by the rules or by the model.
 function fileable(m) {
-  return !NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) && !GOVERNMENT.test(m.from || "") && looksAutomated(m);
+  return !isLead(m.subject) && !NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) &&!GOVERNMENT.test(m.from || "") && looksAutomated(m);
 }
 
 function categorize({ from, subject, snippet, listUnsubscribe, isJunk, labelIds = [] }) {
