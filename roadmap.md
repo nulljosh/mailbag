@@ -20,7 +20,8 @@
 ## Ingested 2026-11-13
 
 ## Ingested 2026-11-16
-- [ ] (Mailbag) Address some mail automatically, with the user's consent. Ingest Mac notes into the wiki.
+- [x] (Mailbag) Address some mail automatically, with the user's consent. A switch in the apps, off by default, files machine mail on opening.
+- [ ] Ingest Mac notes into the wiki. The wiki is not in this repo.
 
 ## Ingested 2026-11-23
 

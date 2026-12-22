@@ -114,6 +114,8 @@ final class Session: ObservableObject {
         choseToSignOut = true
         let tokens = [api?.token].compactMap { $0 } + Array(gmailTokens.values)
         store(nil)
+        // filing by itself was agreed to for these accounts, so the next sign-in has to be asked again
+        if !scripted { UserDefaults.standard.removeObject(forKey: "autoFile") }
         gmailTokens = [:]; saveGmail()
         Task { for t in tokens { await API(token: t).logout() } }
     }

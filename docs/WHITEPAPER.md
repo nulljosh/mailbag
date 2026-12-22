@@ -57,7 +57,9 @@ independently.
 - **Nothing moves until you tap it.** Reading and scoring never mutates
   anything; clear/file/archive/delete/unsubscribe are each an explicit action, because
   an inbox is the one place a wrong automated guess (a real email archived
-  by mistake) causes real harm.
+  by mistake) causes real harm. The one exception is a switch in the apps,
+  off by default, that files machine mail when you open them. It never
+  archives people, and signing out turns it off.
 - **No background automation.** No cron, no polling — every read is
   triggered by opening the app, so nothing touches your mail while you're
   not looking.

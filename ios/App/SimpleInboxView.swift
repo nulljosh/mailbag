@@ -8,9 +8,12 @@ let paper = Color(nsColor: .textBackgroundColor)
 struct SimpleInboxView: View {
     @EnvironmentObject var session: Session
     @AppStorage("aiSort") private var aiSort = true
+    /// Off until the user turns it on in Settings: each load then files machine mail by itself. People always stay.
+    @AppStorage("autoFile") private var autoFile = false
     @ObservedObject private var pro = ProStore.shared
     @State private var count: Int?
     @State private var busy = false
+    @State private var filing = false
     @State private var line = ""
     @State private var failed = false
     /// Mail in Gmail accounts that Mail.app shows but nobody has signed in to yet.
@@ -56,11 +59,12 @@ struct SimpleInboxView: View {
         .background(Button("Check again") { Task { await load() } }.keyboardShortcut("r").opacity(0).accessibilityHidden(true))
         .task(id: session.token) { await load() }
         .onChange(of: aiSort) { Task { await load() } }
+        .onChange(of: autoFile) { if autoFile { Task { await load() } } }
         .onChange(of: pro.isPro) { Task { await load() } }
         .onChange(of: session.gmailTokens) { Task { await load() } }
         // Mail is only read when you look: on launch and whenever the app comes forward.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            if !busy, !session.busy { Task { await load() } }
+            if !busy, !filing, !session.busy { Task { await load() } }
         }
     }
 
@@ -105,8 +109,8 @@ struct SimpleInboxView: View {
                 }
             }
         } else {
-            bigButton(busy ? "Clearing..." : "Clear inbox") { Task { await clear() } }
-                .disabled(busy || count == nil)
+            bigButton(filing ? "Filing..." : busy ? "Clearing..." : "Clear inbox") { Task { await clear() } }
+                .disabled(busy || filing || count == nil)
                 .accessibilityIdentifier("clear")
         }
     }
@@ -160,10 +164,12 @@ struct SimpleInboxView: View {
 
     private func load() async {
         do {
-            let n = try await sources().map(\.messages.count).reduce(0, +)
-            withAnimation { count = n }
+            var inboxes = try await sources()
             if failed { line = "" }
             failed = false
+            if autoFile, !session.isDemo, !busy, !filing { inboxes = try await fileMachineMail(inboxes) }
+            let n = inboxes.map(\.messages.count).reduce(0, +)
+            withAnimation { count = n }
         } catch {
             // a newer load replaced this one (the session changed mid-flight): not an error
             if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
@@ -180,6 +186,28 @@ struct SimpleInboxView: View {
             autoClear = false; clearAfterSignIn = false
             await clear()
         }
+    }
+
+    /// The part of Clear inbox the user can agree to ahead of time: files machine mail, archives nobody.
+    /// Returns what is left. A failure here only shows a line, so the button still works.
+    private func fileMachineMail(_ found: [Source]) async throws -> [Source] {
+        filing = true; defer { filing = false }
+        var inboxes = found, filed = 0
+        do {
+            // Gmail hands over 30 at a time, the same as in clear()
+            for _ in 0..<5 {
+                var moved = 0
+                for source in inboxes {
+                    let machine = source.messages.filter { $0.folder != nil }
+                    if !machine.isEmpty { moved += try await clear(Source(api: source.api, messages: machine)).filed }
+                }
+                if moved == 0 { break }
+                filed += moved
+                inboxes = try await sources()
+            }
+            if filed > 0 { line = "Filed \(filed). Nothing was deleted." }
+        } catch where !Task.isCancelled { line = error.localizedDescription }
+        return inboxes
     }
 
     private func clear() async {

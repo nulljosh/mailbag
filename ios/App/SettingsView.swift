@@ -5,6 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var session: Session
     @AppStorage("aiSort") private var aiSort = true
+    @AppStorage("autoFile") private var autoFile = false
     @ObservedObject private var pro = ProStore.shared
     @State private var rows: [Row] = []
     @State private var sorting = false
@@ -49,6 +50,11 @@ struct SettingsView: View {
                 Text("Rules sort most mail. Smart sorting is part of Mailbag Pro. For machine mail they cannot place, the sender, subject and a short preview go to a language model on our server. Mail from people is never sent. Turn this off to use rules only.")
             }
             if session.token != nil, !session.isDemo {
+                Section {
+                    Toggle("File machine mail when I open Mailbag", isOn: $autoFile).accessibilityIdentifier("autofile")
+                } footer: {
+                    Text("Covers every account above. Machine mail goes into its folders without a button press. Mail from people stays in your inbox, and nothing is deleted. Signing out turns this off.")
+                }
                 Section {
                     Button(sorting ? "Sorting..." : "Sort old mail") {
                         Task {

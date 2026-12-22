@@ -8,6 +8,8 @@ struct InboxView: View {
     @State private var note: String?
     @State private var filing = false
     @AppStorage("aiSort") private var aiSort = true
+    /// Off until the user turns it on: each load then files machine mail by itself. People always stay.
+    @AppStorage("autoFile") private var autoFile = false
     @ObservedObject private var pro = ProStore.shared
 
     private var filable: [Message] { messages.filter { $0.folder != nil } }
@@ -49,6 +51,7 @@ struct InboxView: View {
                     .disabled(filable.isEmpty || filing)
                 Menu {
                     Toggle("Smart sorting", isOn: $aiSort.needingPro)
+                    if !session.isDemo { Toggle("File machine mail when I open Mailbag", isOn: $autoFile) }
                     if pro.isPro { Label("You have \(pro.plan.name)", systemImage: "checkmark.seal.fill") } else {
                         Button("Get \(pro.plan.name)", systemImage: pro.plan.symbol) { pro.showingPlans = true }.accessibilityIdentifier("get-pro")
                     }
@@ -59,6 +62,7 @@ struct InboxView: View {
             .overlay { if !loaded && error == nil { ProgressView() } }
             .task(id: session.token) { await load() }
             .onChange(of: aiSort) { Task { await load() } }
+            .onChange(of: autoFile) { if autoFile { Task { await load() } } }
             .onChange(of: pro.isPro) { Task { await load() } }
             .sheet(isPresented: $pro.showingPlans) { ProPlansView() }
         }
@@ -101,6 +105,7 @@ struct InboxView: View {
             if error.localizedDescription.hasPrefix("Session expired") { session.signOut() }
         }
         loaded = true
+        if error == nil, autoFile, !session.isDemo, !filing, !filable.isEmpty { await fileAll() }
     }
 
     private func fileAll() async {

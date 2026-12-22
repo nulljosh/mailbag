@@ -18,6 +18,8 @@ Plain rules sort first. A small model on Cloudflare then reads the sender, subje
 
 File everything is the gentler button. It files machine mail and leaves people where they are. Delete is its own button, and in Gmail it goes to Trash. Unsubscribe sends the sender's own one-click request. Nothing moves until you press a button.
 
+The apps can also file machine mail each time you open them. That is off until you turn it on. People stay in your inbox.
+
 In Gmail the folders are labels under one called Mailbag. In iCloud they are real folders.
 
 ## Claude Code
