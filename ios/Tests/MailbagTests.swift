@@ -48,6 +48,15 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     #expect(smartFolders.count == 7)
 }
 
+@Test func smartMailboxesPutEachMessageInOneList() {
+    var bill = msg("Collections <a@debt.example>", junk: false)
+    bill.needsYou = true
+    let boxes = smartMailboxes([msg("Sam <sam@x.example>", junk: false), msg("A <a@one.example>"), bill, msg("B <b@two.example>")])
+    #expect(boxes.map(\.name) == ["Needs you", "Junk", "Goes to your archive"])
+    #expect(boxes.map(\.messages.count) == [1, 2, 1])
+    #expect(smartMailboxes([]).isEmpty)
+}
+
 @Test func organizeResultCountsEveryBox() throws {
     let r = try JSONDecoder().decode(OrganizeResult.self, from: Data(#"{"organized":{"Dev":2,"Travel":1},"failed":0}"#.utf8))
     #expect(r.total == 3)

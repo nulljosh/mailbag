@@ -12,6 +12,9 @@ struct SimpleInboxView: View {
     @State private var count: Int?
     /// Debt, legal and government mail. Clear inbox leaves it; it is archived from here once dealt with.
     @State private var needing: [Message] = []
+    /// Everything the number counts, from every connected account, for the list behind "See what's in it".
+    @State private var inbox: [Message] = []
+    @State private var showingMailboxes = false
     @State private var busy = false
     @State private var line = ""
     @State private var failed = false
@@ -131,10 +134,35 @@ struct SimpleInboxView: View {
                 }
             }
         } else {
-            bigButton(busy ? "Clearing..." : "Clear inbox") { Task { await clear() } }
-                .disabled(busy || count == nil)
-                .accessibilityIdentifier("clear")
+            VStack(spacing: 14) {
+                bigButton(busy ? "Clearing..." : "Clear inbox") { Task { await clear() } }
+                    .disabled(busy || count == nil)
+                    .accessibilityIdentifier("clear")
+                if !inbox.isEmpty {
+                    Button("See what's in it") { showingMailboxes = true }
+                        .buttonStyle(.link).disabled(busy).accessibilityIdentifier("mailboxes")
+                        .popover(isPresented: $showingMailboxes) { mailboxes }
+                }
+            }
         }
+    }
+
+    /// The inbox by smart folder, across every account. Only for looking: nothing moves from here.
+    private var mailboxes: some View {
+        List {
+            ForEach(smartMailboxes(inbox), id: \.name) { box in
+                Section("\(box.name) (\(box.messages.count))") {
+                    ForEach(box.messages) { m in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(m.sender).font(.mb(.body, .semibold)).lineLimit(1)
+                            Text(m.subject ?? "(no subject)").foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                }
+            }
+        }
+        .font(.mb(.body))
+        .frame(width: 360, height: 400)
     }
 
     private func bigButton(_ title: String, action: @escaping () -> Void) -> some View {
@@ -187,7 +215,7 @@ struct SimpleInboxView: View {
     private func load() async {
         do {
             let mail = try await sources().flatMap(\.messages)
-            withAnimation { count = mail.count; needing = mail.filter { $0.needsYou == true } }
+            withAnimation { count = mail.count; inbox = mail; needing =mail.filter { $0.needsYou == true } }
             if failed { line = "" }
             failed = false
         } catch {
@@ -224,7 +252,7 @@ struct SimpleInboxView: View {
                 if moved == 0 || session.isDemo { break }
             }
             let after: [Message] = session.isDemo ? [] : try await sources().flatMap(\.messages)
-            withAnimation { count = after.count; needing = after.filter { $0.needsYou == true }; failed = false }
+            withAnimation { count = after.count; inbox = after; needing =after.filter { $0.needsYou == true }; failed = false }
             line = "Filed \(filed), archived \(archived). Nothing was deleted."
         } catch { line = error.localizedDescription }
     }

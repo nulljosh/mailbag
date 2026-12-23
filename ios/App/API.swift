@@ -32,6 +32,15 @@ struct Message: Codable, Identifiable, Equatable {
 /// The smart folders, one per kind of machine mail.
 let smartFolders = ["Receipts", "Money", "Travel", "School", "Dev", "AI", "Accounts", "Newsletters", "Social", "Promotions", "Junk"]
 
+/// The inbox as one list per smart folder, whichever account the mail is in: what needs the user first, what gets archived last. Empty ones are left out.
+func smartMailboxes(_ messages: [Message]) -> [(name: String, messages: [Message])] {
+    let rest = messages.filter { $0.needsYou != true }
+    var boxes: [(name: String, messages: [Message])] = [(name: "Needs you", messages: messages.filter { $0.needsYou == true })]
+    for folder in smartFolders { boxes.append((name: folder, messages: rest.filter { $0.folder == folder })) }
+    boxes.append((name: "Goes to your archive", messages: rest.filter { $0.folder == nil }))
+    return boxes.filter { !$0.messages.isEmpty }
+}
+
 /// Mail the app read itself, sent to /api/sort with no body text.
 struct MailItem: Codable { let id: String; let from: String; let subject: String; var folder: String? = nil }
 
