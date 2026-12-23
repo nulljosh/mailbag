@@ -55,7 +55,7 @@ enum MacMail {
                 if (server name of a) does not contain "gmail" then
                     try
                         repeat with m in (every message of mailbox "INBOX" of a)
-                            set out to out & (name of a) & us & (id of m) & us & (sender of m) & us & (subject of m) & rs
+                            set out to out & (name of a) & us & (id of m) & us & (sender of m) & us & (subject of m) & us & (was replied to of m) & rs
                         end repeat
                     end try
                 end if
@@ -65,7 +65,7 @@ enum MacMail {
         """)
         return out.components(separatedBy: rowSep).compactMap { row in
             let f = row.components(separatedBy: sep)
-            return f.count == 4 ? MailItem(id: f[0] + sep + f[1], from: f[2], subject: f[3]) : nil
+            return f.count == 5 ? MailItem(id: f[0] + sep + f[1], from: f[2], subject: f[3], replied: f[4] == "true") : nil
         }
     }
 

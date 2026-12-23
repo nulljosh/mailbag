@@ -210,7 +210,13 @@ async function gmailList(session) {
   const listRes = await gmailFetch(session, "/messages?maxResults=30&labelIds=INBOX");
   if (!listRes.ok) throw new Error(`gmail list failed: ${listRes.status}`);
   const { messages = [] } = await listRes.json();
-  return (await gmailRead(session, messages)).map(({ labelIds, ...m }) => m);
+  // Answered mail is off the to-do list: something was sent in its thread after it came in. Gmail ids grow with time.
+  // ponytail: one look at the newest 500 sent ids, not a read of every thread (too many subrequests).
+  const sentRes = await gmailFetch(session, "/messages?maxResults=500&labelIds=SENT");
+  const sent = sentRes.ok ? (await sentRes.json()).messages || [] : [];
+  const later = (a, b) => a.padStart(16, "0") > b.padStart(16, "0");
+  const threads = Object.fromEntries(messages.map((m) => [m.id, m.threadId]));
+  return (await gmailRead(session, messages)).map(({ labelIds, ...m }) => ({ ...m, replied: sent.some((s) => s.threadId === threads[m.id] && later(s.id, m.id)) }));
 }
 
 async function gmailRead(session, messages) {
@@ -434,6 +440,7 @@ async function icloudList(session) {
     const wanted = uids.slice(-30);
     if (!wanted.length) return [];
     const fetchLines = await client.cmd(`UID FETCH ${wanted.join(",")} (BODY.PEEK[HEADER.FIELDS (FROM SUBJECT REPLY-TO LIST-UNSUBSCRIBE LIST-UNSUBSCRIBE-POST)])`);
+    const answered = new Set(((await client.cmd("UID SEARCH ANSWERED")).find((l) => l.startsWith("* SEARCH")) || "").split(/\s+/));
     const out = [];
     for (let i = 0; i < fetchLines.length; i++) {
       const m = fetchLines[i].match(/^\* \d+ FETCH \(UID (\d+)/);
@@ -447,7 +454,7 @@ async function icloudList(session) {
       const oneClick = /one-click/i.test(header(headers, "List-Unsubscribe-Post"));
       const { score, reasons, isJunk } = scoreMessage({ from, replyTo, subject, snippet: "", listUnsubscribe });
       const category = categorize({ from, subject, snippet: "", listUnsubscribe, isJunk });
-      out.push({ id: m[1], from, subject, snippet: "", score, reasons, isJunk, category, listUnsubscribe, oneClick });
+      out.push({ id: m[1], from, subject, snippet: "", score, reasons, isJunk, category, listUnsubscribe, oneClick, replied: answered.has(m[1]) });
     }
     return out.reverse();
   } finally {
@@ -607,9 +614,9 @@ ${list}`;
 
 // ponytail: capped at 200 per call, page on the client if an inbox is bigger
 function sortItems(items) {
-  return items.slice(0, 200).map(({ id, from = "", subject = "", snippet = "" }) => {
+  return items.slice(0, 200).map(({ id, from = "", subject = "", snippet = "", replied = false }) => {
     const scored = scoreMessage({ from, replyTo: "", subject, snippet, listUnsubscribe: "" });
-    return { id: String(id), from, subject, snippet, ...scored, category: categorize({ from, subject, snippet, listUnsubscribe: "", isJunk: scored.isJunk }), listUnsubscribe: "", oneClick: false };
+    return { id: String(id), from, subject, snippet, ...scored, category: categorize({ from, subject, snippet, listUnsubscribe: "", isJunk: scored.isJunk }), listUnsubscribe: "", oneClick: false, replied };
   });
 }
 

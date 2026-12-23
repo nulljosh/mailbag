@@ -19,6 +19,9 @@ struct Message: Codable, Identifiable, Equatable {
     let oneClick: Bool?
     /// Debt, legal or government mail: Clear inbox leaves it until the user archives it.
     var needsYou: Bool? = nil
+    var replied: Bool? = nil
+    /// Still on the to-do list: not answered yet, or mail that stays until the user archives it.
+    var isToDo: Bool { needsYou == true || replied != true }
 
     var sender: String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""
@@ -33,7 +36,7 @@ struct Message: Codable, Identifiable, Equatable {
 let smartFolders = ["Receipts", "Money", "Travel", "School", "Dev", "AI", "Accounts", "Newsletters", "Social", "Promotions", "Junk"]
 
 /// Mail the app read itself, sent to /api/sort with no body text.
-struct MailItem: Codable { let id: String; let from: String; let subject: String; var folder: String? = nil }
+struct MailItem: Codable { let id: String; let from: String; let subject: String; var folder: String? = nil; var replied: Bool? = nil }
 
 enum Action: String { case archive, delete, unsubscribe, organize }
 

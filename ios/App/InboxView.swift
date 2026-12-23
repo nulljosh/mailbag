@@ -13,6 +13,8 @@ struct InboxView: View {
     private var filable: [Message] { messages.filter { $0.folder != nil } }
     private var needing: [Message] { messages.filter { $0.needsYou == true } }
     private var staying: [Message] { messages.filter { $0.folder == nil && $0.needsYou != true } }
+    /// What the list shows. Clear inbox and File everything still cover replied mail.
+    private var todo: [Message] { messages.filter(\.isToDo) }
 
     var body: some View {
         NavigationStack {
@@ -21,6 +23,9 @@ struct InboxView: View {
                 if let note { Text(note).font(.mb(.footnote)).foregroundStyle(.secondary) }
                 if loaded && messages.isEmpty {
                     Text("Inbox is clean. Nothing to triage.").foregroundStyle(.secondary)
+                }
+                if !messages.isEmpty && todo.isEmpty {
+                    Text("You have replied to everything here.").foregroundStyle(.secondary)
                 }
                 if !needing.isEmpty { Section("Needs you (\(needing.count))") { ForEach(needing) { row($0) } } }
                 let repeats = repeatSenders(messages)
@@ -37,10 +42,11 @@ struct InboxView: View {
                     }
                 }
                 ForEach(smartFolders, id: \.self) { folder in
-                    let inBox = messages.filter { $0.folder == folder }
+                    let inBox = todo.filter { $0.folder == folder }
                     if !inBox.isEmpty { Section("\(folder) (\(inBox.count))") { ForEach(inBox) { row($0) } } }
                 }
-                if !staying.isEmpty { Section("Stays in your inbox (\(staying.count))") { ForEach(staying) { row($0) } } }
+                let open = staying.filter(\.isToDo)
+                if !open.isEmpty { Section("Stays in your inbox (\(open.count))") { ForEach(open) { row($0) } } }
             }
             .refreshable { await load() }
             .navigationTitle("Inbox")
