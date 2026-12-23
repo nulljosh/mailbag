@@ -109,6 +109,71 @@ enum MacMail {
         }
     }
 
+    /// Folders that use the user's own mailbox of that name when there is one.
+    private static let ownFolders = ["Money", "School", "AI", "Accounts"]
+
+    /// Where one kind of mail can sit in account `a`, as AppleScript.
+    static func boxes(_ folder: String) -> [String] {
+        let inMailbag = "mailbox \(quoted(folder)) of mailbox \"Mailbag\" of a"
+        return ownFolders.contains(folder) ? ["mailbox \(quoted(folder)) of a", inMailbag] : [inMailbag]
+    }
+
+    /// A smart mailbox: one kind of filed mail from every account in Mail, newest first, up to 100 from each place.
+    /// Mail's own smart mailboxes are not open to scripts, so the app gathers the mail itself. Gmail is fine here: it is only read.
+    static func filed(in folder: String) throws -> [MailItem] {
+        let reads = boxes(folder).map { """
+        try
+            set b to \($0)
+            set n to count of messages of b
+            if n > 100 then set n to 100
+            if n > 0 then
+                set ms to messages 1 thru n of b
+                repeat with m in ms
+                    set out to out & (name of a) & us & (id of m) & us & ((date received of m) - t0) & us & (sender of m) & us & (subject of m) & rs
+                end repeat
+            end if
+        end try
+        """ }.joined(separator: "\n")
+        return filedItems(try run("""
+        set us to (ASCII character 31)
+        set rs to (ASCII character 30)
+        set out to ""
+        set t0 to current date
+        tell application "Mail"
+            repeat with a in every account
+                \(reads)
+            end repeat
+        end tell
+        return out
+        """), folder: folder)
+    }
+
+    /// Reads the rows `filed` gets back: account, message id, seconds from now (negative), sender, subject.
+    static func filedItems(_ out: String, folder: String) -> [MailItem] {
+        out.components(separatedBy: rowSep).compactMap { row -> (when: Double, item: MailItem)? in
+            let f = row.components(separatedBy: sep)
+            guard f.count == 5 else { return nil }
+            return (when: Double(f[2]) ?? -Double.infinity, item: MailItem(id: f[0] + sep + f[1], from: f[3], subject: f[4], folder: folder))
+        }
+        .sorted { $0.when > $1.when }.map(\.item)
+    }
+
+    /// Opens one message from `filed` in Mail.
+    static func open(_ item: MailItem) throws {
+        let f = item.id.components(separatedBy: sep)
+        guard f.count == 2, let mid = Int(f[1]), let folder = item.folder else { return }
+        let tries = boxes(folder).map { """
+        if not opened then
+            try
+                open (first message of \($0) whose id is \(mid))
+                set opened to true
+            end try
+        end if
+        """ }.joined(separator: "\n")
+        let out = try run("set opened to false\ntell application \"Mail\"\nset a to account \(quoted(f[0]))\n\(tries)\nif opened then activate\nend tell\nreturn opened as string")
+        if out != "true" { throw APIError(message: "Could not open that one in Mail.") }
+    }
+
     /// Files each message into Mailbag/<folder> in its own account; mail from people goes to Archive. Nothing is deleted.
     /// Returns how many of each kind really moved, counted by Mail itself, since any single move can fail.
     static func clear(_ messages: [Message]) throws -> (filed: Int, archived: Int) {
@@ -120,7 +185,7 @@ enum MacMail {
             let box = f.count == 3 ? f[2] : "INBOX"
             let src = ["INBOX", "Archive"].contains(box) ? "mailbox \(quoted(box)) of \(acct)" : "mailbox \(quoted(box)) of mailbox \"Mailbag\" of \(acct)"
             // The newer folders use the user's own mailbox of that name if there is one, so nobody ends up with two Schools.
-            let own = m.folder.map { ["Money", "School", "AI", "Accounts"].contains($0) } ?? false
+            let own = m.folder.map { ownFolders.contains($0) } ?? false
             let inMailbag = m.folder.map { """
             if not (exists mailbox "Mailbag/\($0)" of \(acct)) then make new mailbox with properties {name:"Mailbag/\($0)"} at \(acct)
             set dest to mailbox \(quoted($0)) of mailbox "Mailbag" of \(acct)

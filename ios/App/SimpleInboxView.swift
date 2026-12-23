@@ -24,6 +24,7 @@ struct SimpleInboxView: View {
     /// The unconnected Gmail address to offer in Google's chooser, if there is one.
     @State private var gmailToConnect: String?
     @State private var clearAfterSignIn = false
+    @State private var showingMailboxes = false
     @State private var autoClear = launchFlag("clear")
     @State private var autoSortOld = launchFlag("sortOld")
 
@@ -66,6 +67,16 @@ struct SimpleInboxView: View {
                 .accessibilityLabel("Settings").accessibilityIdentifier("settings")
                 .padding(18)
         }
+        .overlay(alignment: .bottomLeading) {
+            if session.isMacMail {
+                Button { showingMailboxes = true } label: { Image(systemName: "tray.2").font(.title3) }
+                    .buttonStyle(.plain).foregroundStyle(.secondary).help("Smart mailboxes")
+                    .accessibilityLabel("Smart mailboxes").accessibilityIdentifier("smart-mailboxes")
+                    .disabled(busy || ticking != nil)
+                    .padding(18)
+            }
+        }
+        .sheet(isPresented: $showingMailboxes) { SmartMailboxView() }
         // Cmd-R checks again without a visible control
         .background(Button("Check again") { Task { await load() } }.keyboardShortcut("r").opacity(0).accessibilityHidden(true))
         .task(id: session.token) { await load() }
