@@ -84,7 +84,9 @@ function scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe }) {
   // Junk means it looks like a scam, not that it is bulk. A sender that offers an unsubscribe link and is not
   // pretending to be someone else is a promotion or a newsletter, however pushy. Scams rarely offer one.
   const bulk = !!listUnsubscribe && !mismatch;
-  return { score, reasons, isJunk: score >= 2 && !bulk && !KNOWN_SERVICES.test(fromDomain) && !BANKS.test(fromDomain) };
+  // A contact form replies to the customer, who may well write "urgent". That alone does not make a lead a scam.
+  const lead = isLead(subject) && !mismatch;
+  return { score, reasons, isJunk: score >= 2 && !bulk && !lead && !KNOWN_SERVICES.test(fromDomain) && !BANKS.test(fromDomain) };
 }
 
 // --- smart folders: one per kind of machine mail ---
@@ -121,6 +123,10 @@ const LETTER_WORDS = /\b(newsletter|digest|weekly|monthly|issue #?\d+)\b/i;
 const NEEDS_YOU = /\bcollections?\b|\bdebt\b|\boverdue\b|\bpast[- ]due\b|\bcourt\b|\bsummons\b|\blegal notice\b|\bfinal demand\b/i;
 // Government mail (student loans, benefits, tax) is never filed either: gc.ca, canada.ca, gov.bc.ca, irs.gov, gov.uk
 const GOVERNMENT = /@(?:[\w-]+\.)*(?:gc\.ca|canada\.ca|gov(?:\.[a-z]{2}){0,2})\s*(?:>|$)/i;
+// A customer writing through a website's contact form. The form is a machine, the lead is not, so it is never filed.
+// ponytail: subject only, since Mail.app sends no body. Extend it when a form's wording is missed.
+const LEAD = /\b(?:form (?:submission|entry)|contact form|new submission from|new (?:customer )?(?:enquiry|inquiry|lead|customer message)|(?:website|web) (?:enquiry|inquiry|lead)|(?:quote|estimate) request|request for (?:a )?(?:free )?(?:quote|estimate)|new message (?:from|via) your (?:web)?site)\b/i;
+const isLead = (subject = "") => LEAD.test(subject) && !REPO.test(subject);
 
 // Signs that a machine sent it: an unsubscribe header, a Gmail bulk label, a no-reply style address, or a
 // domain the rules already know. Mail with none of these is treated as written by a person.
@@ -136,7 +142,7 @@ function looksAutomated({ from, listUnsubscribe, labelIds = [] }) {
 }
 
 function asksForYou(m) {
-  return NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) || GOVERNMENT.test(m.from || "");
+  return NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) || GOVERNMENT.test(m.from || "") || isLead(m.subject);
 }
 
 // Only machine mail that asks nothing urgent of the user may be put in a folder, by the rules or by the model.

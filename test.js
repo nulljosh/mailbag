@@ -123,6 +123,13 @@ console.log('iCloud archive results and connection cleanup: ok');
   for (const from of ['NSLSC <info@mail.csnpe-nslsc.canada.ca>', 'StudentAid <do-not-reply-aest@notification.gov.bc.ca>', 'noreply@irs.gov'])
     assert.equal(mail(from, 'Action Required: Complete your agreement', { listUnsubscribe: '<https://x>' }), 'Inbox', `${from} is government mail`);
   assert.notEqual(mail('News <news@notcanada.ca>', 'This week', { listUnsubscribe: '<https://x>' }), 'Inbox', 'a lookalike domain is not government mail');
+  // contact-form leads stay in the inbox through Clear inbox, however automatic they look
+  for (const subject of ['New form submission', 'Form Submission - Contact Us', 'New submission from Contact', 'Quote request from your website']) {
+    assert.equal(mail('Website <noreply@shop.example>', subject, { listUnsubscribe: '<https://x>' }), 'Inbox', subject);
+    assert.equal(needs('Website <noreply@shop.example>', subject), true, subject);
+  }
+  assert.equal(ctx.scoreMessage({ from: 'Website <noreply@shop.example>', replyTo: 'pat@example.org', subject: 'New form submission', snippet: 'Limited time, need a fix' }).isJunk, false, 'an urgent lead is not junk');
+  assert.equal(mail('GitHub <notifications@github.com>', '[me/app] fix the contact form'), 'Dev');
   // machine signs are what make mail fileable
   assert.equal(mail('TELUS <telusbilling@info.telus.example>', 'Your mobility e.Bill is ready'), 'Receipts');
   assert.equal(mail('Someone <someone@gmail.example>', 'Your receipt', { labelIds: ['CATEGORY_UPDATES'] }), 'Receipts');
