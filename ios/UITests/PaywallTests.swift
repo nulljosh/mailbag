@@ -42,6 +42,7 @@ final class PaywallTests: XCTestCase {
             XCTAssertNotNil(screen.range(of: pattern, options: [.regularExpression, .caseInsensitive]), "\(what) missing from: \(screen)")
         }
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Try It Free'")).firstMatch.tap()
+        waitGone("14.99")   // the inbox is already there behind the plans, and a tap while they close is lost
         waitFor("Clear inbox")
         XCTAssertEqual(store.allTransactions().map(\.productIdentifier), [yearly])
         app.buttons["More"].firstMatch.tap()
@@ -61,6 +62,16 @@ final class PaywallTests: XCTestCase {
         app.terminate()
         app.launchArguments = arguments
         app.launch()
+    }
+
+    /// Until the words have left the screen, and the closing animation with them.
+    private func waitGone(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<15 {
+            sleep(3)
+            if let now = try? app.snapshot(), !labels(in: now).joined(separator: " | ").contains(text) { sleep(2); return }
+        }
+        picture("still there")
+        XCTFail("\(text) never left the screen", file: file, line: line)
     }
 
     /// One whole snapshot every few seconds: a live query times out on a slow CI simulator.
