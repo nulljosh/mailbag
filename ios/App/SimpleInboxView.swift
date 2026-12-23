@@ -104,6 +104,9 @@ struct SimpleInboxView: View {
                     VStack(spacing: 2) {
                         Text(m.sender).font(.mb(.body, .semibold)).lineLimit(1)
                         Text(m.subject ?? "(no subject)").foregroundStyle(.secondary).lineLimit(1)
+                        if m.link != nil || session.isMacMail {
+                            Button("Open in your mail") { open(m) }.buttonStyle(.link)
+                        }
                     }
                 }
                 // not the default button: Return right after Clear inbox must not archive these unread
@@ -143,7 +146,13 @@ struct SimpleInboxView: View {
             .keyboardShortcut(.defaultAction)
     }
 
-    /// One place mail comes from. `api` is nil for Mail.app itself, which is moved over Apple Events.
+    /// Shows mail that needs the user where it can be answered: its web page, or Mail on this Mac.
+    private func open(_ m: Message) {
+        if let link = m.link { NSWorkspace.shared.open(link); return }
+        do { try MacMail.open(m.id) } catch { line = error.localizedDescription }
+    }
+
+    /// One place mail comes from.`api` is nil for Mail.app itself, which is moved over Apple Events.
     private struct Source { let api: API?; let messages: [Message] }
 
     /// Every inbox this window covers. In Mail.app mode that is Mail's own non-Gmail accounts plus each
