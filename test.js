@@ -204,6 +204,59 @@ console.log('llm pass: ok');
 }
 console.log('mac sort: ok');
 
+// merging: only the user's own labels that plainly match a folder, every page moves, nothing is deleted
+{
+  const calls = [];
+  const labels = [
+    { id: 'INBOX', name: 'INBOX', type: 'system' }, { id: 'M', name: 'Mailbag/Receipts', type: 'user' },
+    { id: 'A', name: 'Invoices', type: 'user' }, { id: 'B', name: 'Old/Trips', type: 'user' }, { id: 'C', name: 'Clients', type: 'user' },
+    { id: 'D', name: 'Social', type: 'user' }, { id: 'E', name: 'Social/Friends', type: 'user' }, { id: 'F', name: 'Deals', type: 'user' },
+  ];
+  let batchOk = true;
+  const fetchMock = async (url, opts = {}) => {
+    const method = opts.method || 'GET', body = opts.body ? JSON.parse(opts.body) : null;
+    calls.push({ url, method, body });
+    const json = (o) => ({ ok: true, json: async () => o });
+    if (url.endsWith('/batchModify')) return { ok: batchOk, json: async () => ({}) };
+    if (url.endsWith('/labels')) return json(method === 'GET' ? { labels } : { id: 'NEW' });
+    if (url.includes('/labels/')) return json({ messagesTotal: url.endsWith('/F') ? 0 : 3 });
+    return json(url.includes('pageToken=p2') ? { messages: [{ id: '3' }] } : { messages: [{ id: '1' }, { id: '2' }], nextPageToken: 'p2' });
+  };
+  const ctx = runInNewContext(source + '\n;({ gmailMergeList, gmailMerge });', { fetch: fetchMock });
+  const plain = (o) => JSON.parse(JSON.stringify(o));
+  const session = { access_token: 't' };
+  assert.deepEqual(plain(await ctx.gmailMergeList(session)), [
+    { id: 'A', name: 'Invoices', folder: 'Receipts', count: 3 }, { id: 'B', name: 'Old/Trips', folder: 'Travel', count: 3 },
+  ]);
+  assert.ok(calls.every(c => c.method === 'GET'), 'looking changes nothing');
+  assert.deepEqual(plain(await ctx.gmailMerge(session, 'A')), { moved: 3, failed: 0, more: false });
+  assert.deepEqual(calls.filter(c => c.url.endsWith('/batchModify')).map(c => c.body), [
+    { ids: ['1', '2'], addLabelIds: ['M'], removeLabelIds: ['A'] }, { ids: ['3'], addLabelIds: ['M'], removeLabelIds: ['A'] },
+  ]);
+  assert.deepEqual(calls.filter(c => c.method === 'PATCH').map(c => c.body), [{ labelListVisibility: 'labelShowIfUnread' }]);
+  await ctx.gmailMerge(session, 'B');
+  assert.equal(calls.filter(c => c.url.endsWith('/batchModify')).at(-1).body.addLabelIds[0], 'NEW', 'a missing folder is made first');
+  const patches = calls.filter(c => c.method === 'PATCH').length;
+  batchOk = false;
+  assert.deepEqual(plain(await ctx.gmailMerge(session, 'A')), { moved: 0, failed: 3, more: false });
+  assert.equal(calls.filter(c => c.method === 'PATCH').length, patches, 'a label that still holds mail stays in the list');
+  for (const id of ['C', 'D', 'M', 'INBOX']) await assert.rejects(ctx.gmailMerge(session, id), /cannot be merged/);
+  assert.ok(!calls.some(c => /trash|DELETE/.test(c.url + c.method)), 'merging never deletes');
+}
+console.log('merge labels: ok');
+
+// mail that needs the user links to the message in their own mail, and nothing else gets a link
+{
+  const fetchMock = async () => ({ ok: true, json: async () => ({ emailAddress: 'me@gmail.example' }) });
+  const ctx = runInNewContext(source + '\n;({ addOpenLinks });', { fetch: fetchMock });
+  const links = async (session) => (await ctx.addOpenLinks(session, [{ id: '1', needsYou: true }, { id: '2', needsYou: false }])).map(m => m.openUrl);
+  assert.deepEqual(await links({ provider: 'gmail', access_token: 't' }), ['https://mail.google.com/mail/?authuser=me%40gmail.example#all/1', undefined]);
+  assert.deepEqual(await links({ provider: 'icloud', email: 'me@gmail.example', gmail: true }), ['https://mail.google.com/mail/?authuser=me%40gmail.example#inbox', undefined]);
+  assert.deepEqual(await links({ provider: 'icloud', email: 'me@icloud.example' }), ['https://www.icloud.com/mail/', undefined]);
+  assert.deepEqual(await links({ provider: 'demo' }), [undefined, undefined]);
+}
+console.log('open links: ok');
+
 // whoami: each provider answers with its own address, demo and Mail.app sessions with none
 {
   const fetchMock = async (url) => ({ ok: true, json: async () => (url.includes('gmail') ? { emailAddress: 'me@gmail.example' } : { mail: '', userPrincipalName: 'me@outlook.example' }) });

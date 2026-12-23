@@ -20,6 +20,8 @@ File everything is the gentler button. It files machine mail and leaves people w
 
 In Gmail the folders are labels under one called Mailbag. In iCloud they are real folders.
 
+Mail that may need you has a link that opens your own mail, so you can deal with it and then archive it. On the web, Gmail labels you already had, such as Invoices or Trips, can be merged into the matching folder. Each one has its own button, and everything in that label moves, including mail from people.
+
 ## Claude Code
 
 `/mail` handles dev-tool alerts: App Store Connect and GitHub Actions emails matched to the right project, then fixed or filed. `/mail` is a dry run, `/mail apply` is the real pass. Details in [SKILL.md](SKILL.md).

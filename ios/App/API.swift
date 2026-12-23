@@ -19,6 +19,9 @@ struct Message: Codable, Identifiable, Equatable {
     let oneClick: Bool?
     /// Debt, legal or government mail: Clear inbox leaves it until the user archives it.
     var needsYou: Bool? = nil
+    /// Where to read and answer that mail in the user's own webmail. Nil for mail read from Mail.app.
+    var openUrl: String? = nil
+    var link: URL? { openUrl.flatMap { URL(string: $0) } }
 
     var sender: String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""

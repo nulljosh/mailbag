@@ -69,6 +69,18 @@ enum MacMail {
         }
     }
 
+    /// Opens one inbox message in Mail, so it can be read and answered. Takes an id from `inbox()`.
+    static func open(_ id: String) throws {
+        let f = id.components(separatedBy: sep)
+        guard f.count == 2, let mid = Int(f[1]) else { return }
+        _ = try run("""
+        tell application "Mail"
+            open (first message of mailbox "INBOX" of account \(quoted(f[0])) whose id is \(mid))
+            activate
+        end tell
+        """)
+    }
+
     /// Mail that was already cleared: what sits in Mailbag's folders and the newest 500 in Archive, per non-Gmail account.
     /// The id is "account<US>message id<US>mailbox".
     static func cleared() throws -> [MailItem] {
