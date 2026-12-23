@@ -17,7 +17,7 @@ Before any rule runs, one question decides who may be filed at all: does this ma
 
 The rules cannot place every machine. So machine mail that is still unplaced goes, in one batched call, to a small language model on Cloudflare Workers AI. It sees the sender, the subject and a short preview, and it may move a message into a box. It can never pull one out. If the model fails or answers badly, the rules result stands. All of this is a guess. That is why nothing is ever deleted.
 
-Clear inbox is the whole product in one button. It files every message that has a box, then archives the rest. People are never filed, only archived. The inbox is empty when it returns. File everything is the same without the archive step.
+Clear inbox is the whole product in one button. It files every message that has a box, then archives the rest. People are never filed, only archived. Debt, legal and government mail is left in the inbox, marked, until you deal with it and archive it. Nothing else is left when it returns. File everything is the same without the archive step.
 
 Filing is one call per box. Gmail: create the `Mailbag/<Box>` label if it is missing, then `batchModify` to add it and remove INBOX. iCloud: `CREATE` the folder, then `UID MOVE`. Nothing is trashed. Delete and Archive stay as separate, explicit actions.
 
@@ -57,7 +57,9 @@ independently.
 - **Nothing moves until you tap it.** Reading and scoring never mutates
   anything; clear/file/archive/delete/unsubscribe are each an explicit action, because
   an inbox is the one place a wrong automated guess (a real email archived
-  by mistake) causes real harm.
+  by mistake) causes real harm. The one exception is a box on the web page,
+  off by default, that files machine mail on each visit. It never touches
+  mail from people, and never archives, deletes or unsubscribes.
 - **No background automation.** No cron, no polling — every read is
   triggered by opening the app, so nothing touches your mail while you're
   not looking.

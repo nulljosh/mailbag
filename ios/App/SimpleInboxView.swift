@@ -10,6 +10,8 @@ struct SimpleInboxView: View {
     @AppStorage("aiSort") private var aiSort = true
     @ObservedObject private var pro = ProStore.shared
     @State private var count: Int?
+    /// Debt, legal and government mail. Clear inbox leaves it; it is archived from here once dealt with.
+    @State private var needing: [Message] = []
     @State private var busy = false
     @State private var line = ""
     @State private var failed = false
@@ -24,6 +26,10 @@ struct SimpleInboxView: View {
     /// Mail.app cannot move Gmail, so once the rest is clear the button becomes the Gmail sign-in.
     private var needsGmail: Bool { count == 0 && gmailLeft > 0 }
     private var isZero: Bool { count == 0 && gmailLeft == 0 }
+    /// Everything else is clear and only mail that needs the user is left.
+    private var needsYou: Bool { !needing.isEmpty && count == needing.count }
+    /// The ones on screen. Only these are archived, so nothing goes unseen.
+    private var shown: [Message] { Array(needing.prefix(3)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -73,7 +79,7 @@ struct SimpleInboxView: View {
             Image(systemName: "checkmark.circle.fill").font(.system(size: 96, weight: .medium)).foregroundStyle(brandBlue)
                 .accessibilityIdentifier("zero")
         } else {
-            Text("\((count ?? 0) + gmailLeft)")
+            Text("\((count ?? 0) + (needsYou ? 0 : gmailLeft))")
                 .font(.mbDisplay(124))
                 .contentTransition(.numericText())
                 .accessibilityIdentifier("count")
@@ -85,12 +91,32 @@ struct SimpleInboxView: View {
         if count == nil { return "Checking your mail" }
         if isZero { return session.isDemo ? "Demo inbox zero" : "Inbox zero" }
         if session.isDemo { return "in the demo inbox" }
+        if needsYou { return "left that may need you" }
         return needsGmail ? "left in Gmail" : "in your inbox"
     }
 
     @ViewBuilder private var action: some View {
         if failed {
             bigButton("Try again") { Task { await load() } }
+        } else if needsYou {
+            VStack(spacing: 10) {
+                ForEach(shown) { m in
+                    VStack(spacing: 2) {
+                        Text(m.sender).font(.mb(.body, .semibold)).lineLimit(1)
+                        Text(m.subject ?? "(no subject)").foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                // not the default button: Return right after Clear inbox must not archive these unread
+                Button(busy ? "Archiving..." : "Done, archive \(shown.count == 1 ? "it" : "these \(shown.count)")") {
+                    let done = Set(shown.map(\.id))
+                    Task { await clear(done: done) }
+                }
+                .controlSize(.large).disabled(busy).padding(.top, 8).accessibilityIdentifier("archive-done")
+                if gmailLeft > 0 {
+                    Button("Sign in to Gmail") { clearAfterSignIn = true; session.addGmail(hint: gmailToConnect) }
+                        .buttonStyle(.link).disabled(session.busy)
+                }
+            }
         } else if needsGmail {
             bigButton("Sign in to Gmail") { clearAfterSignIn = true; session.addGmail(hint: gmailToConnect) }
                 .disabled(session.busy)
@@ -160,8 +186,8 @@ struct SimpleInboxView: View {
 
     private func load() async {
         do {
-            let n = try await sources().map(\.messages.count).reduce(0, +)
-            withAnimation { count = n }
+            let mail = try await sources().flatMap(\.messages)
+            withAnimation { count = mail.count; needing = mail.filter { $0.needsYou == true } }
             if failed { line = "" }
             failed = false
         } catch {
@@ -182,7 +208,8 @@ struct SimpleInboxView: View {
         }
     }
 
-    private func clear() async {
+    /// `done` holds the ids of mail that needed the user and has been dealt with.
+    private func clear(done: Set<String> = []) async {
         busy = true; defer { busy = false }
         var filed = 0, archived = 0
         do {
@@ -190,24 +217,25 @@ struct SimpleInboxView: View {
             for _ in 0..<5 {
                 var moved = 0
                 for source in try await sources() {
-                    let (f, a) = try await clear(source)
+                    let (f, a) = try await clear(source, done: done)
                     filed += f; archived += a; moved += f + a
                 }
                 // ponytail: the demo inbox is fixed sample mail on the server, so one pass is all there is
                 if moved == 0 || session.isDemo { break }
             }
-            let after = session.isDemo ? 0 : try await sources().map(\.messages.count).reduce(0, +)
-            withAnimation { count = after; failed = false }
+            let after: [Message] = session.isDemo ? [] : try await sources().flatMap(\.messages)
+            withAnimation { count = after.count; needing = after.filter { $0.needsYou == true }; failed = false }
             line = "Filed \(filed), archived \(archived). Nothing was deleted."
         } catch { line = error.localizedDescription }
     }
 
-    /// Files what has a folder and archives the rest. Returns how many of each actually moved.
-    private func clear(_ source: Source) async throws -> (filed: Int, archived: Int) {
-        let folderMail = source.messages.filter { $0.folder != nil }
-        let people = source.messages.filter { $0.folder == nil }
+    /// Files what has a folder and archives the rest, except mail that still needs the user. Returns how many of each actually moved.
+    private func clear(_ source: Source, done: Set<String>) async throws -> (filed: Int, archived: Int) {
+        let messages = source.messages.filter { $0.needsYou != true || done.contains($0.id) }
+        let folderMail = messages.filter { $0.folder != nil }
+        let people = messages.filter { $0.folder == nil }
         guard let api = source.api else {
-            return try MacMail.clear(source.messages)
+            return try MacMail.clear(messages)
         }
         let filed = folderMail.isEmpty ? 0 : try await api.organize(folderMail).total
         for m in people { try await api.perform(.archive, on: m) }

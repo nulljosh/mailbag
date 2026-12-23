@@ -17,6 +17,8 @@ struct Message: Codable, Identifiable, Equatable {
     let category: String?
     let listUnsubscribe: String?
     let oneClick: Bool?
+    /// Debt, legal or government mail: Clear inbox leaves it until the user archives it.
+    var needsYou: Bool? = nil
 
     var sender: String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""

@@ -93,7 +93,8 @@ const FOLDER_PARENT = "Mailbag";
 const FOLDERS = ["Receipts", "Money", "Travel", "School", "Dev", "AI", "Accounts", "Newsletters", "Social", "Promotions", "Junk"];
 // Apps up to 1.0.1 only know the first seven folders and would archive the rest, so without v=2 they get the nearest old one.
 const OLD_FOLDER = { Money: "Receipts", AI: "Dev", Accounts: "Dev", School: "Inbox" };
-const forClient = (items, v) => (Number(v) >= 2 ? items : items.map((m) => ({ ...m, category: OLD_FOLDER[m.category] || m.category })));
+// needsYou marks the mail Clear inbox leaves in place until the user has dealt with it.
+const forClient = (items, v) => items.map((m) => ({ ...m, category: Number(v) >= 2 ? m.category : OLD_FOLDER[m.category] || m.category, needsYou: m.category === "Inbox" && asksForYou(m) }));
 // These match the end of the domain, so rbc.com.evil.example is not a bank.
 const site = (list) => new RegExp(`(?:^|\\.)(?:${list})$`, "i");
 const BANKS = site("rbc\\.com|interac\\.ca|td\\.com|bmo\\.com|cibc\\.com|scotiabank\\.com|tangerine\\.ca|vancity\\.com|wealthsimple\\.com|questrade\\.com|interactivebrokers\\.com|alpaca\\.markets|coinbase\\.com|kraken\\.com|chase\\.com|wise\\.com");
@@ -134,9 +135,13 @@ function looksAutomated({ from, listUnsubscribe, labelIds = [] }) {
   return KNOWN_SERVICES.test(d) || ((BANKS.test(d) || AI_SITES.test(d)) && d.split(".").length > 2) || [DEV, PAYMENTS, TRAVEL_SITES, SOCIAL, LETTER_SITES].some((re) => re.test(d + "."));
 }
 
+function asksForYou(m) {
+  return NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) || GOVERNMENT.test(m.from || "");
+}
+
 // Only machine mail that asks nothing urgent of the user may be put in a folder, by the rules or by the model.
 function fileable(m) {
-  return !NEEDS_YOU.test(`${m.from || ""} ${m.subject || ""}`) && !GOVERNMENT.test(m.from || "") && looksAutomated(m);
+  return !asksForYou(m) && looksAutomated(m);
 }
 
 function categorize({ from, subject, snippet, listUnsubscribe, isJunk, labelIds = [] }) {
