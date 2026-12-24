@@ -104,6 +104,14 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(ctx.resortTarget({ from: 'A <hello@a.example>', subject: 'x', category: 'Inbox' }, 'Junk'), null);
   assert.equal(ctx.resortTarget({ category: 'Junk' }, undefined), null);
   assert.equal(ctx.resortTarget({ category: 'AI' }, 'Junk'), 'AI');
+  // more made-up mail for Sort old mail: people and debts leave machine folders, receipts and leads are judged by the same rules
+  assert.equal(ctx.resortTarget({ from: 'Dana <dana@example.org>', subject: 'Call me about Sunday', category: 'Inbox' }, 'Money'), 'Archive');
+  assert.equal(ctx.resortTarget({ from: 'TSI Canada <bell@collections.tsico.example>', subject: 'Your account is overdue', category: 'Inbox', listUnsubscribe: '<https://x>' }, 'Receipts'), 'Archive');
+  assert.equal(ctx.resortTarget({ from: 'Shop <orders@shop.example>', subject: 'Your Shop order has been received!', category: 'Inbox' }, 'Receipts'), null);
+  assert.equal(ctx.resortTarget({ from: 'Website <noreply@shop.example>', subject: 'New form submission', category: 'Inbox' }, 'Receipts'), 'Archive');
+  assert.equal(ctx.resortTarget({ from: 'Stripe <receipts@stripe.example>', subject: 'Your receipt', category: 'Receipts' }, 'Dev'), 'Receipts');
+  assert.equal(ctx.resortTarget({ from: 'Mom <mom@shaw.example>', subject: 'Photos', category: 'Inbox' }, undefined), null);
+  assert.equal(ctx.resortTarget({ from: 'Mom <mom@shaw.example>', subject: 'Photos', category: 'Junk' }, 'Junk'), null);
   assert.equal(ctx.labelName('School', { School: 'L9' }), 'School');
   assert.equal(ctx.labelName('Dev', { Dev: 'L9' }), 'Mailbag/Dev');
   assert.equal(mail('GitHub <noreply@github.com>', 'Run failed'), 'Dev');
