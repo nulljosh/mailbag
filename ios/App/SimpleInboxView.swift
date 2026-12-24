@@ -4,7 +4,7 @@ import SwiftUI
 /// White in light mode, the system dark in dark mode.
 let paper = Color(nsColor: .textBackgroundColor)
 
-/// The whole Mac app: how much mail there is, one button, inbox zero. Nothing is deleted.
+/// The whole Mac app: how much mail there is, one button, and the mail still to do. Nothing is deleted.
 struct SimpleInboxView: View {
     @EnvironmentObject var session: Session
     @AppStorage("aiSort") private var aiSort = true
@@ -12,6 +12,10 @@ struct SimpleInboxView: View {
     @State private var count: Int?
     /// Debt, legal and government mail. Clear inbox leaves it; it is archived from here once dealt with.
     @State private var needing: [Message] = []
+    /// The to-do list: every inbox message not yet filed or archived, mail that needs the user first.
+    @State private var todo: [Todo] = []
+    /// The row being filed or archived on its own.
+    @State private var ticking: String?
     @State private var busy = false
     @State private var line = ""
     @State private var failed = false
@@ -31,16 +35,20 @@ struct SimpleInboxView: View {
     /// The ones on screen. Only these are archived, so nothing goes unseen.
     private var shown: [Message] { Array(needing.prefix(3)) }
 
+    /// The needs-you screen has its own short list, so the full one stays off there.
+    private var showsList: Bool { !failed && !needsYou && !todo.isEmpty }
+
     var body: some View {
         VStack(spacing: 0) {
-            headline.frame(height: 150)
+            headline.frame(height: showsList ? 80 : 150)
             Text(caption)
                 .font(isZero ? .mb(.title, .semibold) : .mb(.title2))
                 .foregroundStyle(isZero ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("caption")
-            action.padding(.top, 28)
+            action.padding(.top, showsList ? 16 : 28)
+            if showsList { todoList.padding(.top, 16) }
             if !line.isEmpty {
                 Text(line)
                     .font(.mb(.callout)).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -80,7 +88,7 @@ struct SimpleInboxView: View {
                 .accessibilityIdentifier("zero")
         } else {
             Text("\((count ?? 0) + (needsYou ? 0 : gmailLeft))")
-                .font(.mbDisplay(124))
+                .font(.mbDisplay(showsList ? 64 : 124))
                 .contentTransition(.numericText())
                 .accessibilityIdentifier("count")
         }
@@ -135,8 +143,27 @@ struct SimpleInboxView: View {
             }
         } else {
             bigButton(busy ? "Clearing..." : "Clear inbox") { Task { await clear() } }
-                .disabled(busy || count == nil)
+                .disabled(busy || ticking != nil || count == nil)
                 .accessibilityIdentifier("clear")
+        }
+    }
+
+    private var todoList: some View {
+        ScrollView {
+            LazyVStack(spacing: 8) {
+                ForEach(todo) { item in
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.message.sender).font(.mb(.body, .semibold)).lineLimit(1)
+                            Text(item.message.subject ?? "(no subject)").foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Button(item.message.folder == nil ? "Archive" : "File") { Task { await tick(item) } }
+                            .help(item.message.folder.map { "File to \($0)" } ?? "Move to your archive")
+                            .disabled(busy || ticking != nil)
+                    }
+                }
+            }
         }
     }
 
@@ -152,8 +179,33 @@ struct SimpleInboxView: View {
         do { try MacMail.open(m.id) } catch { line = error.localizedDescription }
     }
 
-    /// One place mail comes from.`api` is nil for Mail.app itself, which is moved over Apple Events.
+    /// One place mail comes from. `api` is nil for Mail.app itself, which is moved over Apple Events.
     private struct Source { let api: API?; let messages: [Message] }
+
+    /// One row of the to-do list, with the place it came from so it can be moved on its own.
+    private struct Todo: Identifiable { let api: API?; let message: Message; var id: String { message.id } }
+
+    private func show(_ sources: [Source]) {
+        let rows = sources.flatMap { source in source.messages.map { Todo(api: source.api, message: $0) } }
+        count = rows.count
+        needing = rows.map(\.message).filter { $0.needsYou == true }
+        todo = rows.filter { $0.message.needsYou == true } + rows.filter { $0.message.needsYou != true }
+    }
+
+    /// Files or archives one row. It leaves the list only if it really moved.
+    private func tick(_ item: Todo) async {
+        ticking = item.id; defer { ticking = nil }
+        do {
+            let (filed, archived) = try await clear(Source(api: item.api, messages: [item.message]), done: [item.id])
+            guard filed + archived > 0 else { line = "Could not move that one."; return }
+            withAnimation {
+                todo.removeAll { $0.id == item.id }
+                needing.removeAll { $0.id == item.id }
+                count = todo.count
+            }
+            line = ""
+        } catch { line = error.localizedDescription }
+    }
 
     /// Every inbox this window covers. In Mail.app mode that is Mail's own non-Gmail accounts plus each
     /// Gmail account that has been signed in to; otherwise the one signed-in account.
@@ -195,8 +247,8 @@ struct SimpleInboxView: View {
 
     private func load() async {
         do {
-            let mail = try await sources().flatMap(\.messages)
-            withAnimation { count = mail.count; needing = mail.filter { $0.needsYou == true } }
+            let found = try await sources()
+            withAnimation { show(found) }
             if failed { line = "" }
             failed = false
         } catch {
@@ -232,8 +284,8 @@ struct SimpleInboxView: View {
                 // ponytail: the demo inbox is fixed sample mail on the server, so one pass is all there is
                 if moved == 0 || session.isDemo { break }
             }
-            let after: [Message] = session.isDemo ? [] : try await sources().flatMap(\.messages)
-            withAnimation { count = after.count; needing = after.filter { $0.needsYou == true }; failed = false }
+            let after: [Source] = session.isDemo ? [] : try await sources()
+            withAnimation { show(after); failed = false }
             line = "Filed \(filed), archived \(archived). Nothing was deleted."
         } catch { line = error.localizedDescription }
     }
