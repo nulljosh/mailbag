@@ -22,6 +22,9 @@ struct Message: Codable, Identifiable, Equatable {
     var replied: Bool? = nil
     /// Still on the to-do list: not answered yet, or mail that stays until the user archives it.
     var isToDo: Bool { needsYou == true || replied != true }
+    /// Where to read and answer that mail in the user's own webmail. Nil for mail read from Mail.app.
+    var openUrl: String? = nil
+    var link: URL? { openUrl.flatMap { URL(string: $0) } }
 
     var sender: String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""

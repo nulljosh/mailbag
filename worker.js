@@ -569,6 +569,75 @@ async function gmailResort(session, pageToken) {
   return { moved, failed, next: nextPageToken };
 }
 
+// --- merging the user's own labels into ours ---
+// Only names that plainly mean one of the seven folders the web page knows. Anything else is the user's own system.
+const SAME_AS = {
+  Receipts: /^(?:receipts?|invoices?|bills?|purchases)$/i,
+  Travel: /^(?:travel|trips?|flights?|hotels?)$/i,
+  Dev: /^(?:dev|developer|github|gitlab)$/i,
+  Newsletters: /^(?:newsletters?|mailing lists?|digests?)$/i,
+  Social: /^(?:social|social media|social networks?)$/i,
+  Promotions: /^(?:promotions?|promos?|deals|coupons?)$/i,
+  Junk: /^(?:junk|junk mail|spam)$/i,
+};
+
+// [{ id, name, folder }] for labels that can be merged. A label with labels under it is left alone.
+function mergeable(labels) {
+  return labels.filter((l) => l.type === "user" && !l.name.startsWith(`${FOLDER_PARENT}/`) && !labels.some((o) => o.name.startsWith(`${l.name}/`))).flatMap(({ id, name }) => {
+    const folder = Object.keys(SAME_AS).find((f) => SAME_AS[f].test(name.split("/").pop().trim()));
+    return folder ? [{ id, name, folder }] : [];
+  });
+}
+
+async function gmailLabels(session) {
+  const r = await gmailFetch(session, "/labels");
+  if (!r.ok) throw new Error(`gmail labels failed: ${r.status}`);
+  return (await r.json()).labels || [];
+}
+
+// What a merge would do. Reads label names and sizes only, and changes nothing.
+async function gmailMergeList(session) {
+  // ponytail: one read per label, so 40 stays under the 50 subrequest limit
+  const found = await Promise.all(mergeable(await gmailLabels(session)).slice(0, 40).map(async (l) => {
+    const r = await gmailFetch(session, `/labels/${encodeURIComponent(l.id)}`);
+    return { ...l, count: r.ok ? (await r.json()).messagesTotal || 0 : 0 };
+  }));
+  return found.filter((l) => l.count);
+}
+
+// Moves everything under one old label to our label. The inbox is not touched and no mail or label is deleted:
+// the emptied label drops out of Gmail's list and comes back if unread mail lands in it.
+async function gmailMerge(session, labelId) {
+  const all = await gmailLabels(session);
+  const old = mergeable(all).find((l) => l.id === labelId);
+  if (!old) throw new Error("that label cannot be merged");
+  // read every page before changing anything, since taking the label off would shift the pages
+  const pages = [];
+  let next = "";
+  do {
+    const r = await gmailFetch(session, `/messages?maxResults=500&labelIds=${encodeURIComponent(old.id)}${next ? `&pageToken=${encodeURIComponent(next)}` : ""}`);
+    if (!r.ok) throw new Error(`gmail list failed: ${r.status}`);
+    const page = await r.json();
+    if (page.messages?.length) pages.push(page.messages.map((m) => m.id));
+    next = page.nextPageToken || "";
+  } while (next && pages.length < 10);
+  const json = { "Content-Type": "application/json" };
+  const name = `${FOLDER_PARENT}/${old.folder}`;
+  let target = all.find((l) => l.name === name)?.id;
+  if (!target) {
+    const r = await gmailFetch(session, "/labels", { method: "POST", headers: json, body: JSON.stringify({ name, labelListVisibility: "labelShow", messageListVisibility: "show" }) });
+    if (!r.ok) throw new Error(`gmail label failed: ${r.status}`);
+    target = (await r.json()).id;
+  }
+  let moved = 0, failed = 0;
+  for (const ids of pages) {
+    const r = await gmailFetch(session, "/messages/batchModify", { method: "POST", headers: json, body: JSON.stringify({ ids, addLabelIds: [target], removeLabelIds: [old.id] }) });
+    if (r.ok) moved += ids.length; else failed += ids.length;
+  }
+  if (!failed && !next) await gmailFetch(session, `/labels/${encodeURIComponent(old.id)}`, { method: "PATCH", headers: json, body: JSON.stringify({ labelListVisibility: "labelShowIfUnread" }) });
+  return { moved, failed, more: !!next };
+}
+
 // ======================= demo inbox =======================
 // Sample mail for App Review and curious visitors: no Google or Apple account, no network calls.
 // It goes through the same scoreMessage as a real inbox, so the triage you see is the real triage.
@@ -635,6 +704,22 @@ async function whoami(session) {
     return (await r.json()).emailAddress || "";
   }
   return ""; // demo and Mail.app sessions have no mailbox of their own
+}
+
+// Mail that needs the user gets a link to it in their own mail, so they can read it, answer it, then archive it here.
+async function addOpenLinks(session, items) {
+  const needing = items.filter((m) => m.needsYou && !m.openUrl);
+  if (!needing.length) return items;
+  if (session.provider === "gmail" || session.gmail) {
+    const email = await whoami(session).catch(() => "");
+    const base = `https://mail.google.com/mail/${email ? `?authuser=${encodeURIComponent(email)}` : "u/0/"}`;
+    // an IMAP id means nothing to Gmail's site, so those sign-ins open the inbox
+    for (const m of needing) m.openUrl = `${base}#${session.gmail ? "inbox" : `all/${m.id}`}`;
+  } else if (session.provider === "icloud") {
+    // iCloud has no link to a single message
+    for (const m of needing) m.openUrl = "https://www.icloud.com/mail/";
+  }
+  return items;
 }
 
 // ======================= dispatch =======================
@@ -810,7 +895,8 @@ export default {
       try {
         // ?ai=0 is the user turning smart sorting off: rules only, nothing goes to the model
         const listed = await listMessages(session);
-        return Response.json(forClient(searchParams.get("ai") === "0" ? listed : await llmRefine(env, listed), searchParams.get("v")));
+        const items = forClient(searchParams.get("ai") === "0" ? listed : await llmRefine(env, listed), searchParams.get("v"));
+        return Response.json(await addOpenLinks(session, items));
       } catch (e) {
         return new Response(String(e), { status: 502 });
       }
@@ -850,6 +936,21 @@ export default {
       if (items) return Response.json(sortItems(items).map((m, i) => ({ ...m, category: resortTarget(m, items[i].folder) })));
       if (session.provider !== "gmail") return new Response("Sorting old mail works with Gmail only", { status: 400 });
       try { return Response.json(await gmailResort(session, pageToken)); } catch (e) { return new Response(String(e), { status: 502 }); }
+    }
+
+    // GET lists the user's own Gmail labels that match one of our folders, POST { labelId } merges one of them
+    if (pathname === "/api/merge" && (request.method === "GET" || request.method === "POST")) {
+      const id = sessionIdFromRequest(request);
+      let session = await getSession(env, id);
+      if (!session) return new Response("not connected", { status: 401 });
+      session = await refreshIfNeeded(env, id, session);
+      if (!session) return new Response("session expired", { status: 401 });
+      if (session.provider !== "gmail") return request.method === "GET" ? Response.json([]) : new Response("Merging works with Gmail only", { status: 400 });
+      try {
+        return Response.json(request.method === "GET" ? await gmailMergeList(session) : await gmailMerge(session, (await request.json()).labelId));
+      } catch (e) {
+        return new Response(String(e), { status: 502 });
+      }
     }
 
     if (pathname === "/api/organize" && request.method === "POST") {

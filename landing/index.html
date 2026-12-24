@@ -180,6 +180,7 @@
           ${folder ? `<button class="mini" data-act="organize" data-cat="${folder}">File to ${folder}</button>` : ''}
           ${canUnsub ? `<button class="mini" data-act="unsubscribe">Unsubscribe</button>` : ''}
           <button class="mini" data-keep="${esc(addressOf(m.from))}">${m.kept ? 'Stop keeping sender' : 'Always keep sender'}</button>
+          ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
           <button class="mini" data-act="archive">Archive</button>
           <button class="mini quiet" data-act="delete">Delete</button>
         </div>
@@ -215,7 +216,7 @@
       clearBtn.disabled = fileBtn.disabled = true; clearBtn.textContent = 'Clearing…';
       lockKeep(true);
       const done = await fileAll();
-      if (!done) { lockKeep(false); clearBtn.disabled = false;fileBtn.disabled = !filable.length; clearBtn.textContent = 'Clear inbox'; summary.textContent = 'Could not clear. Try again.'; return; }
+      if (!done) { lockKeep(false); clearBtn.disabled = false; fileBtn.disabled = !filable.length; clearBtn.textContent = 'Clear inbox'; summary.textContent = 'Could not clear. Try again.'; return; }
       const people = messages.filter(m => !FOLDERS.includes(m.category) && !m.needsYou && !m.kept);
       const held = messages.filter(m => m.kept && !m.needsYou).length;
       const results = await Promise.all(people.map(m => post('/api/action', { messageId: m.id, action: 'archive' }).then(r => r.ok, () => false)));
@@ -229,7 +230,9 @@
     body.querySelectorAll('[data-keep]').forEach(btn => btn.addEventListener('click', () => {
       const sender = btn.dataset.keep, list = keptSenders();
       localStorage.setItem(KEEP, JSON.stringify(list.includes(sender) ? list.filter(s => s !== sender) : [...list, sender]));
+      const merge = document.getElementById('mergeBox'); // not part of the list, so it survives a redraw
       render(all, true);
+      if (merge) body.append(merge);
     }));
     body.querySelectorAll('.row button[data-act]').forEach(btn => btn.addEventListener('click', async () => {
       const row = btn.closest('[data-id]');
@@ -251,6 +254,37 @@
 
     // same button, same rules: people and mail that needs the user stay in the inbox
     if (!redraw && autoFileOn() && filable.length) fileBtn.click();
+  }
+
+  // Gmail labels the user already had that mean the same as one of our folders. Each merges only when its button is pressed.
+  async function offerMerge() {
+    const r = await fetch('/api/merge', { headers: authHeaders, credentials: 'include' }).catch(() => null);
+    const labels = r && r.ok ? await r.json() : [];
+    if (!labels.length) return;
+    const box = document.createElement('div');
+    box.id = 'mergeBox';
+    box.style.cssText = 'margin-top:16px;padding-top:12px;border-top:1px solid var(--border);';
+    box.innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px;">Merge your old labels</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Every message in the old label moves, including mail from people. No mail is deleted. Gmail hides the empty label until new mail lands in it.</div>` +
+      labels.map(l => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;">
+        <div style="font-size:13px;color:var(--text);min-width:0;">${esc(l.name)} <span style="color:var(--muted);" role="status">(${l.count}) goes into ${esc(l.folder)}</span></div>
+        <button class="mini" data-merge="${esc(l.id)}">Merge</button>
+      </div>`).join('');
+    body.append(box);
+    box.querySelectorAll('[data-merge]').forEach(btn => btn.addEventListener('click', async () => {
+      const status = btn.parentNode.querySelector('[role=status]'), { folder } = labels.find(l => l.id === btn.dataset.merge);
+      btn.disabled = true; btn.textContent = 'Merging…';
+      let moved = 0, more = true, ok = true;
+      // a very big label takes more than one round
+      while (more && ok) {
+        const res = await post('/api/merge', { labelId: btn.dataset.merge }).catch(() => null);
+        const done = res && res.ok ? await res.json() : null;
+        if (done) moved += done.moved;
+        ok = !!done && !done.failed; more = ok && done.more;
+      }
+      btn.textContent = ok ? 'Merged' : 'Merge'; btn.disabled = ok;
+      status.textContent = ok ? `${moved} moved into ${folder}` : `${moved} moved, some could not. Try again.`;
+    }));
   }
 
   const native = params.get('native');
@@ -330,7 +364,7 @@
     if (!r) return;
     if (r.status === 401) { connectPicker(); return; }
     if (!r.ok) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Could not load inbox.</p>'; return; }
-    return r.json().then(list => render(list));
+    return r.json().then(list => render(list)).then(offerMerge);
   });
 })();
 </script>
