@@ -407,6 +407,17 @@ class ImapClient {
   }
 }
 
+// What people really paste: spaces around it, the groups of four Google shows, a name with no domain.
+// Both companies make app passwords of 16 letters. Anything else is most likely their real password, so it is never sent on.
+function tidyLogin({ email, appPassword, provider }) {
+  const gmail = provider === "gmail";
+  const name = String(email || "").trim();
+  const letters = String(appPassword || "").replace(/[\s-]+/g, "");
+  if (!name || !letters) return { error: "Fill in your address and the app password." };
+  if (!/^[a-z]{16}$/i.test(letters)) return { error: `That is not an app password. It is 16 letters that ${gmail ? "Google" : "Apple"} makes for you, not the password you sign in with.` };
+  return { gmail, email: name.includes("@") ? name : `${name}@${gmail ? "gmail" : "icloud"}.com`, appPassword: gmail ? letters : letters.match(/.{4}/g).join("-") };
+}
+
 // Gmail also signs in here, with a Google app password, so the native apps never hit
 // Google's "unverified app" OAuth screen. `gmail` is set by the sign-in form, so Workspace
 // addresses on their own domains work too.
@@ -884,14 +895,15 @@ export default {
     // iCloud (and any IMAP+app-password provider): no OAuth exists, so the form posts the
     // email + app-specific password directly. We verify by logging in once before storing.
     if (pathname === "/auth/icloud" && request.method === "POST") {
-      const { email, appPassword, provider } = await request.json();
-      const gmail = provider === "gmail";
-      if (!email || !appPassword) return new Response("missing email or app password", { status: 400 });
+      const { email, appPassword, gmail, error } = tidyLogin(await request.json());
+      if (error) return new Response(error, { status: 400 });
       try {
         const client = await imapLogin({ email, appPassword, gmail });
         await client.quit();
       } catch (e) {
-        return new Response(`${gmail ? "Gmail" : "iCloud"} sign-in failed. Check the address and the app password. (${e})`, { status: 401 });
+        const who = gmail ? "Gmail" : "iCloud";
+        const refused = /LOGIN failed/.test(String(e));
+        return new Response(refused ? `${who} did not accept that. Check the address${gmail ? "" : ", it has to be the one ending in icloud.com, me.com or mac.com"}, or make a new app password.` : `Could not reach ${who}. Try again in a minute.`, { status: refused ? 401 : 502 });
       }
       const id = crypto.randomUUID();
       await putSession(env, id, { provider: "icloud", email, appPassword, gmail });

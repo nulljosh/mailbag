@@ -38,7 +38,7 @@
 
 ## Ingested 2026-12-19
 - [ ] (Note "Mailbag") App needs a splash screen.
-- [ ] (Note "Mailbag") Easier login with email providers.
+- [x] (Note "Mailbag") Easier login with email providers. The form opens the right page at Apple (or Google in the apps), says where to tap, takes the password however it is pasted, and on the web connects by itself. Someone who types their real password is stopped before it goes anywhere.
 
 ## Ingested 2026-12-22
 - [ ] (Note "Mailbag") The main interface should be a to do list of all the mail that hasn't been organized and or replied to yet.

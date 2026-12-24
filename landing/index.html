@@ -346,17 +346,27 @@
         <button class="btn" id="icloudBtn">Connect iCloud</button>
       </div>
       <form id="icloudForm" style="display:none;margin:12px auto 0;max-width:320px;text-align:left;">
-        <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">iCloud has no sign-in flow like Gmail. Use an <a href="https://support.apple.com/en-us/102654" target="_blank" rel="noopener">app-specific password</a>, not your Apple ID password.</p>
-        <input name="email" type="email" autocomplete="email" placeholder="you@icloud.com" required style="width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;border-radius:3px;">
-        <input name="appPassword" type="password" autocomplete="current-password" placeholder="app-specific password" required style="width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;border-radius:3px;">
+        <p style="font-size:14px;color:var(--muted);margin:0 0 12px;">Apple has no Connect button for mail, so it makes a password just for Mailbag. It takes a minute, and you can cancel it at Apple whenever you like.</p>
+        <a class="btn" href="https://account.apple.com/account/manage" target="_blank" rel="noopener">Make one at Apple</a>
+        <p style="font-size:14px;color:var(--muted);margin:12px 0;">There: Sign-In and Security, App-Specific Passwords, then the plus. Copy what it shows you and paste it here.</p>
+        <label style="display:block;font-size:14px;">Your iCloud address
+        <input name="email" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="you@icloud.com" required style="width:100%;margin-top:4px;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;border-radius:3px;"></label>
+        <label style="display:block;font-size:14px;">The password from Apple
+        <input name="appPassword" type="password" autocomplete="off" placeholder="abcd-efgh-ijkl-mnop" required style="width:100%;margin-top:4px;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;border-radius:3px;"></label>
         <button type="submit" class="btn">Connect</button>
-        <p id="icloudErr" style="color:var(--accent);font-size:13px;margin:8px 0 0;"></p>
+        <p id="icloudErr" role="alert" style="color:var(--text);font-size:14px;margin:8px 0 0;"></p>
       </form>`;
     playDemo(document.getElementById('autoDemo'));
     // Outlook only shows once the server says its sign-in is switched on
     fetch('/api/providers').then(r => r.json()).then(p => { if (p.outlook) document.getElementById('outlookBtn').hidden = false; }).catch(() => {});
     document.getElementById('icloudBtn').addEventListener('click', () => {
       document.getElementById('icloudForm').style.display = 'block';
+      document.querySelector('#icloudForm [name=email]').focus({ preventScroll: true });
+    });
+    // Pasting the whole password with the address filled in is the last step, so it connects by itself
+    document.querySelector('#icloudForm [name=appPassword]').addEventListener('paste', (e) => {
+      const form = document.getElementById('icloudForm');
+      setTimeout(() => { if (/^[a-z]{16}$/i.test(e.target.value.replace(/[\s-]+/g, '')) && form.email.value.trim()) form.requestSubmit(); });
     });
     document.getElementById('icloudForm').addEventListener('submit', async (e) => {
       e.preventDefault();
