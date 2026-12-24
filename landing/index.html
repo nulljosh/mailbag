@@ -143,8 +143,11 @@
     if (e.target.checked) localStorage.setItem(AUTO_FILE, '1'); else localStorage.removeItem(AUTO_FILE);
   });
 
-  function render(messages) {
-    if (!messages.length) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Inbox is clean. Nothing to file.</p>' + autoFileBox(); return; }
+  const loadMessages = () => fetch('/api/messages', { headers: authHeaders, credentials: 'include' });
+
+  // result is what the last Clear inbox did, shown above whatever is left
+  function render(messages, result) {
+    if (!messages.length) { body.innerHTML = `<p style="margin:0;color:var(--muted);font-size:14px;">${result ? `${result} ` : ''}Inbox is clean. Nothing to file.</p>` + autoFileBox(); return; }
     // debt, legal and government mail comes first, and Clear inbox leaves it until it is archived by hand
     const needing = messages.filter(m => m.needsYou);
     messages = [...needing, ...messages.filter(m => !m.needsYou)];
@@ -152,7 +155,7 @@
     const staying = messages.length - filable.length;
     body.innerHTML = renderBoxes(messages) +
       `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
-        <div id="summary" style="font-size:13px;color:var(--muted);">${filable.length} to file. ${staying} stay${staying === 1 ? 's' : ''} in your inbox.</div>
+        <div id="summary" style="font-size:13px;color:var(--muted);">${result || `${filable.length} to file. ${staying} stay${staying === 1 ? 's' : ''} in your inbox.`}</div>
         <span style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="fileAll" style="margin:0;" ${filable.length ? '' : 'disabled'}>File everything</button>
           <button class="btn primary" id="clearAll" style="margin:0;" ${needing.length < messages.length ? '' : 'disabled'}>Clear inbox</button>
@@ -207,8 +210,17 @@
       const results = await Promise.all(people.map(m => post('/api/action', { messageId: m.id, action: 'archive' }).then(r => r.ok, () => false)));
       people.forEach((m, i) => { if (results[i]) fade(body.querySelector(`[data-id="${CSS.escape(m.id)}"]`)); });
       const failed = done.failed + results.filter(ok => !ok).length;
+      const result = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}${needing.length ? `, left ${needing.length} for you` : ''}. Nothing was deleted.`;
+      // the server hands over 30 at a time, so show what is still there and let the user look before the next press
+      const next = await loadMessages().then(r => r.ok ? r.json() : null).catch(() => null);
+      if (next) {
+        const more = next.filter(m => !m.needsYou).length;
+        render(next, more ? `${result} ${more} more to clear. Look them over, then press Clear inbox again.` : result);
+        offerMerge();
+        return;
+      }
       clearBtn.textContent = failed ? 'Clear inbox' : 'Cleared'; clearBtn.disabled = !failed;
-      summary.textContent = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}${needing.length ? `, left ${needing.length} for you` : ''}. Nothing was deleted.`;
+      summary.textContent = `${result} Reload the page to check for more.`;
     });
 
     body.querySelectorAll('.row button').forEach(btn => btn.addEventListener('click', async () => {
@@ -229,7 +241,8 @@
     }));
 
     // same button, same rules: people and mail that needs the user stay in the inbox
-    if (autoFileOn() && filable.length) fileBtn.click();
+    // only on a visit, not on the list shown after Clear inbox
+    if (!result && autoFileOn() && filable.length) fileBtn.click();
   }
 
   // Gmail labels or iCloud folders the user already had that mean the same as one of our folders. Each merges only when its button is pressed.
@@ -334,12 +347,12 @@
 
   fetch('/api/session', { headers: authHeaders, credentials: 'include' }).then(r => r.json()).catch(() => ({ in: false })).then(s => {
     if (!s.in) { connectPicker(); return; }
-    return fetch('/api/messages', { headers: authHeaders, credentials: 'include' });
+    return loadMessages();
   }).then(r => {
     if (!r) return;
     if (r.status === 401) { connectPicker(); return; }
     if (!r.ok) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Could not load inbox.</p>'; return; }
-    return r.json().then(render).then(offerMerge);
+    return r.json().then(list => render(list)).then(offerMerge);
   });
 })();
 </script>
