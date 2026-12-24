@@ -631,6 +631,51 @@ async function gmailMerge(session, labelId) {
   return { moved, failed, more: !!next };
 }
 
+// iCloud folders in the shape mergeable() takes. A folder has no id over IMAP, so its name is the id.
+// The mail provider's own folders count as system ones. iCloud's spam folder is called Junk, so that name is never merged.
+async function icloudFolders(client) {
+  return (await client.cmd('LIST "" "*"')).flatMap((line) => {
+    const m = line.match(/^\* LIST \(([^)]*)\) "\/" (?:"((?:[^"\\]|\\.)*)"|([^\s"{]+))\s*$/i);
+    if (!m) return [];
+    const name = m[3] || m[2].replace(/\\(.)/g, "$1");
+    const system = /\\(?:Noselect|NonExistent|All|Archive|Drafts|Flagged|Junk|Sent|Trash)\b/i.test(m[1]) || /^(?:inbox|junk)$/i.test(name);
+    return [{ id: name, name, type: system ? "system" : "user" }];
+  });
+}
+
+async function icloudMergeList(session) {
+  const client = await imapLogin(session);
+  try {
+    const found = [];
+    for (const f of mergeable(await icloudFolders(client))) {
+      const lines = await client.cmd(`STATUS ${JSON.stringify(f.id)} (MESSAGES)`).catch(() => []);
+      const count = Number(lines.join(" ").match(/\(MESSAGES (\d+)\)/i)?.[1]) || 0;
+      if (count) found.push({ ...f, count });
+    }
+    return found;
+  } finally {
+    await client.quit();
+  }
+}
+
+// Same promise as gmailMerge: all the mail moves and nothing is deleted. The empty folder stays where it was.
+async function icloudMerge(session, labelId) {
+  const client = await imapLogin(session);
+  try {
+    const old = mergeable(await icloudFolders(client)).find((f) => f.id === labelId);
+    if (!old) throw new Error("that folder cannot be merged");
+    const mailbox = JSON.stringify(`${FOLDER_PARENT}/${old.folder}`);
+    await client.cmd(`CREATE ${mailbox}`).catch(() => {}); // already there is fine
+    const selectLines = await client.cmd(`SELECT ${JSON.stringify(old.id)}`);
+    const exists = Number((selectLines.find((l) => / EXISTS$/.test(l)) || "0 0").split(" ")[1]) || 0;
+    if (!exists) return { moved: 0, failed: 0, more: false };
+    const ok = await client.cmd(`UID MOVE 1:* ${mailbox}`).then(() => true, () => false);
+    return { moved: ok ? exists : 0, failed: ok ? 0 : exists, more: false };
+  } finally {
+    await client.quit();
+  }
+}
+
 // ======================= demo inbox =======================
 // Sample mail for App Review and curious visitors: no Google or Apple account, no network calls.
 // It goes through the same scoreMessage as a real inbox, so the triage you see is the real triage.
@@ -931,16 +976,19 @@ export default {
       try { return Response.json(await gmailResort(session, pageToken)); } catch (e) { return new Response(String(e), { status: 502 }); }
     }
 
-    // GET lists the user's own Gmail labels that match one of our folders, POST { labelId } merges one of them
+    // GET lists the user's own Gmail labels or iCloud folders that match one of ours, POST { labelId } merges one of them
     if (pathname === "/api/merge" && (request.method === "GET" || request.method === "POST")) {
       const id = sessionIdFromRequest(request);
       let session = await getSession(env, id);
       if (!session) return new Response("not connected", { status: 401 });
       session = await refreshIfNeeded(env, id, session);
       if (!session) return new Response("session expired", { status: 401 });
-      if (session.provider !== "gmail") return request.method === "GET" ? Response.json([]) : new Response("Merging works with Gmail only", { status: 400 });
+      // Gmail signed in with an app password is left out: only the apps use it, and they have no merge button
+      const icloud = session.provider === "icloud" && !session.gmail;
+      if (session.provider !== "gmail" && !icloud) return request.method === "GET" ? Response.json([]) : new Response("Merging works with Gmail and iCloud only", { status: 400 });
+      const [list, merge] = icloud ? [icloudMergeList, icloudMerge] : [gmailMergeList, gmailMerge];
       try {
-        return Response.json(request.method === "GET" ? await gmailMergeList(session) : await gmailMerge(session, (await request.json()).labelId));
+        return Response.json(request.method === "GET" ? await list(session) : await merge(session, (await request.json()).labelId));
       } catch (e) {
         return new Response(String(e), { status: 502 });
       }

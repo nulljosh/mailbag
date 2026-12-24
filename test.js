@@ -252,6 +252,43 @@ console.log('mac sort: ok');
 }
 console.log('merge labels: ok');
 
+// merging iCloud folders: same names, never the provider's own folders, nothing is deleted
+{
+  const cmds = [];
+  let moveOk = true;
+  const client = {
+    async cmd(c) {
+      cmds.push(c);
+      if (c.startsWith('LIST')) return [
+        '* LIST (\\HasNoChildren) "/" INBOX', '* LIST (\\HasNoChildren) "/" "Junk"', '* LIST (\\HasNoChildren \\Junk) "/" "Spam"',
+        '* LIST (\\HasNoChildren) "/" "Mailbag/Receipts"', '* LIST (\\HasNoChildren) "/" Invoices', '* LIST (\\HasNoChildren) "/" "Old Mail/Trips"',
+        '* LIST (\\HasNoChildren) "/" "Clients"', '* LIST (\\HasChildren) "/" "Social"', '* LIST (\\HasNoChildren) "/" "Social/Friends"',
+        '* LIST (\\HasNoChildren) "/" "Deals"', 'a1 OK',
+      ];
+      if (c.startsWith('STATUS')) return [`* STATUS "x" (MESSAGES ${c.includes('Deals') ? 0 : 3})`, 'a1 OK'];
+      if (c.startsWith('CREATE')) throw new Error('exists');
+      if (c.startsWith('SELECT')) return ['* 3 EXISTS', 'a1 OK'];
+      if (c.startsWith('UID MOVE') && !moveOk) throw new Error('move rejected');
+      return ['a1 OK'];
+    },
+    async quit() { cmds.push('QUIT'); },
+  };
+  const ctx = runInNewContext(source + '\n;imapLogin = async () => client; ({ icloudMergeList, icloudMerge });', { client });
+  const plain = (o) => JSON.parse(JSON.stringify(o));
+  assert.deepEqual(plain(await ctx.icloudMergeList({})), [
+    { id: 'Invoices', name: 'Invoices', folder: 'Receipts', count: 3 }, { id: 'Old Mail/Trips', name: 'Old Mail/Trips', folder: 'Travel', count: 3 },
+  ]);
+  assert.ok(cmds.every(c => /^(LIST|STATUS|QUIT)/.test(c)), 'looking changes nothing');
+  assert.deepEqual(plain(await ctx.icloudMerge({}, 'Old Mail/Trips')), { moved: 3, failed: 0, more: false });
+  assert.deepEqual(cmds.slice(-4), ['CREATE "Mailbag/Travel"', 'SELECT "Old Mail/Trips"', 'UID MOVE 1:* "Mailbag/Travel"', 'QUIT']);
+  moveOk = false;
+  assert.deepEqual(plain(await ctx.icloudMerge({}, 'Invoices')), { moved: 0, failed: 3, more: false });
+  for (const id of ['INBOX', 'Junk', 'Spam', 'Clients', 'Social', 'Mailbag/Receipts']) await assert.rejects(ctx.icloudMerge({}, id), /cannot be merged/);
+  assert.equal(cmds.at(-1), 'QUIT', 'a refused merge still closes the connection');
+  assert.ok(!cmds.some(c => /DELETE|EXPUNGE|STORE/.test(c)), 'merging never deletes');
+}
+console.log('merge iCloud folders: ok');
+
 // mail that needs the user links to the message in their own mail, and nothing else gets a link
 {
   const fetchMock = async () => ({ ok: true, json: async () => ({ emailAddress: 'me@gmail.example' }) });

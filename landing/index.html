@@ -232,15 +232,15 @@
     if (autoFileOn() && filable.length) fileBtn.click();
   }
 
-  // Gmail labels the user already had that mean the same as one of our folders. Each merges only when its button is pressed.
+  // Gmail labels or iCloud folders the user already had that mean the same as one of our folders. Each merges only when its button is pressed.
   async function offerMerge() {
     const r = await fetch('/api/merge', { headers: authHeaders, credentials: 'include' }).catch(() => null);
     const labels = r && r.ok ? await r.json() : [];
     if (!labels.length) return;
     const box = document.createElement('div');
     box.style.cssText = 'margin-top:16px;padding-top:12px;border-top:1px solid var(--border);';
-    box.innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px;">Merge your old labels</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Every message in the old label moves, including mail from people. No mail is deleted. Gmail hides the empty label until new mail lands in it.</div>` +
+    box.innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px;">Merge your old folders</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Every message in the old folder moves, including mail from people. No mail is deleted. Gmail hides the empty label until new mail lands in it. iCloud keeps the empty folder.</div>` +
       labels.map(l => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;">
         <div style="font-size:13px;color:var(--text);min-width:0;">${esc(l.name)} <span style="color:var(--muted);" role="status">(${l.count}) goes into ${esc(l.folder)}</span></div>
         <button class="mini" data-merge="${esc(l.id)}">Merge</button>
