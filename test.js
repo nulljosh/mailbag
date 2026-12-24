@@ -211,6 +211,19 @@ console.log('llm pass: ok');
 }
 console.log('mac sort: ok');
 
+// replied mail is marked so the to-do list can leave it out: only a send newer than the message counts
+{
+  const fetchMock = async (url) => ({ ok: true, json: async () => {
+    if (url.includes('labelIds=INBOX')) return { messages: [{ id: 'b0', threadId: 'answered' }, { id: 'c0', threadId: 'wrote-back' }, { id: 'd0', threadId: 'new' }] };
+    if (url.includes('labelIds=SENT')) return { messages: [{ id: 'b1', threadId: 'answered' }, { id: 'a0', threadId: 'wrote-back' }] };
+    return { id: url.match(/messages\/(\w+)/)[1], payload: { headers: [] } };
+  } });
+  const ctx = runInNewContext(source + '\n;({ gmailList, sortItems });', { fetch: fetchMock });
+  assert.deepEqual(Array.from(await ctx.gmailList({ access_token: 't' }), m => m.replied), [true, false, false]);
+  assert.deepEqual(Array.from(ctx.sortItems([{ id: 1, replied: true }, { id: 2 }]), m => m.replied), [true, false]);
+}
+console.log('replied: ok');
+
 // merging: only the user's own labels that plainly match a folder, every page moves, nothing is deleted
 {
   const calls = [];

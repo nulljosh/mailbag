@@ -10,7 +10,7 @@
 - iPhone 1.0 (build 202611212115), resubmitted 2026-11-21 after a 2.1 rejection.
 
 ## Open
-- [ ] Better filtering, next up (Joshua, 2026-12-16). Ideas for small-business mail: let people set their own sender rules, and add Customers and Suppliers folders. (Contact-form leads now stay in the inbox.)
+- [ ] Better filtering, next up (Joshua, 2026-12-16). Ideas for small-business mail: let people set their own sender rules, and add Customers and Suppliers folders. (Contact-form leads now stay in the inbox. The web has one sender rule, Always keep sender. Still open: that rule in the apps, rules that file to a folder, and the two new folders.)
 - [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has only been tested on one made-up email.
 
 ## Ingested 2026-10-16
@@ -33,7 +33,7 @@
 
 ## Ingested 2026-12-17
 - [ ] (Note "Mailbox") Add a feature that goes through all our mailboxes and simplifies them into a few, then addresses anything that needs addressing until the remaining mail can be archived. Done on the web: old folders merge into ours, mail that needs you stays with a link to open it, and Clear inbox brings up the next batch until none is left (iPhone too). Left: merging old folders from the iPhone and Mac apps.
-- [ ] (Note "Mailbox") Add smart mailbox integration, and some sort of interface for the app if we need one.
+- [ ] (Note "Mailbox") Add smart mailbox integration, and some sort of interface for the app if we need one. The Mac app now has its own smart mailboxes in Mail mode: each kind of filed mail from every account in one list. Not done: showing them in Mail's own sidebar, which Mail does not open to other apps.
 - [ ] (Note "Mailbag") Why not on iOS? The App Store page on iPhone says "Not compatible with this device" and "Only on Mac". (notes/attachments/2026-12-17/24281-1.png)
 
 ## Ingested 2026-12-19

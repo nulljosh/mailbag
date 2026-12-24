@@ -72,4 +72,17 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     #expect(gmailToOffer([("a@gmail.example", 0), ("b@gmail.example", 3)]) == "b@gmail.example")
     #expect(gmailToOffer([("a@gmail.example", 0), ("b@gmail.example", 0)]) == "a@gmail.example")
 }
+
+@Test func smartMailboxGathersAccountsNewestFirst() {
+    let out = "iCloud\u{1F}7\u{1F}-900\u{1F}Old <o@x.example>\u{1F}First\u{1E}Work\u{1F}9\u{1F}-60\u{1F}New <n@x.example>\u{1F}Second\u{1E}"
+    let items = MacMail.filedItems(out, folder: "Receipts")
+    #expect(items.map(\.subject) == ["Second", "First"])
+    #expect(items.map(\.id) == ["Work\u{1F}9", "iCloud\u{1F}7"])
+    #expect(MacMail.filedItems("", folder: "Receipts").isEmpty)
+}
+
+@Test func smartMailboxLooksInTheUsersOwnFolderToo() {
+    #expect(MacMail.boxes("Dev") == ["mailbox \"Dev\" of mailbox \"Mailbag\" of a"])
+    #expect(MacMail.boxes("School") == ["mailbox \"School\" of a", "mailbox \"School\" of mailbox \"Mailbag\" of a"])
+}
 #endif

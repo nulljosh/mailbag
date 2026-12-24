@@ -12,7 +12,7 @@ struct SimpleInboxView: View {
     @State private var count: Int?
     /// Debt, legal and government mail. Clear inbox leaves it; it is archived from here once dealt with.
     @State private var needing: [Message] = []
-    /// The to-do list: every inbox message not yet filed or archived, mail that needs the user first.
+    /// The to-do list: inbox mail not yet filed, archived or replied to, mail that needs the user first.
     @State private var todo: [Todo] = []
     /// The row being filed or archived on its own.
     @State private var ticking: String?
@@ -24,6 +24,7 @@ struct SimpleInboxView: View {
     /// The unconnected Gmail address to offer in Google's chooser, if there is one.
     @State private var gmailToConnect: String?
     @State private var clearAfterSignIn = false
+    @State private var showingMailboxes = false
     @State private var autoClear = launchFlag("clear")
     @State private var autoSortOld = launchFlag("sortOld")
 
@@ -66,6 +67,16 @@ struct SimpleInboxView: View {
                 .accessibilityLabel("Settings").accessibilityIdentifier("settings")
                 .padding(18)
         }
+        .overlay(alignment: .bottomLeading) {
+            if session.isMacMail {
+                Button { showingMailboxes = true } label: { Image(systemName: "tray.2").font(.title3) }
+                    .buttonStyle(.plain).foregroundStyle(.secondary).help("Smart mailboxes")
+                    .accessibilityLabel("Smart mailboxes").accessibilityIdentifier("smart-mailboxes")
+                    .disabled(busy || ticking != nil)
+                    .padding(18)
+            }
+        }
+        .sheet(isPresented: $showingMailboxes) { SmartMailboxView() }
         // Cmd-R checks again without a visible control
         .background(Button("Check again") { Task { await load() } }.keyboardShortcut("r").opacity(0).accessibilityHidden(true))
         .task(id: session.token) { await load() }
@@ -189,7 +200,7 @@ struct SimpleInboxView: View {
         let rows = sources.flatMap { source in source.messages.map { Todo(api: source.api, message: $0) } }
         count = rows.count
         needing = rows.map(\.message).filter { $0.needsYou == true }
-        todo = rows.filter { $0.message.needsYou == true } + rows.filter { $0.message.needsYou != true }
+        todo = rows.filter { $0.message.needsYou == true } + rows.filter { $0.message.needsYou != true && $0.message.isToDo }
     }
 
     /// Files or archives one row. It leaves the list only if it really moved.
@@ -201,7 +212,7 @@ struct SimpleInboxView: View {
             withAnimation {
                 todo.removeAll { $0.id == item.id }
                 needing.removeAll { $0.id == item.id }
-                count = todo.count
+                count = count.map { $0 - 1 }
             }
             line = ""
         } catch { line = error.localizedDescription }
