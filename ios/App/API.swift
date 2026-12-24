@@ -60,6 +60,20 @@ struct OrganizeResult: Decodable, Equatable {
     var total: Int { organized.values.reduce(0, +) }
 }
 
+/// An old label or folder that can be merged into one of ours. `count` is how many messages it holds.
+struct MergeLabel: Decodable, Identifiable, Equatable {
+    let id: String
+    let name: String
+    let folder: String
+    let count: Int
+}
+
+struct MergeResult: Decodable, Equatable {
+    let moved: Int
+    let failed: Int
+    let more: Bool
+}
+
 struct APIError: LocalizedError {
     let message: String
     var errorDescription: String? { message }
@@ -139,6 +153,21 @@ struct API {
         let (data, response) = try await session.data(for: request("api/organize", method: "POST", body: body))
         try check(response, data)
         return try JSONDecoder().decode(OrganizeResult.self, from: data)
+    }
+
+    /// The user's own Gmail labels or iCloud folders that match one of ours and still hold mail. Changes nothing.
+    func mergeLabels() async throws -> [MergeLabel] {
+        let (data, response) = try await session.data(for: request("api/merge"))
+        try check(response, data)
+        return try JSONDecoder().decode([MergeLabel].self, from: data)
+    }
+
+    /// Moves everything under one of those labels or folders into ours. Nothing is deleted.
+    func merge(labelId: String) async throws -> MergeResult {
+        struct Body: Encodable { let labelId: String }
+        let (data, response) = try await session.data(for: request("api/merge", method: "POST", body: try JSONEncoder().encode(Body(labelId: labelId))))
+        try check(response, data)
+        return try JSONDecoder().decode(MergeResult.self, from: data)
     }
 
     private func check(_ response: URLResponse, _ data: Data) throws {
