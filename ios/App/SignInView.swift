@@ -22,10 +22,13 @@ struct SignInView: View {
             #if os(iOS)
             .keyboardType(.emailAddress).textInputAutocapitalization(.never)
             #endif
-        SecureField(gmail ? "Google app password" : "App-specific password", text: $appPassword)
-        Link(gmail ? "How to make a Google app password" : "How to make an app-specific password",
-             destination: URL(string: gmail ? "https://support.google.com/accounts/answer/185833" : "https://support.apple.com/en-us/102654")!)
-            .font(.mb(.footnote))
+        // Straight to the page that makes the password, not to an article about it.
+        Link(gmail ? "Make a password at Google" : "Make a password at Apple",
+             destination: URL(string: gmail ? "https://myaccount.google.com/apppasswords" : "https://account.apple.com/account/manage")!)
+        Text(gmail ? "Google makes a password just for Mailbag. Copy it and paste it here. It needs 2-Step Verification to be on."
+                   : "Apple makes a password just for Mailbag. There: Sign-In and Security, App-Specific Passwords, then the plus. Copy it and paste it here.")
+            .font(.mb(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        SecureField(gmail ? "The password from Google" : "The password from Apple", text: $appPassword)
         Button("Sign in to \(imap)") { Task { await session.icloud(email: email, appPassword: appPassword, gmail: gmail) } }
             .disabled(email.isEmpty || appPassword.isEmpty)
     }

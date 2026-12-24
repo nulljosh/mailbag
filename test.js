@@ -35,6 +35,33 @@ for (archiveOk of [false, true]) {
 }
 console.log('sender scoring and archive results: ok');
 
+// signing in with an app password: forgive how people paste it, never send on what looks like their real password
+{
+  const seen = [];
+  let fail = null;
+  const ctx = runInNewContext(source + `
+    ;imapLogin = async (login) => { seen.push(login); if (fail()) throw new Error(fail()); return { quit() {} }; }; putSession = async () => {}; worker;`,
+    { seen, fail: () => fail, Response, Request, URL, crypto, TextEncoder, TextDecoder });
+  const signIn = async (body) => {
+    const r = await ctx.fetch(new Request('https://mailbag.example/auth/icloud', { method: 'POST', body: JSON.stringify(body) }), {}, {});
+    return { status: r.status, text: await r.text() };
+  };
+  assert.equal((await signIn({ email: ' you@icloud.com ', appPassword: 'abcdefghijklmnop\n' })).status, 200);
+  assert.deepEqual({ ...seen.pop() }, { email: 'you@icloud.com', appPassword: 'abcd-efgh-ijkl-mnop', gmail: false });
+  await signIn({ email: 'you', appPassword: 'abcd efgh ijkl mnop', provider: 'gmail' });
+  assert.deepEqual({ ...seen.pop() }, { email: 'you@gmail.com', appPassword: 'abcdefghijklmnop', gmail: true });
+  const real = await signIn({ email: 'you@icloud.com', appPassword: 'Hunter2!Hunter2!' });
+  assert.equal(real.status, 400); assert.equal(seen.length, 0, 'a real password never leaves for Apple');
+  assert.ok(real.text.includes('16 letters') && !real.text.includes('Hunter2'));
+  assert.equal((await signIn({ email: '', appPassword: '' })).status, 400);
+  fail = 'imap LOGIN failed: a1 NO [AUTHENTICATIONFAILED]';
+  const refused = await signIn({ email: 'you@icloud.com', appPassword: 'abcdefghijklmnop' });
+  assert.equal(refused.status, 401); assert.ok(!refused.text.includes('imap'), 'no server talk in what people read');
+  fail = 'imap: connection closed';
+  assert.equal((await signIn({ email: 'you@icloud.com', appPassword: 'abcdefghijklmnop' })).status, 502);
+}
+console.log('app password sign-in: ok');
+
 for (const archived of [false, true]) {
   let closed = false;
   const client = {
