@@ -112,6 +112,9 @@ struct SimpleInboxView: View {
                     VStack(spacing: 2) {
                         Text(m.sender).font(.mb(.body, .semibold)).lineLimit(1)
                         Text(m.subject ?? "(no subject)").foregroundStyle(.secondary).lineLimit(1)
+                        if m.link != nil || session.isMacMail {
+                            Button("Open in your mail") { open(m) }.buttonStyle(.link)
+                        }
                     }
                 }
                 // not the default button: Return right after Clear inbox must not archive these unread
@@ -168,6 +171,12 @@ struct SimpleInboxView: View {
         Button(action: action) { Text(title).font(.mb(.title3, .semibold)).frame(width: 260, height: 32) }
             .controlSize(.extraLarge).buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)
+    }
+
+    /// Shows mail that needs the user where it can be answered: its web page, or Mail on this Mac.
+    private func open(_ m: Message) {
+        if let link = m.link { NSWorkspace.shared.open(link); return }
+        do { try MacMail.open(m.id) } catch { line = error.localizedDescription }
     }
 
     /// One place mail comes from. `api` is nil for Mail.app itself, which is moved over Apple Events.

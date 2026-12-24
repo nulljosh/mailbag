@@ -72,6 +72,7 @@ struct InboxView: View {
             Text(m.subject ?? "(no subject)").font(.mb(.subheadline))
             Text(caption(m))
                 .font(.mb(.caption)).foregroundStyle(.secondary)
+            if m.needsYou == true, let link = m.link { Link("Open in your mail", destination: link).font(.mb(.subheadline)) }
         }
         .padding(.vertical, 2)
         .swipeActions(edge: .trailing) {
