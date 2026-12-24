@@ -16,7 +16,7 @@ Connect Gmail or iCloud, press Clear inbox. Machine mail goes into seven folders
 
 Plain rules sort first. A small model on Cloudflare then reads the sender, subject and a short preview of machine mail the rules could not place. Mail with no sign of a machine is treated as a person: it is never filed and never shown to the model. Debt, legal and government mail is never filed either, and nor are contact-form leads.
 
-File everything is the gentler button. It files machine mail and leaves people where they are. Delete is its own button, and in Gmail it goes to Trash. Unsubscribe sends the sender's own one-click request. Nothing moves until you press a button. On the web you can tick a box to have machine mail filed each time you open the page. It is off by default. On the web you can also choose Always keep sender, and Clear inbox leaves that address in your inbox. The choice is saved in that browser only.
+File everything is the gentler button. It files machine mail and leaves people where they are. Delete is its own button, and in Gmail it goes to Trash. Unsubscribe sends the sender's own one-click request. Nothing moves until you press a button. On the web you can tick a box to have machine mail filed each time you open the page. It is off by default. On the web you can also choose Always keep sender, and Clear inbox leaves that address in your inbox. Or choose a folder for a sender, and their mail goes there when you file or clear, even if they are a person. Mail that needs you still stays. These choices are saved in that browser only.
 
 In Gmail the folders are labels under one called Mailbag. In iCloud they are real folders.
 

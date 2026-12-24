@@ -10,7 +10,7 @@
 - iPhone 1.0 (build 202611212115), resubmitted 2026-11-21 after a 2.1 rejection.
 
 ## Open
-- [ ] Better filtering, next up (Joshua, 2026-12-16). Ideas for small-business mail: let people set their own sender rules, and add Customers and Suppliers folders. (Contact-form leads now stay in the inbox. The web has one sender rule, Always keep sender. Still open: that rule in the apps, rules that file to a folder, and the two new folders.)
+- [ ] Better filtering, next up (Joshua, 2026-12-16). Ideas for small-business mail: let people set their own sender rules, and add Customers and Suppliers folders. (Contact-form leads now stay in the inbox. The web has two sender rules, Always keep sender and Always file to a folder. Still open: those rules in the apps, and the two new folders.)
 - [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has only been tested on one made-up email.
 
 ## Ingested 2026-10-16
