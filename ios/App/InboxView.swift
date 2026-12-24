@@ -134,8 +134,13 @@ struct InboxView: View {
     private func clearAll() async {
         await fileAll()
         for m in staying { await run(.archive, m) }
+        // The server hands over 30 at a time, so show what is still there. The demo is fixed sample mail and would all come back.
+        if error == nil, !session.isDemo { await load() }
         let left = needing.isEmpty ? "" : " \(needing.count) left for you to deal with, then archive."
-        if error == nil { note = "Inbox cleared. Machine mail is in its box, people are in your archive.\(left) Nothing was deleted." }
+        let more = filable.count + staying.count
+        if error == nil, more > 0 {
+            note = "\(more) more to clear. Look them over, then press Clear inbox again.\(left) Nothing was deleted."
+        } else if error == nil { note = "Inbox cleared. Machine mail is in its box, people are in your archive.\(left) Nothing was deleted." }
     }
 
     private func run(_ action: Action, _ m: Message) async {

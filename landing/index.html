@@ -143,16 +143,19 @@
     if (e.target.checked) localStorage.setItem(AUTO_FILE, '1'); else localStorage.removeItem(AUTO_FILE);
   });
 
+  const loadMessages = () => fetch('/api/messages', { headers: authHeaders, credentials: 'include' });
+
   // The user's own sender rules: these addresses always stay in the inbox. Kept in this browser only.
   const KEEP = 'mailbag_keep_senders';
   const addressOf = (from) => (String(from || '').match(/<([^>]*)>/) || [, String(from || '')])[1].trim().toLowerCase();
   const keptSenders = () => JSON.parse(localStorage.getItem(KEEP) || '[]');
   const gone = new Set(); // already filed, archived or deleted, so redrawing after a rule change leaves them out
 
-  function render(all, redraw) {
+  // result is what the last Clear inbox did, shown above whatever is left. redraw is true after a rule change.
+  function render(all, result, redraw) {
     const kept = keptSenders();
     let messages = all.filter(m => !gone.has(m.id)).map(m => kept.includes(addressOf(m.from)) ? { ...m, category: 'Inbox', kept: true } : m);
-    if (!messages.length) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Inbox is clean. Nothing to file.</p>' + autoFileBox(); return; }
+    if (!messages.length) { body.innerHTML = `<p style="margin:0;color:var(--muted);font-size:14px;">${result ? `${result} ` : ''}Inbox is clean. Nothing to file.</p>` + autoFileBox(); return; }
     // debt, legal and government mail comes first, and Clear inbox leaves it until it is archived by hand
     const needing = messages.filter(m => m.needsYou);
     messages = [...needing, ...messages.filter(m => !m.needsYou)];
@@ -160,7 +163,7 @@
     const staying = messages.length - filable.length;
     body.innerHTML = renderBoxes(messages) +
       `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
-        <div id="summary" style="font-size:13px;color:var(--muted);">${filable.length} to file. ${staying} stay${staying === 1 ? 's' : ''} in your inbox.</div>
+        <div id="summary" style="font-size:13px;color:var(--muted);">${result || `${filable.length} to file. ${staying} stay${staying === 1 ? 's' : ''} in your inbox.`}</div>
         <span style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="fileAll" style="margin:0;" ${filable.length ? '' : 'disabled'}>File everything</button>
           <button class="btn primary" id="clearAll" style="margin:0;" ${messages.some(m => !m.needsYou && !m.kept) ? '' : 'disabled'}>Clear inbox</button>
@@ -223,15 +226,24 @@
       people.forEach((m, i) => { if (results[i]) fade(body.querySelector(`[data-id="${CSS.escape(m.id)}"]`)); });
       lockKeep(false);
       const failed = done.failed + results.filter(ok => !ok).length;
+      const result = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}${needing.length ? `, left ${needing.length} for you` : ''}${held ? `, kept ${held} by your rules` : ''}. Nothing was deleted.`;
+      // the server hands over 30 at a time, so show what is still there and let the user look before the next press
+      const next = await loadMessages().then(r => r.ok ? r.json() : null).catch(() => null);
+      if (next) {
+        const rules = keptSenders(), more = next.filter(m => !m.needsYou && !rules.includes(addressOf(m.from))).length;
+        render(next, more ? `${result} ${more} more to clear. Look them over, then press Clear inbox again.` : result);
+        offerMerge();
+        return;
+      }
       clearBtn.textContent = failed ? 'Clear inbox' : 'Cleared'; clearBtn.disabled = !failed;
-      summary.textContent = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}${needing.length ? `, left ${needing.length} for you` : ''}${held ? `, kept ${held} by your rules` : ''}. Nothing was deleted.`;
+      summary.textContent = `${result} Reload the page to check for more.`;
     });
 
     body.querySelectorAll('[data-keep]').forEach(btn => btn.addEventListener('click', () => {
       const sender = btn.dataset.keep, list = keptSenders();
       localStorage.setItem(KEEP, JSON.stringify(list.includes(sender) ? list.filter(s => s !== sender) : [...list, sender]));
       const merge = document.getElementById('mergeBox'); // not part of the list, so it survives a redraw
-      render(all, true);
+      render(all, '', true);
       if (merge) body.append(merge);
     }));
     body.querySelectorAll('.row button[data-act]').forEach(btn => btn.addEventListener('click', async () => {
@@ -253,10 +265,11 @@
     }));
 
     // same button, same rules: people and mail that needs the user stay in the inbox
-    if (!redraw && autoFileOn() && filable.length) fileBtn.click();
+    // only on a visit, not on the list shown after Clear inbox or after a rule change
+    if (!result && !redraw && autoFileOn() && filable.length) fileBtn.click();
   }
 
-  // Gmail labels the user already had that mean the same as one of our folders. Each merges only when its button is pressed.
+  // Gmail labels or iCloud folders the user already had that mean the same as one of our folders. Each merges only when its button is pressed.
   async function offerMerge() {
     const r = await fetch('/api/merge', { headers: authHeaders, credentials: 'include' }).catch(() => null);
     const labels = r && r.ok ? await r.json() : [];
@@ -264,8 +277,8 @@
     const box = document.createElement('div');
     box.id = 'mergeBox';
     box.style.cssText = 'margin-top:16px;padding-top:12px;border-top:1px solid var(--border);';
-    box.innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px;">Merge your old labels</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Every message in the old label moves, including mail from people. No mail is deleted. Gmail hides the empty label until new mail lands in it.</div>` +
+    box.innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px;">Merge your old folders</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Every message in the old folder moves, including mail from people. No mail is deleted. Gmail hides the empty label until new mail lands in it. iCloud keeps the empty folder.</div>` +
       labels.map(l => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;">
         <div style="font-size:13px;color:var(--text);min-width:0;">${esc(l.name)} <span style="color:var(--muted);" role="status">(${l.count}) goes into ${esc(l.folder)}</span></div>
         <button class="mini" data-merge="${esc(l.id)}">Merge</button>
@@ -359,7 +372,7 @@
 
   fetch('/api/session', { headers: authHeaders, credentials: 'include' }).then(r => r.json()).catch(() => ({ in: false })).then(s => {
     if (!s.in) { connectPicker(); return; }
-    return fetch('/api/messages', { headers: authHeaders, credentials: 'include' });
+    return loadMessages();
   }).then(r => {
     if (!r) return;
     if (r.status === 401) { connectPicker(); return; }
