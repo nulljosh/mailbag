@@ -161,6 +161,8 @@
     messages = [...needing, ...messages.filter(m => !m.needsYou)];
     const filable = messages.filter(m => FOLDERS.includes(m.category));
     const staying = messages.length - filable.length;
+    // the to-do list leaves out mail already replied to, the same as the apps. The buttons above it still cover that mail.
+    const todo = messages.filter(m => m.needsYou || !m.replied);
     body.innerHTML = renderBoxes(messages) +
       `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
         <div id="summary" style="font-size:13px;color:var(--muted);">${result || `${filable.length} to file. ${staying} stay${staying === 1 ? 's' : ''} in your inbox.`}</div>
@@ -169,7 +171,7 @@
           <button class="btn primary" id="clearAll" style="margin:0;" ${messages.some(m => !m.needsYou && !m.kept) ? '' : 'disabled'}>Clear inbox</button>
         </span>
       </div>` +
-      autoFileBox() + renderRollup(messages) + messages.map(m => {
+      autoFileBox() + renderRollup(messages) + (todo.length ? '' : '<p style="margin:8px 0;color:var(--muted);font-size:14px;">You have replied to everything here.</p>') + todo.map(m => {
         const folder = FOLDERS.includes(m.category) ? m.category : null;
         const canUnsub = m.listUnsubscribe && ['Junk', 'Promotions', 'Newsletters'].includes(m.category);
         return `
@@ -189,7 +191,12 @@
         </div>
       </div>`; }).join('');
 
-    const fade = (row) => { if (row) { gone.add(row.dataset.id); row.style.opacity = '0.35'; row.style.pointerEvents = 'none'; } };
+    // by id, since replied mail has no row and still has to count as gone
+    const fade = (id) => {
+      gone.add(id);
+      const row = body.querySelector(`[data-id="${CSS.escape(id)}"]`);
+      if (row) { row.style.opacity = '0.35'; row.style.pointerEvents = 'none'; }
+    };
     // no rule changes while mail is moving
     const lockKeep = (on) => body.querySelectorAll('[data-keep]').forEach(b => { b.disabled = on; });
 
@@ -199,7 +206,7 @@
       const r = await post('/api/organize', { items: filable.map(m => ({ messageId: m.id, category: m.category })) });
       if (!r.ok) return null;
       const { organized = {}, failed = 0 } = await r.json();
-      for (const m of filable) if (organized[m.category]) fade(body.querySelector(`[data-id="${CSS.escape(m.id)}"]`));
+      for (const m of filable) if (organized[m.category]) fade(m.id);
       return { total: Object.values(organized).reduce((a, b) => a + b, 0), names: Object.keys(organized), failed };
     }
     const fileBtn = document.getElementById('fileAll'), clearBtn = document.getElementById('clearAll'), summary = document.getElementById('summary');
@@ -223,7 +230,7 @@
       const people = messages.filter(m => !FOLDERS.includes(m.category) && !m.needsYou && !m.kept);
       const held = messages.filter(m => m.kept && !m.needsYou).length;
       const results = await Promise.all(people.map(m => post('/api/action', { messageId: m.id, action: 'archive' }).then(r => r.ok, () => false)));
-      people.forEach((m, i) => { if (results[i]) fade(body.querySelector(`[data-id="${CSS.escape(m.id)}"]`)); });
+      people.forEach((m, i) => { if (results[i]) fade(m.id); });
       lockKeep(false);
       const failed = done.failed + results.filter(ok => !ok).length;
       const result = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}${needing.length ? `, left ${needing.length} for you` : ''}${held ? `, kept ${held} by your rules` : ''}. Nothing was deleted.`;
@@ -252,7 +259,7 @@
       const msg = messages.find(m => m.id === id);
       btn.disabled = true; btn.textContent = '…';
       const r = await post('/api/action', { messageId: id, action: btn.dataset.act, category: btn.dataset.cat, listUnsubscribe: msg.listUnsubscribe, oneClick: msg.oneClick });
-      fade(row);
+      fade(id);
       if (!r.ok) gone.delete(id);
     }));
     body.querySelectorAll('[data-rollup-act]').forEach(btn => btn.addEventListener('click', async () => {
@@ -261,7 +268,7 @@
       btn.disabled = true; btn.textContent = '…';
       await Promise.all(group.map(m => post('/api/action', { messageId: m.id, action: 'unsubscribe', listUnsubscribe: m.listUnsubscribe, oneClick: m.oneClick })));
       btn.closest('[data-rollup]').style.opacity = '0.35';
-      for (const m of group) fade(body.querySelector(`[data-id="${CSS.escape(m.id)}"]`));
+      for (const m of group) fade(m.id);
     }));
 
     // same button, same rules: people and mail that needs the user stay in the inbox
