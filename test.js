@@ -28,9 +28,9 @@ for (archiveOk of [false, true]) {
 }
 // Junk means scam signs. Bulk mail with an unsubscribe link and no impersonation is never junk, however pushy.
 {
-  const tsi = { from: 'TSI Canada <bell@collections.tsico.ca>', replyTo: 'help@tsico.example', subject: 'JOSHUA - Helpful options to resolve your Bell account with TSI!', snippet: 'Act now to avoid further action.', listUnsubscribe: '<https://x>' };
-  assert.equal(scoreMessage(tsi).isJunk, false, 'a collections notice is not junk');
-  assert.equal(scoreMessage({ ...tsi, from: 'PayPal <pay@tsico.example>' }).isJunk, true, 'impersonation is junk even with an unsubscribe link');
+  const collector = { from: 'NCA Recovery <phone@collections.ncarecovery.example>', replyTo: 'help@ncarecovery.example', subject: 'SAM - Helpful options to resolve your phone account with NCA!', snippet: 'Act now to avoid further action.', listUnsubscribe: '<https://x>' };
+  assert.equal(scoreMessage(collector).isJunk, false, 'a collections notice is not junk');
+  assert.equal(scoreMessage({ ...collector, from: 'PayPal <pay@ncarecovery.example>' }).isJunk, true, 'impersonation is junk even with an unsubscribe link');
   assert.equal(scoreMessage({ from: 'Shop <deals@shop.example>', replyTo: '', subject: 'Limited time', snippet: 'Dear customer', listUnsubscribe: '<https://x>' }).isJunk, false, 'a pushy promo is not junk');
 }
 console.log('sender scoring and archive results: ok');
@@ -120,7 +120,7 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(cats('2'), 'Money,School,Dev');
   // debt, legal and government mail is marked, so Clear inbox can leave it; people, folders and scams are not
   const needs = (from, subject, category = 'Inbox') => ctx.forClient([{ from, subject, category }], '2')[0].needsYou;
-  assert.equal(needs('TSI Canada <bell@collections.tsico.ca>', 'Your account'), true);
+  assert.equal(needs('NCA Recovery <phone@collections.ncarecovery.example>', 'Your account'), true);
   assert.equal(needs('NSLSC <info@mail.csnpe-nslsc.canada.ca>', 'Complete your agreement'), true);
   assert.equal(needs('Sam <sam@example.org>', 'Lunch Thursday?'), false);
   assert.equal(needs('GitHub <noreply@github.com>', 'Run failed', 'Dev'), false);
@@ -131,6 +131,14 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(ctx.resortTarget({ from: 'A <hello@a.example>', subject: 'x', category: 'Inbox' }, 'Junk'), null);
   assert.equal(ctx.resortTarget({ category: 'Junk' }, undefined), null);
   assert.equal(ctx.resortTarget({ category: 'AI' }, 'Junk'), 'AI');
+  // more made-up mail for Sort old mail: people and debts leave machine folders, receipts and leads are judged by the same rules
+  assert.equal(ctx.resortTarget({ from: 'Dana <dana@example.org>', subject: 'Call me about Sunday', category: 'Inbox' }, 'Money'), 'Archive');
+  assert.equal(ctx.resortTarget({ from: 'NCA Recovery <phone@collections.ncarecovery.example>', subject: 'Your account is overdue', category: 'Inbox', listUnsubscribe: '<https://x>' }, 'Receipts'), 'Archive');
+  assert.equal(ctx.resortTarget({ from: 'Shop <orders@shop.example>', subject: 'Your Shop order has been received!', category: 'Inbox' }, 'Receipts'), null);
+  assert.equal(ctx.resortTarget({ from: 'Website <noreply@shop.example>', subject: 'New form submission', category: 'Inbox' }, 'Receipts'), 'Archive');
+  assert.equal(ctx.resortTarget({ from: 'Stripe <receipts@stripe.example>', subject: 'Your receipt', category: 'Receipts' }, 'Dev'), 'Receipts');
+  assert.equal(ctx.resortTarget({ from: 'Mom <mom@shaw.example>', subject: 'Photos', category: 'Inbox' }, undefined), null);
+  assert.equal(ctx.resortTarget({ from: 'Mom <mom@shaw.example>', subject: 'Photos', category: 'Junk' }, 'Junk'), null);
   assert.equal(ctx.labelName('School', { School: 'L9' }), 'School');
   assert.equal(ctx.labelName('Dev', { Dev: 'L9' }), 'Mailbag/Dev');
   assert.equal(mail('GitHub <noreply@github.com>', 'Run failed'), 'Dev');
@@ -145,7 +153,7 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(mail('k c <39f139f41f3b3456@reply.craigslist.org>', 'CanonPRINTER'), 'Inbox');
   assert.equal(mail('Jolene Bose <JBose@sd35.example>', 'Your flight itinerary and payment'), 'Inbox');
   // debts and legal notices are never filed, even from a bulk sender
-  assert.equal(mail('TSI Canada <bell@collections.tsico.ca>', 'Helpful options to resolve your account', { listUnsubscribe: '<https://x>' }), 'Inbox');
+  assert.equal(mail('NCA Recovery <phone@collections.ncarecovery.example>', 'Helpful options to resolve your account', { listUnsubscribe: '<https://x>' }), 'Inbox');
   assert.equal(mail('Billing <billing@utility.example>', 'Your account is past due', { listUnsubscribe: '<https://x>' }), 'Inbox');
   for (const from of ['NSLSC <info@mail.csnpe-nslsc.canada.ca>', 'StudentAid <do-not-reply-aest@notification.gov.bc.ca>', 'noreply@irs.gov'])
     assert.equal(mail(from, 'Action Required: Complete your agreement', { listUnsubscribe: '<https://x>' }), 'Inbox', `${from} is government mail`);
