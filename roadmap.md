@@ -11,7 +11,7 @@
 
 ## Open
 - [ ] Better filtering, next up (Joshua, 2026-12-16). Ideas for small-business mail: let people set their own sender rules, and add Customers and Suppliers folders. (Contact-form leads now stay in the inbox. The web has two sender rules, Always keep sender and Always file to a folder. Still open: those rules in the apps, and the two new folders.)
-- [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has only been tested on one made-up email.
+- [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has not run on real mail. `test.js` now sends more made-up mail through it first, as Joshua asked.
 
 ## Ingested 2026-10-16
 
