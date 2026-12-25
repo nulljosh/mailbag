@@ -145,16 +145,22 @@
 
   const loadMessages = () => fetch('/api/messages', { headers: authHeaders, credentials: 'include' });
 
-  // The user's own sender rules: these addresses always stay in the inbox. Kept in this browser only.
-  const KEEP = 'mailbag_keep_senders';
+  // The user's own sender rules: an address always stays in the inbox, or always goes to one folder. Kept in this browser only.
+  const KEEP = 'mailbag_keep_senders', RULES = 'mailbag_sender_folders';
+  const senderFolders = () => JSON.parse(localStorage.getItem(RULES) || '{}');
   const addressOf = (from) => (String(from || '').match(/<([^>]*)>/) || [, String(from || '')])[1].trim().toLowerCase();
   const keptSenders = () => JSON.parse(localStorage.getItem(KEEP) || '[]');
   const gone = new Set(); // already filed, archived or deleted, so redrawing after a rule change leaves them out
 
   // result is what the last Clear inbox did, shown above whatever is left. redraw is true after a rule change.
   function render(all, result, redraw) {
-    const kept = keptSenders();
-    let messages = all.filter(m => !gone.has(m.id)).map(m => kept.includes(addressOf(m.from)) ? { ...m, category: 'Inbox', kept: true } : m);
+    const kept = keptSenders(), rules = senderFolders();
+    let messages = all.filter(m => !gone.has(m.id)).map(m => {
+      const address = addressOf(m.from), folder = rules[address];
+      if (kept.includes(address)) return { ...m, category: 'Inbox', kept: true };
+      // a folder rule never files mail that needs the user
+      return FOLDERS.includes(folder) && !m.needsYou ? { ...m, category: folder, ruled: true } : m;
+    });
     if (!messages.length) { body.innerHTML = `<p style="margin:0;color:var(--muted);font-size:14px;">${result ? `${result} ` : ''}Inbox is clean. Nothing to file.</p>` + autoFileBox(); return; }
     // debt, legal and government mail comes first, and Clear inbox leaves it until it is archived by hand
     const needing = messages.filter(m => m.needsYou);
@@ -179,12 +185,16 @@
         <div style="min-width:0;">
           <div style="font-size:13px;font-weight:600;">${esc(m.from)}</div>
           <div style="font-size:13px;color:var(--text);">${esc(m.subject || '(no subject)')}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${folder ? `<span class="chip">${folder}</span>` : '<span class="chip" style="border-color:var(--border);color:var(--muted);">Inbox</span>'}${m.needsYou ? 'needs you, stays until you archive it' : m.kept ? 'your rule, stays put' : m.isJunk ? esc(`${m.score} signals: ${m.reasons.join(', ')}`) : (folder ? '' : 'a person, stays put')}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${folder ? `<span class="chip">${folder}</span>` : '<span class="chip" style="border-color:var(--border);color:var(--muted);">Inbox</span>'}${m.needsYou ? 'needs you, stays until you archive it' : m.kept ? 'your rule, stays put' : m.ruled ? 'your rule' : m.isJunk ? esc(`${m.score} signals: ${m.reasons.join(', ')}`) : (folder ? '' : 'a person, stays put')}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;flex-wrap:wrap;justify-content:flex-end;">
           ${folder ? `<button class="mini" data-act="organize" data-cat="${folder}">File to ${folder}</button>` : ''}
           ${canUnsub ? `<button class="mini" data-act="unsubscribe">Unsubscribe</button>` : ''}
           <button class="mini" data-keep="${esc(addressOf(m.from))}">${m.kept ? 'Stop keeping sender' : 'Always keep sender'}</button>
+          <select class="mini" data-rule="${esc(addressOf(m.from))}" aria-label="Always file this sender to a folder">
+            <option value="">No folder rule</option>
+            ${FOLDERS.map(f => `<option value="${f}" ${rules[addressOf(m.from)] === f ? 'selected' : ''}>Always file to ${f}</option>`).join('')}
+          </select>
           ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
           <button class="mini" data-act="archive">Archive</button>
           <button class="mini quiet" data-act="delete">Delete</button>
@@ -198,7 +208,7 @@
       if (row) { row.style.opacity = '0.35'; row.style.pointerEvents = 'none'; }
     };
     // no rule changes while mail is moving
-    const lockKeep = (on) => body.querySelectorAll('[data-keep]').forEach(b => { b.disabled = on; });
+    const lockKeep = (on) => body.querySelectorAll('[data-keep], [data-rule]').forEach(b => { b.disabled = on; });
 
     // files every message that has a folder; resolves to null if the server refused
     async function fileAll() {
@@ -246,12 +256,25 @@
       summary.textContent = `${result} Reload the page to check for more.`;
     });
 
-    body.querySelectorAll('[data-keep]').forEach(btn => btn.addEventListener('click', () => {
-      const sender = btn.dataset.keep, list = keptSenders();
-      localStorage.setItem(KEEP, JSON.stringify(list.includes(sender) ? list.filter(s => s !== sender) : [...list, sender]));
+    const redrawList = () => {
       const merge = document.getElementById('mergeBox'); // not part of the list, so it survives a redraw
       render(all, '', true);
       if (merge) body.append(merge);
+    };
+    // one rule per sender: setting either kind drops the other
+    body.querySelectorAll('[data-keep]').forEach(btn => btn.addEventListener('click', () => {
+      const sender = btn.dataset.keep, list = keptSenders(), folders = senderFolders();
+      delete folders[sender];
+      localStorage.setItem(RULES, JSON.stringify(folders));
+      localStorage.setItem(KEEP, JSON.stringify(list.includes(sender) ? list.filter(s => s !== sender) : [...list, sender]));
+      redrawList();
+    }));
+    body.querySelectorAll('[data-rule]').forEach(select => select.addEventListener('change', () => {
+      const sender = select.dataset.rule, folders = senderFolders();
+      if (select.value) folders[sender] = select.value; else delete folders[sender];
+      localStorage.setItem(RULES, JSON.stringify(folders));
+      localStorage.setItem(KEEP, JSON.stringify(keptSenders().filter(s => s !== sender)));
+      redrawList();
     }));
     body.querySelectorAll('.row button[data-act]').forEach(btn => btn.addEventListener('click', async () => {
       const row = btn.closest('[data-id]');
