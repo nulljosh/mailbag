@@ -20,7 +20,6 @@
 ## Ingested 2026-11-13
 
 ## Ingested 2026-11-16
-- [x] (Mailbag) Address some mail automatically, with the user's consent. On the web: a box, off by default, that files machine mail on each visit.
 - [ ] Ingest Mac notes into the wiki. The wiki is not in this repo.
 
 ## Ingested 2026-11-23
@@ -37,7 +36,5 @@
 
 ## Ingested 2026-12-19
 - [ ] (Note "Mailbag") App needs a splash screen.
-- [x] (Note "Mailbag") Easier login with email providers. The form opens the right page at Apple (or Google in the apps), says where to tap, takes the password however it is pasted, and on the web connects by itself. Someone who types their real password is stopped before it goes anywhere.
 
 ## Ingested 2026-12-22
-- [x] (Note "Mailbag") The main interface should be a to do list of all the mail that hasn't been organized and or replied to yet. On the web, iPhone and Mac the list leaves out replied mail. The app versions still need a release.
