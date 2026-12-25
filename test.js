@@ -188,6 +188,31 @@ console.log('iCloud archive results and connection cleanup: ok');
 }
 console.log('smart folders: ok');
 
+// Sort old mail on the Mac, end to end over made-up mail: a Mail.app session has no token to refresh, and each item says where it sits
+{
+  const env = { SESSIONS: { get: async () => ({ provider: 'mac' }) } };
+  const ctx = runInNewContext(source + '\n;worker;', { fetch: async () => ({ ok: false }), Response, Request, URL });
+  // [folder it sits in (none means Archive), from, subject, where it should go (null means stay)]
+  const mail = [
+    ['Dev', 'Cloudflare <noreply@notify.cloudflare.com>', 'Your invoice is available', 'Receipts'],
+    ['Dev', 'Claude <no-reply-x@mail.anthropic.com>', 'Your secure link to Claude is here', 'AI'],
+    ['Dev', 'Ollama <hello@ollama.com>', 'New models this week', 'AI'],
+    [undefined, 'craigslist <robot@craigslist.org>', '1 craigslist posting ready to renew', 'Accounts'],
+    ['Dev', 'GitHub <noreply@github.com>', 'Run failed', null],
+    ['Receipts', 'Stripe <receipts@stripe.com>', 'Your receipt from Acme', null],
+    [undefined, 'Mom <mom@shaw.example>', 'Photos', null],
+    ['Dev', 'Sam <sam@example.org>', 'Lunch Thursday?', 'Archive'],
+    ['Newsletters', 'StudentAid <do-not-reply-aest@notification.gov.bc.ca>', 'Action Required: Complete your agreement', 'Archive'],
+    ['Promotions', 'Website <noreply@shop.example>', 'Quote request from your website', 'Archive'],
+    [undefined, 'PayPal <help@secure-login.example>', 'Verify your account', null],
+  ];
+  const items = mail.map(([folder, from, subject], i) => ({ id: String(i), from, subject, folder }));
+  const r = await ctx.fetch(new Request('https://mailbag.example/api/resort', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify({ items, v: 2 }) }), env, {});
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).map(m => [m.id, m.category]), mail.map((m, i) => [String(i), m[3]]));
+}
+console.log('sort old mail from Mail.app: ok');
+
 // iCloud: folder is created, then the move uses it, and the connection closes
 {
   const cmds = [];
