@@ -69,6 +69,9 @@ function domainOf(addr) {
   return m ? m[1].toLowerCase() : "";
 }
 
+// The bare address, as the web page and the apps key their sender rules
+const addressOf = (from) => (from.match(/<([^>]*)>/) || [, from])[1].trim().toLowerCase();
+
 function scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe }) {
   let score = 0;
   const reasons = [];
@@ -93,6 +96,8 @@ function scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe }) {
 // Mail from real people has no folder and stays in the inbox. Everything else gets filed, never deleted.
 const FOLDER_PARENT = "Mailbag";
 const FOLDERS = ["Receipts", "Money", "Travel", "School", "Dev", "AI", "Accounts", "Newsletters", "Social", "Promotions", "Junk"];
+// Only the user's own sender rules file here. Nothing in a message says who is a customer, so the rules and the model never pick these.
+const RULE_FOLDERS = ["Customers", "Suppliers"];
 // Apps up to 1.0.1 only know the first seven folders and would archive the rest, so without v=2 they get the nearest old one.
 const OLD_FOLDER = { Money: "Receipts", AI: "Dev", Accounts: "Dev", School: "Inbox" };
 // needsYou marks the mail Clear inbox leaves in place until the user has dealt with it.
@@ -178,7 +183,7 @@ const labelName = (folder, labels) => (OLD_FOLDER[folder] && labels[folder] ? fo
 function groupByFolder(items) {
   const groups = {};
   for (const { messageId, category } of items || []) {
-    if (messageId && FOLDERS.includes(category)) (groups[category] ||= []).push(String(messageId));
+    if (messageId && (FOLDERS.includes(category) || RULE_FOLDERS.includes(category))) (groups[category] ||= []).push(String(messageId));
   }
   return groups;
 }
@@ -545,8 +550,9 @@ function resortTarget(m, current) {
 }
 
 // 15 a page keeps reads plus moves under the 50 subrequest limit.
-// Sorts one page of Gmail that is out of the inbox. Only labels change. Mail under the user's own labels is left alone.
-async function gmailResort(session, pageToken) {
+// Sorts one page of Gmail that is out of the inbox. Only labels change. Mail under the user's own labels is left alone,
+// and so is mail from the addresses in skip: the user has a rule for those senders.
+async function gmailResort(session, pageToken, skip = []) {
   const q = encodeURIComponent("-in:inbox -in:sent -in:drafts -in:chats");
   const listRes = await gmailFetch(session, `/messages?maxResults=15&q=${q}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`);
   const labelRes = await gmailFetch(session, "/labels");
@@ -559,7 +565,7 @@ async function gmailResort(session, pageToken) {
   const json = { "Content-Type": "application/json" };
   let moved = 0, failed = 0;
   for (const m of await gmailRead(session, messages)) {
-    if (m.labelIds.some((l) => theirs.has(l))) continue;
+    if (m.labelIds.some((l) => theirs.has(l)) || skip.includes(addressOf(m.from))) continue;
     const had = m.labelIds.filter((l) => ours[l]);
     // two of our labels on one message: pass the one that is wrong, so it gets fixed
     const target = resortTarget(m, had.map((l) => ours[l]).find((f) => f !== m.category) || ours[had[0]]);
@@ -987,12 +993,12 @@ export default {
       // a Mail.app session holds no mail token, so there is nothing to refresh
       if (session && session.provider !== "mac") session = await refreshIfNeeded(env, id, session);
       if (!session) return new Response("session expired", { status: 401 });
-      const { pageToken, items } = await request.json();
+      const { pageToken, items, skip } = await request.json();
       // Mail.app sends its own cleared mail, each item with the folder it sits in, and gets back where it should go.
       // Its own endpoint, not a flag on /api/sort: a server that does not know it must fail, not sort by inbox rules.
       if (items) return Response.json(sortItems(items).map((m, i) => ({ ...m, category: resortTarget(m, items[i].folder) })));
       if (session.provider !== "gmail") return new Response("Sorting old mail works with Gmail only", { status: 400 });
-      try { return Response.json(await gmailResort(session, pageToken)); } catch (e) { return new Response(String(e), { status: 502 }); }
+      try { return Response.json(await gmailResort(session, pageToken, skip)); } catch (e) { return new Response(String(e), { status: 502 }); }
     }
 
     // GET lists the user's own Gmail labels or iCloud folders that match one of ours, POST { labelId } merges one of them

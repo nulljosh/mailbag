@@ -188,6 +188,31 @@ console.log('iCloud archive results and connection cleanup: ok');
 }
 console.log('smart folders: ok');
 
+// Customers and Suppliers: a sender rule can file there, the model cannot, and Sort old mail leaves ruled senders alone
+{
+  const calls = [];
+  const labels = [{ id: 'R', name: 'Mailbag/Receipts', type: 'user' }, { id: 'C', name: 'Mailbag/Customers', type: 'user' }];
+  const senders = { 1: 'Pat <Pat@example.org>', 2: 'Sam <sam@example.org>', 3: 'Lee <lee@example.org>' };
+  const fetchMock = async (url, opts = {}) => {
+    if (opts.method) calls.push({ url, body: JSON.parse(opts.body) });
+    const json = (o) => ({ ok: true, json: async () => o });
+    if (url.endsWith('/labels')) return json(opts.method ? { id: 'NEW' } : { labels });
+    if (url.includes('/messages?')) return json({ messages: Object.keys(senders).map(id => ({ id })) });
+    const id = url.match(/messages\/(\w+)/)[1];
+    return json({ id, labelIds: [id === '3' ? 'C' : 'R'], payload: { headers: [{ name: 'From', value: senders[id] }] } });
+  };
+  const ctx = runInNewContext(source + '\n;({ gmailOrganize, gmailResort, llmRefine });', { fetch: fetchMock });
+  const result = await ctx.gmailOrganize({ access_token: 't' }, [{ messageId: '1', category: 'Customers' }, { messageId: '2', category: 'Suppliers' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), { organized: { Customers: 1, Suppliers: 1 }, failed: 0 });
+  assert.deepEqual(calls.filter(c => c.url.endsWith('/labels')).map(c => c.body.name), ['Mailbag/Suppliers']);
+  const left = await ctx.llmRefine({ AI: { run: async () => ({ response: [{ i: 0, c: 'Customers' }] }) } }, [{ category: 'Inbox', from: 'Shop <info@shop.example>', subject: 'x' }]);
+  assert.equal(left[0].category, 'Inbox');
+  calls.length = 0;
+  assert.equal((await ctx.gmailResort({ access_token: 't' }, null, ['pat@example.org'])).moved, 1);
+  assert.deepEqual(calls.map(c => c.url.match(/messages\/(\w+)/)[1]), ['2'], 'the ruled sender and the Customers folder stay put');
+}
+console.log('customers and suppliers: ok');
+
 // Sort old mail on the Mac, end to end over made-up mail: a Mail.app session has no token to refresh, and each item says where it sits
 {
   const env = { SESSIONS: { get: async () => ({ provider: 'mac' }) } };

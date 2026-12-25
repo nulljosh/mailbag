@@ -14,17 +14,19 @@ struct Message: Codable, Identifiable, Equatable {
     let score: Int
     let reasons: [String]
     let isJunk: Bool
-    let category: String?
+    var category: String?
     let listUnsubscribe: String?
     let oneClick: Bool?
     /// Debt, legal or government mail: Clear inbox leaves it until the user archives it.
     var needsYou: Bool? = nil
     var replied: Bool? = nil
     /// Still on the to-do list: not answered yet, or mail that stays until the user archives it.
-    var isToDo: Bool { needsYou == true || replied != true }
+    var isToDo: Bool { needsYou == true || kept == true || replied != true }
     /// Where to read and answer that mail in the user's own webmail. Nil for mail read from Mail.app.
     var openUrl: String? = nil
     var link: URL? { openUrl.flatMap { URL(string: $0) } }
+    /// The user's own rule keeps this sender in the inbox, so Clear inbox leaves it. Set by `SenderRules`, never by the server.
+    var kept: Bool? = nil
 
     var sender: String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""
@@ -32,11 +34,43 @@ struct Message: Codable, Identifiable, Equatable {
     }
     var domain: String { senderDomain(from) }
     /// One of the smart folders, or nil when the mail is from a person and stays in the inbox.
-    var folder: String? { smartFolders.contains(category ?? "") ? category : nil }
+    var folder: String? { allFolders.contains(category ?? "") ? category : nil }
 }
 
 /// The smart folders, one per kind of machine mail.
 let smartFolders = ["Receipts", "Money", "Travel", "School", "Dev", "AI", "Accounts", "Newsletters", "Social", "Promotions", "Junk"]
+
+/// Every folder mail can be filed to. Customers and Suppliers only fill through the user's own sender rules,
+/// so Sort old mail, which goes by `smartFolders`, never moves mail out of them.
+let allFolders = smartFolders + ["Customers", "Suppliers"]
+
+/// The user's own rules, one per address: always keep it in the inbox, or always file it to one folder. Saved on this device only.
+enum SenderRules {
+    static let keep = "Inbox"
+    private static let key = "senderRules"
+
+    static var all: [String: String] { UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:] }
+
+    /// `rule` is `keep`, a folder, or nil for no rule.
+    static func set(_ rule: String?, for from: String) {
+        let address = senderAddress(from)
+        guard !address.isEmpty else { return }
+        var rules = all
+        rules[address] = rule
+        UserDefaults.standard.set(rules, forKey: key)
+    }
+
+    /// A folder rule never files mail that needs the user.
+    static func apply(_ messages: [Message], rules: [String: String] = SenderRules.all) -> [Message] {
+        messages.map { message in
+            var m = message
+            let rule = rules[senderAddress(m.from)]
+            m.kept = rule == keep ? true : nil
+            if rule == keep { m.category = keep } else if let rule, allFolders.contains(rule), m.needsYou != true { m.category = rule }
+            return m
+        }
+    }
+}
 
 /// Mail the app read itself, sent to /api/sort with no body text.
 struct MailItem: Codable { let id: String; let from: String; let subject: String; var folder: String? = nil; var replied: Bool? = nil }
@@ -46,6 +80,13 @@ enum Action: String { case archive, delete, unsubscribe, organize }
 func senderDomain(_ from: String) -> String {
     guard let at = from.lastIndex(of: "@") else { return from.lowercased() }
     return String(from[from.index(after: at)...]).trimmingCharacters(in: CharacterSet(charactersIn: "> ")).lowercased()
+}
+
+/// The bare address in lowercase, without the name in front.
+func senderAddress(_ from: String) -> String {
+    var address = from[...]
+    if let open = from.firstIndex(of: "<"), let close = from[open...].firstIndex(of: ">") { address = from[from.index(after: open)..<close] }
+    return address.trimmingCharacters(in: .whitespaces).lowercased()
 }
 
 /// Junk senders who mailed more than once and offered an unsubscribe link, most frequent first.
@@ -100,7 +141,7 @@ struct API {
         r.url = URL(string: r.url!.absoluteString + "?v=2" + (aiSortEnabled ? "" : "&ai=0"))
         let (data, response) = try await session.data(for: r)
         try check(response, data)
-        return try JSONDecoder().decode([Message].self, from: data)
+        return SenderRules.apply(try JSONDecoder().decode([Message].self, from: data))
     }
 
     func perform(_ action: Action, on m: Message) async throws {
@@ -128,17 +169,20 @@ struct API {
         struct Body: Encodable { let items: [MailItem]; let ai: Bool; let v = 2 }
         let (data, response) = try await session.data(for: request(resort ? "api/resort" : "api/sort", method: "POST", body: try JSONEncoder().encode(Body(items: items, ai: aiSortEnabled))))
         try check(response, data)
-        return try JSONDecoder().decode([Message].self, from: data)
+        let sorted = try JSONDecoder().decode([Message].self, from: data)
+        return resort ? sorted : SenderRules.apply(sorted)
     }
 
     /// Sorts Gmail that is already out of the inbox, page by page. Only labels change. Returns how many moved.
+    /// Senders the user has a rule for are left where they are.
     func resortGmail() async throws -> Int {
-        struct Body: Encodable { let pageToken: String? }
+        struct Body: Encodable { let pageToken: String?; let skip: [String] }
+        let skip = Array(SenderRules.all.keys)
         struct Page: Decodable { let moved: Int; let next: String? }
         var moved = 0, next: String?
         // ponytail: newest 2,000 messages, raise the page count if someone needs more
         for _ in 0..<140 {
-            let (data, response) = try await session.data(for: request("api/resort", method: "POST", body: try JSONEncoder().encode(Body(pageToken: next))))
+            let (data, response) = try await session.data(for: request("api/resort", method: "POST", body: try JSONEncoder().encode(Body(pageToken: next, skip: skip))))
             try check(response, data)
             let page = try JSONDecoder().decode(Page.self, from: data)
             moved += page.moved; next = page.next

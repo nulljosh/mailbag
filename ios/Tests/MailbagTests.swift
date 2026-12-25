@@ -48,6 +48,17 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     #expect(smartFolders.count == 7)
 }
 
+@Test func senderRulesKeepOrFileButNeverMoveMailThatNeedsYou() {
+    #expect(senderAddress("Pat <Pat@Shop.example>") == "pat@shop.example")
+    #expect(senderAddress(" plain@x.example ") == "plain@x.example")
+    var debt = msg("Pat <pat@shop.example>", junk: false)
+    debt.needsYou = true
+    let rules = ["pat@shop.example": "Customers", "deals@shop.example": SenderRules.keep]
+    let out = SenderRules.apply([msg("Pat <Pat@shop.example>", junk: false), msg("Deals <deals@shop.example>"), debt, msg("Bad <b@bad.example>")], rules: rules)
+    #expect(out.map(\.folder) == ["Customers", nil, nil, "Junk"])
+    #expect(out.map { $0.kept == true } == [false, true, false, false])
+}
+
 @Test func organizeResultCountsEveryBox() throws {
     let r = try JSONDecoder().decode(OrganizeResult.self, from: Data(#"{"organized":{"Dev":2,"Travel":1},"failed":0}"#.utf8))
     #expect(r.total == 3)

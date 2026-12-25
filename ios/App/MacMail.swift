@@ -231,7 +231,9 @@ extension Session {
         guard let api, !isDemo else { return 0 }
         guard isMacMail else { return try await api.resortGmail() }
         var moved = 0
-        let items = try MacMail.cleared()
+        // mail from a sender the user has a rule for stays where it is
+        let rules = SenderRules.all
+        let items = try MacMail.cleared().filter { rules[senderAddress($0.from)] == nil }
         for start in stride(from: 0, to: items.count, by: 200) {
             let sorted = try await api.sort(Array(items[start..<min(start + 200, items.count)]), resort: true).filter { $0.category != nil }
             if !sorted.isEmpty { let n = try MacMail.clear(sorted); moved += n.filed + n.archived }

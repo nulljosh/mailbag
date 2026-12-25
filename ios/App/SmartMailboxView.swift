@@ -12,7 +12,7 @@ struct SmartMailboxView: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                Picker("Smart mailbox", selection: $folder) { ForEach(smartFolders, id: \.self) { Text($0) } }
+                Picker("Smart mailbox", selection: $folder) { ForEach(allFolders, id: \.self) { Text($0) } }
                     .accessibilityIdentifier("smart-mailbox")
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
