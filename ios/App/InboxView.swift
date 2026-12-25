@@ -13,6 +13,8 @@ struct InboxView: View {
     private var filable: [Message] { messages.filter { $0.folder != nil } }
     private var needing: [Message] { messages.filter { $0.needsYou == true } }
     private var staying: [Message] { messages.filter { $0.folder == nil && $0.needsYou != true } }
+    /// What Clear inbox archives: everyone who stays, except senders the user's own rule keeps.
+    private var people: [Message] { staying.filter { $0.kept != true } }
     /// What the list shows. Clear inbox and File everything still cover replied mail.
     private var todo: [Message] { messages.filter(\.isToDo) }
 
@@ -41,7 +43,7 @@ struct InboxView: View {
                         }
                     }
                 }
-                ForEach(smartFolders, id: \.self) { folder in
+                ForEach(allFolders, id: \.self) { folder in
                     let inBox = todo.filter { $0.folder == folder }
                     if !inBox.isEmpty { Section("\(folder) (\(inBox.count))") { ForEach(inBox) { row($0) } } }
                 }
@@ -53,7 +55,7 @@ struct InboxView: View {
             .navigationTitle("Inbox")
             .toolbar {
                 Button(filing ? "Clearing..." : "Clear inbox") { Task { await clearAll() } }
-                    .disabled((filable.isEmpty && staying.isEmpty) || filing)
+                    .disabled((filable.isEmpty && people.isEmpty) || filing)
                 Button(filing ? "Filing..." : "File everything") { Task { await fileAll() } }
                     .disabled(filable.isEmpty || filing)
                 Menu {
@@ -98,13 +100,20 @@ struct InboxView: View {
             }
             if let folder = m.folder { Button("File to \(folder)") { Task { await run(.organize, m) } } }
             Button("Archive") { Task { await run(.archive, m) } }
+            Menu("Sender rule") {
+                SenderRulePicker(from: m.from) {
+                    messages = SenderRules.apply(messages)
+                    Task { await load() }
+                }
+            }.disabled(filing)
             Button("Delete", role: .destructive) { Task { await run(.delete, m) } }
         }
     }
 
     private func caption(_ m: Message) -> String {
         if m.needsYou == true { return "Stays until you archive it" }
-        if m.isJunk { return "\(m.score) signals: \(m.reasons.joined(separator: ", "))" }
+        if m.kept == true { return "Your rule, stays put" }
+        if m.isJunk, m.folder == "Junk" { return "\(m.score) signals: \(m.reasons.joined(separator: ", "))" }
         return m.folder.map { "Goes to \($0)" } ?? "A person, stays put"
     }
 
@@ -134,11 +143,11 @@ struct InboxView: View {
     /// Inbox zero: file what has a box, archive the people, leave what needs the user. Nothing is deleted.
     private func clearAll() async {
         await fileAll()
-        for m in staying { await run(.archive, m) }
+        for m in people { await run(.archive, m) }
         // The server hands over 30 at a time, so show what is still there. The demo is fixed sample mail and would all come back.
         if error == nil, !session.isDemo { await load() }
         let left = needing.isEmpty ? "" : " \(needing.count) left for you to deal with, then archive."
-        let more = filable.count + staying.count
+        let more = filable.count + people.count
         if error == nil, more > 0 {
             note = "\(more) more to clear. Look them over, then press Clear inbox again.\(left) Nothing was deleted."
         } else if error == nil { note = "Inbox cleared. Machine mail is in its box, people are in your archive.\(left) Nothing was deleted." }
@@ -150,6 +159,24 @@ struct InboxView: View {
             try await api.perform(action, on: m)
             withAnimation { messages.removeAll { $0.id == m.id } }
         } catch { self.error = error.localizedDescription }
+    }
+}
+
+/// The choices for one sender's rule, to put inside a menu. `changed` runs after a new choice is saved.
+struct SenderRulePicker: View {
+    let from: String
+    let changed: () -> Void
+
+    var body: some View {
+        Picker("Sender rule", selection: Binding(
+            get: { SenderRules.all[senderAddress(from)] },
+            set: { SenderRules.set($0, for: from); changed() }
+        )) {
+            Text("No rule").tag(String?.none)
+            Text("Always keep sender").tag(String?.some(SenderRules.keep))
+            ForEach(allFolders, id: \.self) { Text("Always file to \($0)").tag(String?.some($0)) }
+        }
+        .pickerStyle(.inline).labelsHidden()
     }
 }
 

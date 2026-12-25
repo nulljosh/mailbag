@@ -28,8 +28,13 @@ struct SimpleInboxView: View {
     @State private var autoClear = launchFlag("clear")
     @State private var autoSortOld = launchFlag("sortOld")
 
+    /// How many the user's own sender rules keep in the inbox, not counting mail that needs the user.
+    @State private var kept = 0
+    /// Clear inbox has nothing to move: all that is left is kept by a rule or needs the user.
+    private var onlyKept: Bool { kept > 0 && count == needing.count + kept }
+
     /// Mail.app cannot move Gmail, so once the rest is clear the button becomes the Gmail sign-in.
-    private var needsGmail: Bool { count == 0 && gmailLeft > 0 }
+    private var needsGmail: Bool { (count == 0 || onlyKept) && gmailLeft > 0 }
     private var isZero: Bool { count == 0 && gmailLeft == 0 }
     /// Everything else is clear and only mail that needs the user is left.
     private var needsYou: Bool { !needing.isEmpty && count == needing.count }
@@ -111,7 +116,7 @@ struct SimpleInboxView: View {
         if isZero { return session.isDemo ? "Demo inbox zero" : "Inbox zero" }
         if session.isDemo { return "in the demo inbox" }
         if needsYou { return "left that may need you" }
-        return needsGmail ? "left in Gmail" : "in your inbox"
+        return needsGmail && !onlyKept ? "left in Gmail" : "in your inbox"
     }
 
     @ViewBuilder private var action: some View {
@@ -154,7 +159,7 @@ struct SimpleInboxView: View {
             }
         } else {
             bigButton(busy ? "Clearing..." : "Clear inbox") { Task { await clear() } }
-                .disabled(busy || ticking != nil || count == nil)
+                .disabled(busy || ticking != nil || count == nil || onlyKept)
                 .accessibilityIdentifier("clear")
         }
     }
@@ -171,6 +176,12 @@ struct SimpleInboxView: View {
                         Spacer(minLength: 0)
                         Button(item.message.folder == nil ? "Archive" : "File") { Task { await tick(item) } }
                             .help(item.message.folder.map { "File to \($0)" } ?? "Move to your archive")
+                            .disabled(busy || ticking != nil)
+                        Menu {
+                            SenderRulePicker(from: item.message.from) { Task { await load() } }
+                        } label: { Image(systemName: "ellipsis.circle") }
+                            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                            .help("Sender rule").accessibilityLabel("Sender rule")
                             .disabled(busy || ticking != nil)
                     }
                 }
@@ -200,6 +211,7 @@ struct SimpleInboxView: View {
         let rows = sources.flatMap { source in source.messages.map { Todo(api: source.api, message: $0) } }
         count = rows.count
         needing = rows.map(\.message).filter { $0.needsYou == true }
+        kept = rows.filter { $0.message.kept == true && $0.message.needsYou != true }.count
         todo = rows.filter { $0.message.needsYou == true } + rows.filter { $0.message.needsYou != true && $0.message.isToDo }
     }
 
@@ -213,6 +225,7 @@ struct SimpleInboxView: View {
                 todo.removeAll { $0.id == item.id }
                 needing.removeAll { $0.id == item.id }
                 count = count.map { $0 - 1 }
+                if item.message.kept == true, item.message.needsYou != true { kept -= 1 }
             }
             line = ""
         } catch { line = error.localizedDescription }
@@ -301,9 +314,10 @@ struct SimpleInboxView: View {
         } catch { line = error.localizedDescription }
     }
 
-    /// Files what has a folder and archives the rest, except mail that still needs the user. Returns how many of each actually moved.
+    /// Files what has a folder and archives the rest, except mail that still needs the user or that a sender rule keeps.
+    /// Returns how many of each actually moved.
     private func clear(_ source: Source, done: Set<String>) async throws -> (filed: Int, archived: Int) {
-        let messages = source.messages.filter { $0.needsYou != true || done.contains($0.id) }
+        let messages = source.messages.filter { ($0.needsYou != true && $0.kept != true) || done.contains($0.id) }
         let folderMail = messages.filter { $0.folder != nil }
         let people = messages.filter { $0.folder == nil }
         guard let api = source.api else {

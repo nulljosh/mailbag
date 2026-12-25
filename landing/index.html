@@ -105,15 +105,16 @@
   const token = localStorage.getItem('sieve_token');
   const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
   const FOLDERS = ['Receipts', 'Travel', 'Dev', 'Newsletters', 'Social', 'Promotions', 'Junk'];
+  const ALL_FOLDERS = [...FOLDERS, 'Customers', 'Suppliers']; // the last two only fill through the user's own sender rules
   const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const post = (path, payload) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, credentials: 'include', body: JSON.stringify(payload) });
 
   function domainOf(addr) { const m = (addr||'').match(/@([^ >]+)/); return m ? m[1].toLowerCase() : (addr||'unknown'); }
 
   function renderBoxes(messages) {
-    const counts = Object.fromEntries(FOLDERS.map(f => [f, 0]));
+    const counts = Object.fromEntries(ALL_FOLDERS.map(f => [f, 0]));
     for (const m of messages) if (counts[m.category] !== undefined) counts[m.category]++;
-    return `<ol class="boxes" aria-label="Smart folders">${FOLDERS.map(f => `<li><b data-box="${f}">${counts[f]}</b><span>${f}</span></li>`).join('')}</ol>`;
+    return `<ol class="boxes" aria-label="Smart folders">${ALL_FOLDERS.filter(f => FOLDERS.includes(f) || counts[f]).map(f => `<li><b data-box="${f}">${counts[f]}</b><span>${f}</span></li>`).join('')}</ol>`;
   }
 
   function renderRollup(messages) {
@@ -159,13 +160,13 @@
       const address = addressOf(m.from), folder = rules[address];
       if (kept.includes(address)) return { ...m, category: 'Inbox', kept: true };
       // a folder rule never files mail that needs the user
-      return FOLDERS.includes(folder) && !m.needsYou ? { ...m, category: folder, ruled: true } : m;
+      return ALL_FOLDERS.includes(folder) && !m.needsYou ? { ...m, category: folder, ruled: true } : m;
     });
     if (!messages.length) { body.innerHTML = `<p style="margin:0;color:var(--muted);font-size:14px;">${result ? `${result} ` : ''}Inbox is clean. Nothing to file.</p>` + autoFileBox(); return; }
     // debt, legal and government mail comes first, and Clear inbox leaves it until it is archived by hand
     const needing = messages.filter(m => m.needsYou);
     messages = [...needing, ...messages.filter(m => !m.needsYou)];
-    const filable = messages.filter(m => FOLDERS.includes(m.category));
+    const filable = messages.filter(m => ALL_FOLDERS.includes(m.category));
     const staying = messages.length - filable.length;
     // the to-do list leaves out mail already replied to, the same as the apps. The buttons above it still cover that mail.
     const todo = messages.filter(m => m.needsYou || !m.replied);
@@ -178,7 +179,7 @@
         </span>
       </div>` +
       autoFileBox() + renderRollup(messages) + (todo.length ? '' : '<p style="margin:8px 0;color:var(--muted);font-size:14px;">You have replied to everything here.</p>') + todo.map(m => {
-        const folder = FOLDERS.includes(m.category) ? m.category : null;
+        const folder = ALL_FOLDERS.includes(m.category) ? m.category : null;
         const canUnsub = m.listUnsubscribe && ['Junk', 'Promotions', 'Newsletters'].includes(m.category);
         return `
       <div class="row" data-id="${esc(m.id)}">
@@ -193,7 +194,7 @@
           <button class="mini" data-keep="${esc(addressOf(m.from))}">${m.kept ? 'Stop keeping sender' : 'Always keep sender'}</button>
           <select class="mini" data-rule="${esc(addressOf(m.from))}" aria-label="Always file this sender to a folder">
             <option value="">No folder rule</option>
-            ${FOLDERS.map(f => `<option value="${f}" ${rules[addressOf(m.from)] === f ? 'selected' : ''}>Always file to ${f}</option>`).join('')}
+            ${ALL_FOLDERS.map(f => `<option value="${f}" ${rules[addressOf(m.from)] === f ? 'selected' : ''}>Always file to ${f}</option>`).join('')}
           </select>
           ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
           <button class="mini" data-act="archive">Archive</button>
@@ -237,7 +238,7 @@
       lockKeep(true);
       const done = await fileAll();
       if (!done) { lockKeep(false); clearBtn.disabled = false; fileBtn.disabled = !filable.length; clearBtn.textContent = 'Clear inbox'; summary.textContent = 'Could not clear. Try again.'; return; }
-      const people = messages.filter(m => !FOLDERS.includes(m.category) && !m.needsYou && !m.kept);
+      const people = messages.filter(m => !ALL_FOLDERS.includes(m.category) && !m.needsYou && !m.kept);
       const held = messages.filter(m => m.kept && !m.needsYou).length;
       const results = await Promise.all(people.map(m => post('/api/action', { messageId: m.id, action: 'archive' }).then(r => r.ok, () => false)));
       people.forEach((m, i) => { if (results[i]) fade(m.id); });
