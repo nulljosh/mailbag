@@ -60,6 +60,8 @@ struct SettingsView: View {
                     Text(sortLine.isEmpty ? "Puts mail you already cleared into the right folders. Works with Gmail and Mail on this Mac." : sortLine)
                 }
             }
+            // Mail.app folders cannot be reached from here, so only the Gmail and iCloud sign-ins get the merge
+            if let api = session.api, !session.isDemo, !session.isMacMail { MergeSection(api: api) }
             if session.token != nil {
                 Section {
                     Button("Sign out", role: .destructive) { session.signOut() }

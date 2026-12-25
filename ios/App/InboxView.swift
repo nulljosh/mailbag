@@ -47,6 +47,7 @@ struct InboxView: View {
                 }
                 let open = staying.filter(\.isToDo)
                 if !open.isEmpty { Section("Stays in your inbox (\(open.count))") { ForEach(open) { row($0) } } }
+                if let api = session.api, !session.isDemo { MergeSection(api: api) }
             }
             .refreshable { await load() }
             .navigationTitle("Inbox")
@@ -149,5 +150,61 @@ struct InboxView: View {
             try await api.perform(action, on: m)
             withAnimation { messages.removeAll { $0.id == m.id } }
         } catch { self.error = error.localizedDescription }
+    }
+}
+
+/// Old Gmail labels or iCloud folders that mean the same as one of ours. Each moves only when its own Merge button is pressed. Nothing is deleted.
+struct MergeSection: View {
+    let api: API
+    @State private var labels: [MergeLabel] = []
+    @State private var merging: String?
+    @State private var line = ""
+
+    var body: some View {
+        Group {
+            if !labels.isEmpty {
+                Section {
+                    ForEach(labels) { label in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(label.name)
+                                Text("\(label.count) goes into \(label.folder)").font(.mb(.caption)).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button(merging == label.id ? "Merging..." : "Merge") { Task { await merge(label) } }
+                                .buttonStyle(.borderless).disabled(merging != nil)
+                        }
+                    }
+                } header: {
+                    Text("Merge your old folders")
+                } footer: {
+                    Text(line.isEmpty ? "Every message in the old folder moves, including mail from people. No mail is deleted. Gmail hides the empty label. iCloud keeps the empty folder." : line)
+                }
+            }
+        }
+        .task(id: api.token) { await reload() }
+    }
+
+    private func reload() async {
+        labels = (try? await api.mergeLabels()) ?? []
+    }
+
+    private func merge(_ label: MergeLabel) async {
+        merging = label.id; defer { merging = nil }
+        var moved = 0, failed = false, more = true
+        do {
+            // a very big label takes more than one round
+            for _ in 0..<20 {
+                let result = try await api.merge(labelId: label.id)
+                moved += result.moved
+                failed = result.failed > 0
+                more = result.more
+                if failed || !more { break }
+            }
+            line = failed ? "\(moved) moved, some could not. Try again." : "\(moved) moved into \(label.folder). Nothing was deleted."
+        } catch {
+            line = error.localizedDescription
+        }
+        await reload()
     }
 }
