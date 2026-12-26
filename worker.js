@@ -19,12 +19,38 @@ const IMAP_HOST = "imap.mail.me.com";
 const IMAP_PORT = 993;
 
 // ponytail: JSON blob in KV per session id, no schema migrations needed for a single-user-per-row store.
+// Mail tokens and app passwords are encrypted before they reach KV.
+async function sealKey(env) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.SESSION_KEY));
+  return crypto.subtle.importKey("raw", hash, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+
+// The provider returns to the redirect host, so the state cookie has to be set there.
+function startOAuth(request, url, redirect) {
+  const here = new URL(request.url);
+  const home = new URL(redirect);
+  if (here.hostname !== home.hostname) return Response.redirect(`${home.origin}${here.pathname}`, 302);
+  const state = crypto.randomUUID();
+  url.searchParams.set("state", state);
+  return new Response(null, { status: 302, headers: { Location: url.toString(), "Set-Cookie": `oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600` } });
+}
+
 async function getSession(env, id) {
   if (!id) return null;
-  return (await env.SESSIONS.get(`sess:${id}`, "json")) || null;
+  const stored = await env.SESSIONS.get(`sess:${id}`, "json");
+  if (!stored?.sealed) return stored || null; // saved before sealing, or no SESSION_KEY
+  const raw = Uint8Array.from(atob(stored.sealed), (c) => c.charCodeAt(0));
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.subarray(0, 12) }, await sealKey(env), raw.subarray(12));
+  return JSON.parse(new TextDecoder().decode(plain));
 }
 async function putSession(env, id, data) {
-  await env.SESSIONS.put(`sess:${id}`, JSON.stringify(data), { expirationTtl: 60 * 60 * 24 * 30 });
+  let stored = data;
+  if (env.SESSION_KEY) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const body = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await sealKey(env), new TextEncoder().encode(JSON.stringify(data))));
+    stored = { sealed: btoa(String.fromCharCode(...iv, ...body)) };
+  }
+  await env.SESSIONS.put(`sess:${id}`, JSON.stringify(stored), { expirationTtl: 60 * 60 * 24 * 30 });
 }
 
 function cookie(req, name) {
@@ -823,7 +849,7 @@ export default {
       url.searchParams.set("scope", GMAIL_SCOPE);
       url.searchParams.set("access_type", "offline");
       url.searchParams.set("prompt", "consent");
-      return Response.redirect(url.toString(), 302);
+      return startOAuth(request, url, GOOGLE_REDIRECT);
     }
 
     // which sign-ins are switched on, so the page never offers a dead button
@@ -838,12 +864,13 @@ export default {
       url.searchParams.set("response_type", "code");
       url.searchParams.set("response_mode", "query");
       url.searchParams.set("scope", MS_SCOPE);
-      return Response.redirect(url.toString(), 302);
+      return startOAuth(request, url, MS_REDIRECT);
     }
 
     if (pathname === "/auth/callback" && !searchParams.has("native")) {
       const code = searchParams.get("code");
       if (!code) return new Response("missing code", { status: 400 });
+      if (!searchParams.get("state") || searchParams.get("state") !== cookie(request, "oauth_state")) return new Response("Sign-in expired. Go back and try again.", { status: 400 });
       const body = new URLSearchParams({
         code, client_id: env.GOOGLE_OAUTH_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
         redirect_uri: GOOGLE_REDIRECT, grant_type: "authorization_code",
@@ -867,6 +894,7 @@ export default {
     if (pathname === "/auth/callback/outlook" && !searchParams.has("native")) {
       const code = searchParams.get("code");
       if (!code) return new Response("missing code", { status: 400 });
+      if (!searchParams.get("state") || searchParams.get("state") !== cookie(request, "oauth_state")) return new Response("Sign-in expired. Go back and try again.", { status: 400 });
       const body = new URLSearchParams({
         code, client_id: env.MS_OAUTH_CLIENT_ID, client_secret: env.MS_CLIENT_SECRET,
         redirect_uri: MS_REDIRECT, grant_type: "authorization_code", scope: MS_SCOPE,
