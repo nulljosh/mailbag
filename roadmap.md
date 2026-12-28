@@ -5,9 +5,9 @@
 ## Blocked on Joshua
 - Outlook needs a personal Microsoft account with its own directory. The current Microsoft account cannot register apps. See docs/LOOP-HANDOFF.md.
 
-## Waiting on Apple
-- Mac 1.0.1 (build 202612072300), submitted 2026-12-15 on Joshua's yes.
-- iPhone 1.0 (build 202611212115), resubmitted 2026-11-21 after a 2.1 rejection.
+## Live on the stores (App Store Connect, read 2026-12-28)
+- Mac 1.0.1 (build 202612072300) is live. Submitted 2026-12-15 on Joshua's yes.
+- iPhone 1.0 (build 202611212115) is live. Resubmitted 2026-11-21 after a 2.1 rejection.
 
 ## Open
 - [x] Better filtering, next up (Joshua, 2026-12-16). Contact-form leads stay in the inbox. The web, iPhone and Mac have two sender rules, Always keep sender and Always file to a folder, and those rules can file to Customers and Suppliers. The app versions still need a release.
