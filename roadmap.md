@@ -26,7 +26,6 @@
 
 - [ ] **Mailbag**
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22799-1.png`
-- [ ] **Mailbag**: Mailbag
   - Inspo
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22921-1.png`
 
