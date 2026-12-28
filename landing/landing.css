@@ -150,3 +150,10 @@ footer { max-width: 1020px; margin: 0 auto; padding: 120px 20px 40px; }
   #inboxBody > div > .btn { flex: 1 1 0; justify-content: center; padding: 0 var(--sp-1); font-size: 14px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .glass i, .boxes li.bump { animation: none; } .demo-list b, .demo-list span, .demo-list .chip, .btn, .mini { transition: none; } }
+
+/* footer engraving, full width under the legal line */
+.word-band { position: relative; overflow: hidden; width: 100vw; margin: 40px 0 0 calc(50% - 50vw); height: clamp(120px, 16vw, 220px); color: #0074d9; }
+.word-canvas { position: absolute; left: 0; top: 0; height: 100%; display: none; animation: band-slide 60s linear infinite; }
+@keyframes band-slide { to { transform: translate3d(var(--band-set, 0), 0, 0); } }
+.word-band.live .word-canvas { display: block; }
+@media (prefers-reduced-motion: reduce) { .word-canvas { animation: none; } }
