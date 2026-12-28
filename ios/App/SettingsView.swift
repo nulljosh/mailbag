@@ -60,8 +60,9 @@ struct SettingsView: View {
                     Text(sortLine.isEmpty ? "Puts mail you already cleared into the right folders. Works with Gmail and Mail on this Mac." : sortLine)
                 }
             }
-            // Mail.app folders cannot be reached from here, so only the Gmail and iCloud sign-ins get the merge
+            // The server merges the Gmail and iCloud sign-ins; Mail mode merges Mail.app's own old mailboxes here
             if let api = session.api, !session.isDemo, !session.isMacMail { MergeSection(api: api) }
+            if session.isMacMail, !session.isDemo { MacMergeSection() }
             if session.token != nil {
                 Section {
                     Button("Sign out", role: .destructive) { session.signOut() }
@@ -87,6 +88,50 @@ struct SettingsView: View {
         }
         let n = (try? await session.api?.messages().count) ?? 0
         rows = [Row(name: session.label, detail: "Signed in", count: n)]
+    }
+}
+
+/// Old Mail.app mailboxes that mean one of ours. Each moves only when its own Merge button is pressed. Nothing is deleted.
+struct MacMergeSection: View {
+    @State private var labels: [MergeLabel] = []
+    @State private var line = ""
+
+    var body: some View {
+        Group {
+            if !labels.isEmpty {
+                Section {
+                    ForEach(labels) { label in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(label.name)
+                                Text("\(label.count) goes into \(label.folder)").font(.mb(.caption)).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button("Merge") { merge(label) }.buttonStyle(.borderless)
+                        }
+                    }
+                } header: {
+                    Text("Merge your old folders")
+                } footer: {
+                    Text(line.isEmpty ? "Every message in the old mailbox moves, including mail from people. No mail is deleted. Mail keeps the empty mailbox." : line)
+                }
+            }
+        }
+        .task { reload() }
+    }
+
+    private func reload() {
+        labels = (try? MacMail.mergeList()) ?? []
+    }
+
+    private func merge(_ label: MergeLabel) {
+        do {
+            let moved = try MacMail.merge(label)
+            line = "\(moved) moved into \(label.folder). Nothing was deleted."
+        } catch {
+            line = error.localizedDescription
+        }
+        reload()
     }
 }
 #endif

@@ -96,4 +96,16 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     #expect(MacMail.boxes("Dev") == ["mailbox \"Dev\" of mailbox \"Mailbag\" of a"])
     #expect(MacMail.boxes("School") == ["mailbox \"School\" of a", "mailbox \"School\" of mailbox \"Mailbag\" of a"])
 }
+
+@Test func oldMailboxesMergeOnlyWhenTheyMeanOurs() {
+    #expect(MacMail.sameFolder("Receipts") == "Receipts")
+    #expect(MacMail.sameFolder(" Github ") == "Dev")
+    #expect(MacMail.sameFolder("Spam") == "Junk")
+    #expect(MacMail.sameFolder("Junk") == nil)
+    #expect(MacMail.sameFolder("Clients") == nil)
+    let items = MacMail.mergeItems("Work\u{1F}Receipts\u{1F}4\u{1E}Work\u{1F}Clients\u{1F}9\u{1E}Work\u{1F}Travel\u{1F}0\u{1E}")
+    #expect(items.map(\.id) == ["Work\u{1F}Receipts"])
+    #expect(items.map(\.folder) == ["Receipts"])
+    #expect(items.map(\.count) == [4])
+}
 #endif

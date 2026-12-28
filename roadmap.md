@@ -31,7 +31,7 @@
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22921-1.png`
 
 ## Ingested 2026-12-17
-- [ ] (Note "Mailbox") Add a feature that goes through all our mailboxes and simplifies them into a few, then addresses anything that needs addressing until the remaining mail can be archived. Done on the web: old folders merge into ours, mail that needs you stays with a link to open it, and Clear inbox brings up the next batch until none is left (iPhone too). Merging old folders is now on the iPhone (bottom of the list) and in Mac Settings for Gmail and iCloud sign-ins. Left: merging old folders in the Mac app's Mail mode, which needs Mail.app to move them.
+- [ ] (Note "Mailbox") Add a feature that goes through all our mailboxes and simplifies them into a few, then addresses anything that needs addressing until the remaining mail can be archived. Done on the web: old folders merge into ours, mail that needs you stays with a link to open it, and Clear inbox brings up the next batch until none is left (iPhone too). Merging old folders is now on the iPhone (bottom of the list) and in Mac Settings for Gmail and iCloud sign-ins. Mac Mail mode merges Mail.app's old mailboxes in Mac Settings (`MacMail.merge`), written but not built or run yet; it needs a new Mac version.
 - [ ] (Note "Mailbag") Why not on iOS? The App Store page on iPhone says "Not compatible with this device" and "Only on Mac". (notes/attachments/2026-12-17/24281-1.png)
 
 ## Ingested 2026-12-19

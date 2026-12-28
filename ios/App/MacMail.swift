@@ -223,6 +223,82 @@ enum MacMail {
         let n = out.split(separator: ",").map { Int($0) ?? 0 }
         return (n.first ?? 0, n.count > 1 ? n[1] : 0)
     }
+
+    /// Mailbox names that mean one of ours, the same names the server's SAME_AS takes. Junk is only "junk mail" or "spam":
+    /// a mailbox named just "Junk" is the provider's own, so it is never offered.
+    private static let sameAs: [(folder: String, names: Set<String>)] = [
+        ("Receipts", ["receipt", "receipts", "invoice", "invoices", "bill", "bills", "purchase", "purchases"]),
+        ("Travel", ["travel", "trip", "trips", "flight", "flights", "hotel", "hotels"]),
+        ("Dev", ["dev", "developer", "github", "gitlab"]),
+        ("Newsletters", ["newsletter", "newsletters", "mailing list", "mailing lists", "digest", "digests"]),
+        ("Social", ["social", "social media", "social network", "social networks"]),
+        ("Promotions", ["promotion", "promotions", "promo", "promos", "deals", "deal", "coupon", "coupons"]),
+        ("Junk", ["junk mail", "spam"]),
+    ]
+
+    /// The folder a mailbox name means, or nil.
+    static func sameFolder(_ name: String) -> String? {
+        let n = name.trimmingCharacters(in: .whitespaces).lowercased()
+        return sameAs.first { $0.names.contains(n) }?.folder
+    }
+
+    /// Old top-level mailboxes in every non-Gmail account that mean one of ours and still hold mail. Changes nothing.
+    /// A mailbox with mailboxes under it is left alone. The id is "account<US>mailbox name".
+    static func mergeList() throws -> [MergeLabel] {
+        mergeItems(try run("""
+        set us to (ASCII character 31)
+        set rs to (ASCII character 30)
+        set out to ""
+        tell application "Mail"
+            repeat with a in every account
+                if (server name of a) does not contain "gmail" then
+                    repeat with b in every mailbox of a
+                        if (count of mailboxes of b) is 0 then
+                            set out to out & (name of a) & us & (name of b) & us & (count of messages of b) & rs
+                        end if
+                    end repeat
+                end if
+            end repeat
+        end tell
+        return out
+        """))
+    }
+
+    /// Reads the rows `mergeList` gets back: account, mailbox name, message count.
+    static func mergeItems(_ out: String) -> [MergeLabel] {
+        out.components(separatedBy: rowSep).compactMap { row in
+            let f = row.components(separatedBy: sep)
+            guard f.count == 3, let folder = sameFolder(f[1]), let n = Int(f[2]), n > 0 else { return nil }
+            return MergeLabel(id: f[0] + sep + f[1], name: f[1], folder: folder, count: n)
+        }
+    }
+
+    /// Moves every message in one old mailbox into Mailbag/<folder> in its own account. Nothing is deleted; the old mailbox stays, empty.
+    /// Returns how many moved, counted by Mail itself. Takes an item from `mergeList()`.
+    static func merge(_ label: MergeLabel) throws -> Int {
+        let f = label.id.components(separatedBy: sep)
+        guard f.count == 2 else { return 0 }
+        let acct = "account \(quoted(f[0]))"
+        let src = "mailbox \(quoted(f[1])) of \(acct)"
+        let out = try run("""
+        set nMoved to 0
+        tell application "Mail"
+            if exists \(src) then
+                set nBefore to count of messages of \(src)
+                if not (exists mailbox "Mailbag/\(label.folder)" of \(acct)) then make new mailbox with properties {name:"Mailbag/\(label.folder)"} at \(acct)
+                set dest to mailbox \(quoted(label.folder)) of mailbox "Mailbag" of \(acct)
+                repeat nBefore times
+                    try
+                        move message 1 of \(src) to dest
+                    end try
+                end repeat
+                set nMoved to nBefore - (count of messages of \(src))
+            end if
+        end tell
+        return nMoved as string
+        """)
+        return Int(out) ?? 0
+    }
 }
 
 extension Session {
