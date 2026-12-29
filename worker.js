@@ -127,7 +127,22 @@ const RULE_FOLDERS = ["Customers", "Suppliers"];
 // Apps up to 1.0.1 only know the first seven folders and would archive the rest, so without v=2 they get the nearest old one.
 const OLD_FOLDER = { Money: "Receipts", AI: "Dev", Accounts: "Dev", School: "Inbox" };
 // needsYou marks the mail Clear inbox leaves in place until the user has dealt with it.
-const forClient = (items, v) => items.map((m) => ({ ...m, category: Number(v) >= 2 ? m.category : OLD_FOLDER[m.category] || m.category, needsYou: m.category === "Inbox" && asksForYou(m) }));
+const forClient = (items, v) => items.map((m) => {
+  const needsYou = m.category === "Inbox" && asksForYou(m);
+  return { ...m, category: Number(v) >= 2 ? m.category : OLD_FOLDER[m.category] || m.category, needsYou, replyUrl: needsYou ? replyDraft(m) : undefined };
+});
+// A mailto link that opens a started reply in the user's own mail app. Nothing is sent until they send it.
+// Undefined when nobody reads the address. The words agree to nothing, since the mail may be about a debt or a court date.
+function replyDraft({ from, replyTo, subject = "" }) {
+  const to = addressOf(replyTo || from);
+  if (!/^[^\s@<>,]+@[^\s@<>,]+$/.test(to) || /no[._-]?reply|do[._-]?not[._-]?reply|notification|mailer|bounces?/i.test(to.split("@")[0])) return undefined;
+  // iCloud hands over some subjects still encoded, which nobody can read
+  const about = !subject || subject.includes("=?") ? "Your message" : subject;
+  const body = isLead(subject)
+    ? "Hello,\n\nThank you for getting in touch. I have your message and will get back to you soon.\n\n"
+    : "Hello,\n\nI have your message. Please tell me in writing what you need from me, and by what date.\n\nThank you.\n";
+  return `mailto:${encodeURIComponent(to).replace("%40", "@")}?subject=${encodeURIComponent(/^re:/i.test(about) ? about : `Re: ${about}`)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+}
 // These match the end of the domain, so rbc.com.evil.example is not a bank.
 const site = (list) => new RegExp(`(?:^|\\.)(?:${list})$`, "i");
 const BANKS = site("rbc\\.com|interac\\.ca|td\\.com|bmo\\.com|cibc\\.com|scotiabank\\.com|tangerine\\.ca|vancity\\.com|wealthsimple\\.com|questrade\\.com|interactivebrokers\\.com|alpaca\\.markets|coinbase\\.com|kraken\\.com|chase\\.com|wise\\.com");
@@ -265,7 +280,7 @@ async function gmailRead(session, messages) {
     const snippet = msg.snippet || "";
     const { score, reasons, isJunk } = scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe });
     const category = categorize({ from, subject, snippet, listUnsubscribe, isJunk, labelIds: msg.labelIds || [] });
-    out.push({ id: m.id, from, subject, snippet, score, reasons, isJunk, category, listUnsubscribe, oneClick, labelIds: msg.labelIds || [] });
+    out.push({ id: m.id, from, replyTo, subject, snippet, score, reasons, isJunk, category, listUnsubscribe, oneClick, labelIds: msg.labelIds || [] });
   }
   return out;
 }
@@ -333,7 +348,7 @@ async function outlookList(session) {
     const oneClick = /one-click/i.test(graphHeader(m.internetMessageHeaders, "List-Unsubscribe-Post"));
     const { score, reasons, isJunk } = scoreMessage({ from, replyTo, subject, snippet, listUnsubscribe });
     const category = categorize({ from, subject, snippet, listUnsubscribe, isJunk });
-    return { id: m.id, from, subject, snippet, score, reasons, isJunk, category, listUnsubscribe, oneClick };
+    return { id: m.id, from, replyTo, subject, snippet, score, reasons, isJunk, category, listUnsubscribe, oneClick };
   });
 }
 
@@ -496,7 +511,7 @@ async function icloudList(session) {
       const oneClick = /one-click/i.test(header(headers, "List-Unsubscribe-Post"));
       const { score, reasons, isJunk } = scoreMessage({ from, replyTo, subject, snippet: "", listUnsubscribe });
       const category = categorize({ from, subject, snippet: "", listUnsubscribe, isJunk });
-      out.push({ id: m[1], from, subject, snippet: "", score, reasons, isJunk, category, listUnsubscribe, oneClick, replied: answered.has(m[1]) });
+      out.push({ id: m[1], from, replyTo, subject, snippet: "", score, reasons, isJunk, category, listUnsubscribe, oneClick, replied: answered.has(m[1]) });
     }
     return out.reverse();
   } finally {

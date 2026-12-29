@@ -126,6 +126,16 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.equal(needs('GitHub <noreply@github.com>', 'Run failed', 'Dev'), false);
   assert.equal(needs('Bad <a@bad.example>', 'Your debt is overdue', 'Junk'), false);
   assert.equal(ctx.forClient([{ from: 'noreply@irs.gov', subject: 'x', category: 'Inbox' }])[0].needsYou, true, 'the web page sends no v');
+  // that mail also gets a started reply, to an address somebody reads
+  const reply = (m) => ctx.forClient([{ category: 'Inbox', ...m }], '2')[0].replyUrl;
+  const lead = new URL(reply({ from: 'Website <noreply@shop.example>', replyTo: 'Pat <pat@example.org>', subject: 'Quote request & more' }));
+  assert.equal(lead.pathname, 'pat@example.org');
+  assert.equal(lead.searchParams.get('subject'), 'Re: Quote request & more');
+  assert.match(lead.searchParams.get('body'), /getting in touch/);
+  assert.match(new URL(reply({ from: 'NCA <phone@collections.example>', subject: 'Your debt' })).searchParams.get('body'), /in writing/);
+  assert.equal(new URL(reply({ from: 'NCA <phone@collections.example>', subject: '=?UTF-8?B?eA==?=' })).searchParams.get('subject'), 'Re: Your message');
+  assert.equal(reply({ from: 'noreply@irs.gov', subject: 'x' }), undefined, 'nobody reads a no-reply address');
+  assert.equal(reply({ from: 'Sam <sam@example.org>', subject: 'Lunch Thursday?' }), undefined);
   // old mail: people leave machine folders, unplaced machine mail stays, archived mail never turns into Junk
   assert.equal(ctx.resortTarget({ from: 'Mom <m@shaw.example>', subject: 'x', category: 'Inbox' }, 'Receipts'), 'Archive');
   assert.equal(ctx.resortTarget({ from: 'A <hello@a.example>', subject: 'x', category: 'Inbox' }, 'Junk'), null);

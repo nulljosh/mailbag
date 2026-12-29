@@ -201,6 +201,7 @@
             ${ALL_FOLDERS.map(f => `<option value="${f}" ${rules[addressOf(m.from)] === f ? 'selected' : ''}>Always file to ${f}</option>`).join('')}
           </select>
           ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
+          ${m.needsYou && m.replyUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.replyUrl)}">Write a reply</a>` : ''}
           <button class="mini" data-act="archive">Archive</button>
           <button class="mini quiet" data-act="delete">Delete</button>
         </div>

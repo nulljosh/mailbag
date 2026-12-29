@@ -128,8 +128,11 @@ struct SimpleInboxView: View {
                     VStack(spacing: 2) {
                         Text(m.sender).font(.mb(.body, .semibold)).lineLimit(1)
                         Text(m.subject ?? "(no subject)").foregroundStyle(.secondary).lineLimit(1)
-                        if m.link != nil || session.isMacMail {
-                            Button("Open in your mail") { open(m) }.buttonStyle(.link)
+                        HStack(spacing: 16) {
+                            if m.link != nil || session.isMacMail {
+                                Button("Open in your mail") { open(m) }.buttonStyle(.link)
+                            }
+                            if let reply = m.replyLink { Link("Write a reply", destination: reply) }
                         }
                     }
                 }
