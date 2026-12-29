@@ -5,9 +5,7 @@ workers_dev = true
 routes = [
   { pattern = "mailbag.jaybulb.com", custom_domain = true },
   { pattern = "hagaki.jaybulb.com", custom_domain = true }, # keep: the Google OAuth callback is registered here
-  { pattern = "pare.jaybulb.com", custom_domain = true },
   { pattern = "siftbox.jaybulb.com", custom_domain = true }, # keep: GCP OAuth callback is registered here
-  { pattern = "sieve.jaybulb.com", custom_domain = true },
 ]
 
 [assets]
