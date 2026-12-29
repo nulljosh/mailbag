@@ -150,8 +150,8 @@
 
   // The user's own sender rules: an address always stays in the inbox, or always goes to one folder. Kept in this browser only.
   const KEEP = 'mailbag_keep_senders', RULES = 'mailbag_sender_folders';
-  // a damaged saved value reads as empty instead of stopping the page
-  const stored = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  // a damaged saved value reads as empty instead of stopping the page; a copy is kept so the next save cannot destroy it
+  const stored = (k, d) => { let raw = null; try { raw = localStorage.getItem(k); return JSON.parse(raw) ?? d; } catch { try { if (raw) localStorage.setItem(k + '.unreadable', raw); } catch {} return d; } };
   const senderFolders = () => stored(RULES, {});
   const addressOf = (from) => (String(from || '').match(/<([^>]*)>/) || [, String(from || '')])[1].trim().toLowerCase();
   const keptSenders = () => stored(KEEP, []);
