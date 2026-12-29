@@ -150,9 +150,11 @@
 
   // The user's own sender rules: an address always stays in the inbox, or always goes to one folder. Kept in this browser only.
   const KEEP = 'mailbag_keep_senders', RULES = 'mailbag_sender_folders';
-  const senderFolders = () => JSON.parse(localStorage.getItem(RULES) || '{}');
+  // a damaged saved value reads as empty instead of stopping the page
+  const stored = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const senderFolders = () => stored(RULES, {});
   const addressOf = (from) => (String(from || '').match(/<([^>]*)>/) || [, String(from || '')])[1].trim().toLowerCase();
-  const keptSenders = () => JSON.parse(localStorage.getItem(KEEP) || '[]');
+  const keptSenders = () => stored(KEEP, []);
   const gone = new Set(); // already filed, archived or deleted, so redrawing after a rule change leaves them out
 
   // result is what the last Clear inbox did, shown above whatever is left. redraw is true after a rule change.
