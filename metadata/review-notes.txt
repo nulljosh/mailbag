@@ -21,5 +21,3 @@ Mail app mode (Mac only): on the sign-in screen, "Use Mail on this Mac" works wi
 - Show Smart mailboxes, when the user opens them: sender, subject and date of filed mail in every account, Gmail included. This list stays on the Mac.
 - Open a message in Mail, when the user clicks it.
 To choose folders, our server gets each message's sender, subject, answered mark, account name and message number, and for old mail its current folder. Message text is never sent. Gmail inboxes are not read or moved through Mail; they use their own Gmail sign-in.
-
-This build responds to the earlier 4.3(a) feedback. The first build wrapped a web page. This one is fully native: native sign-in, a native inbox, a Keychain session, and smart folders. The app was renamed from Siftbox to Mailbag. The bundle ID is unchanged.

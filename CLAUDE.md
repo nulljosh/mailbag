@@ -63,4 +63,4 @@ The first Gmail clear put a TSI collections notice in Junk and two school emails
 
 ## The loop
 
-No loop is live. State: `docs/LOOP-HANDOFF.md`. Next: watch both reviews, Mac 1.0.1 (submitted 2026-12-15) and iPhone 1.0. Outlook waits on a personal Microsoft account.
+No loop is live. State: `docs/LOOP-HANDOFF.md`. Next: watch the Mac 1.1.0 review (submitted 2026-12-29), then iPhone 1.1.0.

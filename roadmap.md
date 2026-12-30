@@ -6,6 +6,7 @@
 - Outlook needs a personal Microsoft account with its own directory. The current Microsoft account cannot register apps. See docs/LOOP-HANDOFF.md.
 
 ## Live on the stores (App Store Connect, read 2026-12-28)
+- Mac 1.1.0 (build 202612300010) is waiting for review, submitted 2026-12-29 with both Pro subscriptions.
 - Mac 1.0.1 (build 202612072300) is live. Submitted 2026-12-15 on Joshua's yes.
 - iPhone 1.0 (build 202611212115) is live. Resubmitted 2026-11-21 after a 2.1 rejection.
 
