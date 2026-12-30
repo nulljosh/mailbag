@@ -187,13 +187,13 @@
         const canUnsub = m.listUnsubscribe && ['Junk', 'Promotions', 'Newsletters'].includes(m.category);
         return `
       <div class="row" data-id="${esc(m.id)}">
-        <div style="min-width:0;">
+        <div class="text">
           <div style="font-size:13px;font-weight:600;">${esc(m.from)}</div>
           <div style="font-size:13px;color:var(--text);">${esc(m.subject || '(no subject)')}</div>
           ${m.snippet ? `<div class="says">${esc(m.snippet)}</div>` : ''}
           <div style="font-size:12px;color:var(--muted);margin-top:3px;">${folder ? `<span class="chip">${folder}</span>` : '<span class="chip" style="border-color:var(--border);color:var(--muted);">Inbox</span>'}${m.needsYou ? 'needs you, stays until you archive it' : m.kept ? 'your rule, stays put' : m.ruled ? 'your rule' : m.isJunk ? esc(`${m.score} signals: ${m.reasons.join(', ')}`) : (folder ? '' : 'a person, stays put')}</div>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;flex-wrap:wrap;justify-content:flex-end;">
+        <div class="acts">
           ${folder ? `<button class="mini" data-act="organize" data-cat="${folder}">File to ${folder}</button>` : ''}
           ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
           <button class="mini" data-act="archive">Archive</button>
