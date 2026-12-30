@@ -30,7 +30,8 @@ struct Message: Codable, Identifiable, Equatable {
 
     var sender: String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""
-        return name.isEmpty ? from : name
+        // "<a@b.example>" with no name in front: show the bare address
+        return name.isEmpty || from.hasPrefix("<") ? senderAddress(from) : name
     }
     var domain: String { senderDomain(from) }
     /// One of the smart folders, or nil when the mail is from a person and stays in the inbox.

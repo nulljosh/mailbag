@@ -176,6 +176,7 @@ struct SimpleInboxView: View {
                 if let summary = summaries[m.id] {
                     Text(summary).font(.mb(.callout)).foregroundStyle(.secondary)
                         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                        .help("A summary made on this Mac. It can be wrong, so open the mail before you act on it.")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

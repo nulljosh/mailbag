@@ -10,6 +10,7 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     #expect(senderDomain("DealDrop <hello@DealDrop.example>") == "dealdrop.example")
     #expect(msg("\"PayPal\" <a@b.example>").sender == "PayPal")
     #expect(msg("plain@x.example").sender == "plain@x.example")
+    #expect(msg("<bare@x.example>").sender == "bare@x.example")
 }
 
 @Test func repeatSendersNeedTwoJunkMailsWithUnsubscribe() {
