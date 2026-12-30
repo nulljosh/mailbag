@@ -120,6 +120,7 @@ final class Session: ObservableObject {
     var isMacMail: Bool { token?.hasPrefix("mac:") ?? false }
     var isDemo: Bool { token != nil && label == "Demo inbox" }
     func icloud(email: String, appPassword: String, gmail: Bool = false) async { await run(label: email) { try await Auth.icloud(email: email, appPassword: appPassword, gmail: gmail) } }
+    func imap(email: String, appPassword: String, server: String) async { await run(label: email) { try await Auth.imap(email: email, appPassword: appPassword, server: server) } }
     func gmail() {
         busy = true; error = nil
         GoogleAuth.shared.connect { [weak self] t in

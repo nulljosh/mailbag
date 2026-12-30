@@ -368,8 +368,7 @@ struct SimpleInboxView: View {
             return try MacMail.clear(messages)
         }
         let filed = folderMail.isEmpty ? 0 : try await api.organize(folderMail).total
-        for m in people { try await api.perform(.archive, on: m) }
-        return (filed, people.count)
+        return (filed, try await api.archive(people))
     }
 }
 

@@ -87,7 +87,7 @@ console.log('iCloud archive results and connection cleanup: ok');
   assert.ok(demo.filter(m => m.isJunk).length >= 2, 'demo has junk');
   assert.ok(demo.filter(m => !m.isJunk).length >= 3, 'demo has legit mail');
   assert.equal(demo.filter(m => m.category === 'Promotions' && m.listUnsubscribe && m.from.includes('dealdrop')).length, 2, 'repeat sender for the rollup');
-  assert.equal(JSON.stringify(performAction({ provider: 'demo' }, { action: 'archive' })), JSON.stringify({ demo: true, archived: true }));
+  assert.equal(JSON.stringify(performAction({ provider: 'demo' }, { action: 'archive', messageId: 'd1' })), JSON.stringify({ demo: true, archived: true }));
 }
 
 // smart folders: one box per kind, real people stay in the inbox, nothing is deleted
@@ -424,3 +424,205 @@ console.log('whoami: ok');
   assert.equal(mimePreview('cut off'), '');
   console.log('mime previews: ok');
 }
+
+// ---------- the whole Worker against a pretend mail server ----------
+// Speaks real IMAP over a pretend socket, so sign-in, listing and moving run exactly as they do live.
+function mailServer({ caps = 'IMAP4rev1 MOVE UIDPLUS', namespace = '(("" "/")) NIL NIL', password = 'secret "quoted" \\ pass', boxes = [], uidLast = false, silent = false } = {}) {
+  const state = { cmds: [], logins: 0, hosts: [], inbox: new Map(), moved: {} };
+  const headers = (m) => `From: ${m.from}\r\nSubject: ${m.subject}\r\n${m.extra || ''}\r\n`;
+  const connect = ({ hostname }) => {
+    state.hosts.push(hostname);
+    let push;
+    const readable = new ReadableStream({ start(c) { push = (t) => c.enqueue(new TextEncoder().encode(t)); if (!silent) push('* OK ready\r\n'); } });
+    const writable = new WritableStream({ write(chunk) {
+      const line = new TextDecoder().decode(chunk).trimEnd(), [, tag, cmd] = line.match(/^(\S+) ([\s\S]*)$/);
+      state.cmds.push(cmd);
+      const ok = (extra = '') => push(`${extra}${tag} OK done\r\n`), no = (why) => push(`${tag} NO ${why}\r\n`);
+      const uids = (cmd.match(/^UID \w+ ([\d,]+)/) || [, ''])[1].split(',');
+      if (cmd.startsWith('LOGIN')) { state.logins++; return cmd.endsWith(` "${password.replace(/[\\"]/g, '\\$&')}"`) ? ok() : no('[AUTHENTICATIONFAILED] no'); }
+      if (cmd === 'CAPABILITY') return ok(`* CAPABILITY ${caps}\r\n`);
+      if (cmd === 'NAMESPACE') return ok(`* NAMESPACE ${namespace}\r\n`);
+      if (cmd === 'SELECT INBOX') return ok(`* ${state.inbox.size} EXISTS\r\n`);
+      if (cmd.startsWith('LIST')) return ok(boxes.map(b => `* LIST ${b}\r\n`).join(''));
+      if (cmd === 'UID SEARCH UNDELETED') return ok(`* SEARCH ${[...state.inbox].filter(([, m]) => !m.deleted).map(([u]) => u).join(' ')}\r\n`);
+      if (cmd === 'UID SEARCH ANSWERED') return ok('* SEARCH\r\n');
+      if (cmd.startsWith('UID FETCH')) return ok(uids.filter(u => state.inbox.has(u)).map((u, i) => {
+        const what = cmd.includes('HEADER.FIELDS') ? headers(state.inbox.get(u)) : `Content-Type: text/plain\r\n\r\n${state.inbox.get(u).body || ''}`;
+        const size = new TextEncoder().encode(what).length;
+        return uidLast ? `* ${i + 1} FETCH (BODY[] {${size}}\r\n${what} UID ${u})\r\n` : `* ${i + 1} FETCH (UID ${u} BODY[] {${size}}\r\n${what})\r\n`;
+      }).join(''));
+      if (/^UID (MOVE|COPY)/.test(cmd)) {
+        if (cmd.startsWith('UID MOVE') && !caps.includes('MOVE')) return push(`${tag} BAD unknown command\r\n`);
+        const box = cmd.match(/"(.*)"$/)[1];
+        for (const u of uids) { (state.moved[box] ||= []).push(u); if (cmd.startsWith('UID MOVE')) state.inbox.delete(u); }
+        return ok();
+      }
+      if (cmd.startsWith('UID STORE')) { for (const u of uids) state.inbox.get(u).deleted = true; return ok(); }
+      if (cmd.startsWith('UID EXPUNGE')) { for (const u of uids) state.inbox.delete(u); return ok(); }
+      return ok();
+    } });
+    return { readable, writable, close: async () => {} };
+  };
+  return { state, connect };
+}
+function app(connect, { mx = [], timers } = {}) {
+  const kv = new Map(), asked = [];
+  const env = {
+    SESSION_KEY: 'test', RUN_TOKEN: 'r',
+    SESSIONS: { get: async (k) => (kv.has(k) ? JSON.parse(kv.get(k)) : null), put: async (k, v) => { kv.set(k, v); }, delete: async (k) => { kv.delete(k); } },
+    ASSETS: { fetch: async () => new Response('page', { status: 404 }) },
+  };
+  const fetchMock = async (url) => { asked.push(url); return Response.json({ Answer: mx.map(data => ({ data: `10 ${data}.` })) }); };
+  const worker = runInNewContext(source + '\n;worker;', {
+    connect, fetch: fetchMock, Response, Request, URL, URLSearchParams, crypto, TextEncoder, TextDecoder, atob, btoa, Uint8Array, clearTimeout,
+    setTimeout: timers || setTimeout, console: { log() {} },
+  });
+  const call = async (method, path, body, token, headers = {}) => {
+    const r = await worker.fetch(new Request(`https://mailbag.example${path}`, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), env);
+    const text = await r.text();
+    let json; try { json = JSON.parse(text); } catch { /* plain words */ }
+    return { status: r.status, text, json, headers: r.headers };
+  };
+  return { call, kv, asked };
+}
+const PASSWORD = 'secret "quoted" \\ pass';
+const inboxOf = (state, mail) => mail.forEach((m, i) => state.inbox.set(String(i + 1), m));
+
+// any provider: a server that only knows COPY, keeps folders under INBOX, uses dots, and names the uid last
+{
+  const { state, connect } = mailServer({ caps: 'IMAP4rev1 UIDPLUS', namespace: '(("INBOX." ".")) NIL NIL', uidLast: true, boxes: ['(\\HasNoChildren) "." INBOX', '(\\Trash) "." INBOX.Trash'] });
+  inboxOf(state, [
+    { from: '=?UTF-8?Q?Caf=C3=A9_Shop?= <orders@shop.example>', subject: `=?UTF-8?B?${Buffer.from('Your order 🎉').toString('base64')}?=`, body: 'Thanks!' },
+    { from: 'Sam <sam@example.org>', subject: 'Lunch?', body: 'Noon' },
+    { from: 'Ana <ana@example.org>', subject: 'Photos' },
+    { from: 'Shop <info@shop.example>', subject: 'x' },
+  ]);
+  const { call, kv } = app(connect);
+  const bad = await call('POST', '/auth/imap', { email: 'me@bell.net', appPassword: 'wrong' });
+  assert.equal(bad.status, 401); assert.ok(bad.text.startsWith('Bell did not accept that') && !/imap|LOGIN/.test(bad.text));
+  const { json: { token } } = await call('POST', '/auth/imap', { email: 'me@bell.net', appPassword: `${PASSWORD}\n` });
+  assert.ok(token); assert.equal(state.hosts.at(-1), 'imap.bell.net');
+  assert.ok(![...kv.values()].some(v => v.includes('quoted')), 'the password is sealed before it is stored');
+  assert.deepEqual((await call('GET', '/api/whoami', undefined, token)).json, { provider: 'imap', email: 'me@bell.net' });
+  const list = (await call('GET', '/api/messages?v=2', undefined, token)).json;
+  assert.deepEqual(list.map(m => [m.id, m.from, m.subject, m.snippet, m.category]), [
+    ['4', 'Shop <info@shop.example>', 'x', '', 'Inbox'], ['3', 'Ana <ana@example.org>', 'Photos', '', 'Inbox'],
+    ['2', 'Sam <sam@example.org>', 'Lunch?', 'Noon', 'Inbox'], ['1', 'Café Shop <orders@shop.example>', 'Your order 🎉', 'Thanks!', 'Receipts'],
+  ]);
+  assert.deepEqual((await call('POST', '/api/organize', { items: [{ messageId: '1', category: 'Receipts' }] }, token)).json, { organized: { Receipts: 1 }, failed: 0 });
+  const before = state.logins;
+  assert.deepEqual((await call('POST', '/api/archive', { messageIds: ['2', '3', '3'] }, token)).json, { archived: 2, failed: 0 });
+  assert.equal(state.logins - before, 1, 'one sign-in for the whole batch');
+  assert.equal((await call('POST', '/api/action', { messageId: '4', action: 'delete' }, token)).json.deleted, true);
+  assert.deepEqual(state.moved, { 'INBOX.Mailbag.Receipts': ['1'], 'INBOX.Archive': ['2', '3'], 'INBOX.Trash': ['4'] });
+  assert.equal(state.inbox.size, 0);
+  assert.ok(!state.cmds.some(c => /^EXPUNGE/.test(c)), 'never a plain EXPUNGE');
+  // a message id cannot carry a second command
+  assert.deepEqual((await call('POST', '/api/archive', { messageIds: ['1:*', '1 INBOX\r\na9 DELETE INBOX'] }, token)).json, { archived: 0, failed: 2 });
+  assert.ok(!state.cmds.some(c => /\bDELETE\b/.test(c)));
+  assert.deepEqual((await call('GET', '/api/merge', undefined, token)).json, []);
+}
+console.log('any mail server: ok');
+
+// where an address keeps its mail
+{
+  const { state, connect } = mailServer({ password: 'abcdefghijklmnop' });
+  const signIn = async (email, mx, extra = {}) => {
+    const { call, asked } = app(connect, { mx });
+    state.hosts.length = 0;
+    const r = await call('POST', '/auth/imap', { email, appPassword: 'abcd efgh ijkl mnop', ...extra });
+    return { ...r, host: state.hosts[0], asked };
+  };
+  assert.equal((await signIn('a@yahoo.ca')).host, 'imap.mail.yahoo.com');
+  assert.equal((await signIn('a@rogers.com')).status, 200);
+  assert.equal((await signIn('a@AOL.com')).host, 'imap.aol.com');
+  assert.equal((await signIn('a@gmail.com')).host, 'imap.gmail.com');
+  assert.equal((await signIn('me@shop.example', ['aspmx.l.google.com'])).host, 'imap.gmail.com');
+  assert.equal((await signIn('me@shop.example', ['mx1.privateemail.com'])).host, 'mail.privateemail.com');
+  assert.equal((await signIn('me@shop.example', ['mail.shop.example'])).host, 'imap.shop.example');
+  assert.equal((await signIn('me@shop.example', [], { server: 'Mail.Host.example ' })).host, 'mail.host.example');
+  for (const [email, mx] of [['a@hotmail.com'], ['a@outlook.fr'], ['a@proton.me'], ['a@hey.com'], ['me@shop.example', ['shop-example.mail.protection.outlook.com']]]) {
+    const r = await signIn(email, mx);
+    assert.equal(r.status, 400, email); assert.equal(r.host, undefined, `${email}: the password goes nowhere`);
+  }
+  for (const server of ['127.0.0.1', 'localhost', 'a b.com', 'x.com:25', 'http://x.com', '[::1]', '10.0.0.1']) assert.equal((await signIn('me@shop.example', [], { server })).status, 400, server);
+  for (const email of ['a@', 'nobody', 'a@b', 'a@b..com']) assert.equal((await signIn(email)).status, 400, email);
+  const { call } = app(connect);
+  assert.equal((await call('POST', '/auth/imap', { email: 'a@yahoo.com', appPassword: 'MyRealPassword1' })).status, 400, 'a real Yahoo password is never sent on');
+}
+{
+  // a server that never answers gives up instead of hanging
+  const { connect } = mailServer({ silent: true });
+  const { call } = app(connect, { timers: (f) => setTimeout(f, 5) });
+  const r = await call('POST', '/auth/imap', { email: 'me@nowhere.example', appPassword: 'x' });
+  assert.equal(r.status, 502); assert.ok(r.text.includes('Mail server'));
+}
+console.log('finding the mail server: ok');
+
+// display names cannot pretend to be an address
+{
+  const ctx = runInNewContext(source + '\n;({ scoreMessage, categorize, decodeWords, decodeFrom, domainOf });', { TextDecoder, atob, Uint8Array });
+  const spoof = '"RBC alerts@rbc.com " <x@evil.example>';
+  assert.equal(ctx.domainOf(spoof), 'evil.example');
+  assert.equal(ctx.categorize({ from: spoof, subject: 'Low balance', snippet: '', isJunk: false }), 'Inbox');
+  assert.equal(ctx.scoreMessage({ from: 'Apple alerts@apple.com <x@evil.example>', subject: 'Act now', snippet: 'Dear customer' }).isJunk, true);
+  assert.equal(ctx.domainOf(ctx.decodeFrom(`=?UTF-8?B?${Buffer.from('RBC <a@rbc.com>').toString('base64')}?= <x@evil.example>`)), 'evil.example');
+  assert.equal(ctx.domainOf('plain@Shop.Example'), 'shop.example');
+  const b = Buffer.from('é');
+  assert.equal(ctx.decodeWords(`=?utf-8?B?${b.subarray(0, 1).toString('base64')}?=\r\n =?utf-8?B?${b.subarray(1).toString('base64')}?= ok`), 'é ok', 'a letter cut in two');
+  assert.equal(ctx.decodeWords('=?iso-8859-1*en?Q?caf=E9?='), 'café');
+  assert.equal(ctx.decodeWords('=?nonsense?B?!!!?= 1 + 1 =? 2'), ' 1 + 1 =? 2');
+}
+console.log('names and subjects: ok');
+
+// rubbish in, a plain answer out: never a crash and never server talk
+{
+  const { call } = app(mailServer().connect);
+  const { json: { token } } = await call('POST', '/auth/demo');
+  for (const path of ['/auth/icloud', '/auth/imap', '/auth/native', '/api/action', '/api/organize', '/api/archive', '/api/sort', '/api/resort']) {
+    for (const body of ['nope', 'null', '[]', '5', '""', '{"items":[null,5,{"from":5,"messageId":{}}]}', '{"items":"abc"}', '{"items":{"a":1}}', '{"messageId":["x"],"action":7}', '{"messageIds":[null,{}]}', '{}']) {
+      const r = await call('POST', path, body, token);
+      assert.ok(r.status < 500, `${path} ${body}: ${r.status}`);
+      assert.ok(!/TypeError|SyntaxError|at /.test(r.text), `${path} ${body}: ${r.text}`);
+    }
+  }
+  assert.equal((await call('POST', '/api/action', { messageId: 'd1', action: 'explode' }, token)).status, 400);
+  assert.equal((await call('GET', '/api/messages', undefined, '../../x')).status, 401);
+  const cancelled = await call('GET', '/auth/callback?error=access_denied');
+  assert.equal(cancelled.status, 302); assert.ok(cancelled.headers.get('location').endsWith('/app?signin=cancelled'));
+}
+console.log('bad input: ok');
+
+// keys and MCP
+{
+  const { call, kv } = app(mailServer().connect);
+  const { json: { token } } = await call('POST', '/auth/demo');
+  assert.deepEqual((await call('GET', '/api/key', undefined, token)).json, { active: false });
+  const first = (await call('POST', '/api/key', undefined, token)).json.key, second = (await call('POST', '/api/key', undefined, token)).json.key;
+  assert.match(second, /^mb_[0-9a-f]{32}$/);
+  assert.equal((await call('GET', '/api/messages', undefined, first)).status, 401, 'a new key replaces the old one');
+  assert.equal((await call('POST', '/api/key', undefined, second)).status, 403, 'a key cannot make keys');
+  assert.deepEqual((await call('GET', '/api/key', undefined, token)).json, { active: true });
+  const rpc = async (method, params, key = second, id = 1) => call('POST', '/mcp', { jsonrpc: '2.0', id, method, params }, key);
+  assert.equal((await rpc('initialize', {}, null)).status, 401);
+  assert.equal((await call('GET', '/mcp', undefined, second)).status, 405);
+  assert.equal((await call('POST', '/mcp', {}, second, { Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await rpc('initialize', { protocolVersion: '2025-06-18' })).json.result.protocolVersion, '2025-06-18');
+  assert.equal((await call('POST', '/mcp', { jsonrpc: '2.0', method: 'notifications/initialized' }, second)).status, 202);
+  const { tools } = (await rpc('tools/list')).json.result;
+  assert.deepEqual(tools.map(t => t.name), ['list_inbox', 'file_messages', 'archive_messages', 'trash_message']);
+  assert.ok(tools.every(t => t.inputSchema.type === 'object' && !t.run));
+  const use = async (name, args) => { const { result } = (await rpc('tools/call', { name, arguments: args })).json; return { ...result, value: result.isError ? result.content[0].text : JSON.parse(result.content[0].text) }; };
+  assert.equal((await use('list_inbox')).value.length, 10);
+  assert.deepEqual((await use('file_messages', { items: [{ messageId: 'd6', category: 'Receipts' }] })).value.organized, { Receipts: 1 });
+  assert.deepEqual((await use('archive_messages', { messageIds: ['d7'] })).value, { archived: 1, failed: 0 });
+  assert.ok((await use('archive_messages', {})).isError);
+  assert.ok((await use('file_messages', { items: 'x' })).isError);
+  assert.equal((await rpc('tools/call', { name: 'send_mail' })).json.error.code, -32602);
+  assert.equal((await rpc('nope')).json.error.code, -32601);
+  assert.equal((await call('POST', '/mcp', 'nope', second)).json.error.code, -32700);
+  await call('GET', '/auth/logout', undefined, token);
+  assert.equal((await call('GET', '/api/messages', undefined, second)).status, 401, 'signing out switches the key off');
+  assert.equal(kv.size, 0);
+}
+console.log('keys and MCP: ok');
