@@ -315,6 +315,9 @@ struct SimpleInboxView: View {
         do {
             let found = try await sources()
             withAnimation { show(found) }
+            #if os(iOS)
+            WatchLink.shared.send(inbox: found.flatMap(\.messages))
+            #endif
             if failed { line = "" }
             failed = false
         } catch {
