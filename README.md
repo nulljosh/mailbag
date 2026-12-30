@@ -4,13 +4,13 @@
 
 Inbox zero in one button.
 
-Connect Gmail or iCloud, press Clear inbox. Machine mail goes into seven folders: Receipts, Travel, Dev, Newsletters, Social, Promotions and Junk. Mail from people goes to your archive. Nothing is deleted.
+Connect Gmail, iCloud, Yahoo or most other mail, press Clear inbox. Machine mail goes into seven folders: Receipts, Travel, Dev, Newsletters, Social, Promotions and Junk. Mail from people goes to your archive. Nothing is deleted.
 
 <img src="screenshots/iphone/01-inbox.png" width="200"> <img src="screenshots/ipad/01-inbox.png" width="280"> <img src="screenshots/mac/01-inbox.png" width="360">
 
 ## Get it
 
-[Download for Mac](https://apps.apple.com/app/id6811141466?mt=12), free on the App Store. Or open [mailbag.jaybulb.com](https://mailbag.jaybulb.com) and press the button there. The iPhone app is waiting on App Review.
+[Download for Mac](https://apps.apple.com/app/id6811141466?mt=12), free on the App Store. It is on [iPhone and iPad](https://apps.apple.com/app/id6811141466) too. Or open [mailbag.jaybulb.com/app](https://mailbag.jaybulb.com/app) and do it in the browser.
 
 ## Features
 
@@ -21,6 +21,16 @@ File everything is the gentler button. It files machine mail and leaves people w
 In Gmail the folders are labels under one called Mailbag. In iCloud they are real folders.
 
 Mail that may need you has a link that opens your own mail, so you can deal with it and then archive it. On the web, Gmail labels and iCloud folders you already had, such as Invoices or Trips, can be merged into the matching folder. Each one has its own button, and everything in it moves, including mail from people.
+
+## API and MCP
+
+Sign in on the web and make a key. It opens the same inbox to your own scripts and to AI tools, which can list, file, archive and trash. They cannot send mail.
+
+```bash
+claude mcp add --transport http mailbag https://mailbag.jaybulb.com/mcp --header "Authorization: Bearer mb_..."
+```
+
+The API is in [openapi.json](landing/openapi.json).
 
 ## Claude Code
 

@@ -147,7 +147,13 @@ struct InboxView: View {
     /// Inbox zero: file what has a box, archive the people, leave what needs the user. Nothing is deleted.
     private func clearAll() async {
         await fileAll()
-        for m in people { await run(.archive, m) }
+        if let api = session.api, !people.isEmpty {
+            do {
+                let leaving = people
+                // all or nothing, unless it is Outlook, so anything short of all of them stays on screen until the reload below
+                if try await api.archive(leaving) == leaving.count { withAnimation { messages.removeAll { m in leaving.contains { $0.id == m.id } } } }
+            } catch { self.error = error.localizedDescription }
+        }
         // The server hands over 30 at a time, so show what is still there. The demo is fixed sample mail and would all come back.
         if error == nil, !session.isDemo { await load() }
         let left = needing.isEmpty ? "" : " \(needing.count) left for you to deal with, then archive."

@@ -1,4 +1,4 @@
-# Mailbag loop handoff (2026-12-29, night)
+# Mailbag loop handoff (2026-12-30)
 
 ## What the loop is
 
@@ -13,6 +13,10 @@ No loop is live. The UI pass and the mail sorting from 2026-12-29 are finished.
 - The iPhone app has the same changes in code but was not looked at on a screen: the Mac Mini has no simulators installed. No iPhone 1.1.0 was submitted.
 - The Mac Pro screen hid the monthly plan under the buy button. Fixed in `AppPro.swift` with `.compactPicker`. Other Mac apps carry the old copy of that file, so check them.
 - Review notes are capped at 4,000 characters. They are at 3,989.
+
+- 2026-12-30: the web app has its own page at `/app`, with most mail providers, sign out, an API key, `/mcp` and `openapi.json`. Tested against a pretend mail server and the sample inbox. No real Yahoo, AOL, Fastmail, Bell or other account has signed in yet.
+- The apps have the same "other email" sign-in in code. It ships with the version after 1.1.0.
+- Store words for that version are in `metadata/version/1.2.0/`.
 
 ## Next, in order
 

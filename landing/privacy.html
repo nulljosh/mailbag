@@ -11,7 +11,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tokens.css?v=5">
-<link rel="stylesheet" href="landing.css?v=5">
+<link rel="stylesheet" href="landing.css?v=6">
 </head>
 <body>
 
@@ -28,16 +28,16 @@
     <section>
       <p class="label">Privacy</p>
       <h1>Your mail stays yours</h1>
-      <p><em>Last updated December 23, 2026.</em></p>
-      <p>Mailbag connects to your Gmail account with your permission (Google Sign-In) to read, score, and act on messages in your inbox. For iCloud it uses an app-specific password you create. To sort machine mail its rules cannot place, Mailbag sends the sender, subject and a short preview of those messages to a language model running on Cloudflare, the same company that hosts Mailbag. Mail that shows no sign of a machine, which is how Mailbag recognises a person, is never sent to the model. Nothing else about your mail leaves Mailbag and your mail provider.</p>
+      <p><em>Last updated December 30, 2026.</em></p>
+      <p>Mailbag connects to your Gmail account with your permission (Google Sign-In) to read, score, and act on messages in your inbox. For iCloud, Yahoo and other mail it signs in to your provider with the address and app password you give it. To find where mail on your own domain lives, it looks up that domain in public DNS. To sort machine mail its rules cannot place, Mailbag sends the sender, subject and a short preview of those messages to a language model running on Cloudflare, the same company that hosts Mailbag. Mail that shows no sign of a machine, which is how Mailbag recognises a person, is never sent to the model. Nothing else about your mail leaves Mailbag and your mail provider.</p>
     </section>
     <section>
       <h2>What Mailbag accesses</h2>
-      <p>Message headers and bodies in your Gmail inbox, to score and display them. On a Mac, with the accounts in the Mail app, Mailbag reads the start of each message to show a short summary. That text stays on your Mac. Labels and folders. When you press File, Mailbag creates a folder called Mailbag with folders under it (Gmail labels or iCloud folders) and moves mail there. If you press Sort old mail in the Mac app, it also reads the sender, subject and preview of mail you already cleared, so it can move that mail to the right folder. It also archives or deletes when you ask. Deleting in Gmail moves mail to Trash. It never sends outbound mail on your behalf.</p>
+      <p>Message headers and the start of each message in your inbox, to score and display them. On a Mac, with the accounts in the Mail app, Mailbag reads the start of each message to show a short summary. That text stays on your Mac. Labels and folders. When you press File, Mailbag creates a folder called Mailbag with folders under it (Gmail labels or iCloud folders) and moves mail there. If you press Sort old mail in the Mac app, it also reads the sender, subject and preview of mail you already cleared, so it can move that mail to the right folder. It also archives or deletes when you ask. Deleting in Gmail moves mail to Trash. It never sends outbound mail on your behalf.</p>
     </section>
     <section>
       <h2>What Mailbag stores</h2>
-      <p>An OAuth access/refresh token, encrypted at rest in Cloudflare KV, so you don't have to reconnect every visit. No message content is stored — inbox data is read live from Gmail each time you open the app and discarded after rendering. Mailbag keeps no copy of what it sends to the model.</p>
+      <p>Your sign-in, so you don't have to reconnect every visit: a Google token, or your address and app password for other mail. It is encrypted, and it is dropped after 30 days or when you sign out. No message content is stored. Your inbox is read live each time you open the app and discarded after it is shown. If you make an API key, the key is a second copy of that sign-in. Any tool you give it to can read your inbox and move mail, until you turn it off, sign out, or 30 days pass. Mailbag keeps no copy of what it sends to the model.</p>
     </section>
     <section>
       <h2>Mailbag Pro</h2>
@@ -51,7 +51,7 @@
       <h2>This website</h2>
     <p>The website counts visits with Cloudflare Web Analytics, which uses no cookies and doesn't follow you to other sites. It never sees your mail.</p>
     <h2>Revoking access</h2>
-      <p>Remove Mailbag's access anytime at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+      <p>Remove Mailbag's access anytime at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. For other mail, delete the app password at your provider.</p>
     </section>
     <section>
       <h2>Contact</h2>

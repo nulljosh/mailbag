@@ -1,0 +1,12 @@
+# Mailbag
+
+> Clears an email inbox in one button. Machine mail (receipts, alerts, newsletters) goes into folders in your own account, mail from people goes to your archive, and nothing is deleted.
+
+Runs on Mac, iPhone, iPad and the web. Free, with an optional subscription in the Mac and iPhone apps for smart sorting.
+
+- [Web app](https://mailbag.jaybulb.com/app): Gmail, iCloud, Yahoo, AOL, Fastmail, Zoho, GMX and most other IMAP mail
+- [App Store](https://apps.apple.com/app/id6811141466)
+- [API](https://mailbag.jaybulb.com/openapi.json): list, file, archive and trash, with a key made in the web app
+- MCP server: https://mailbag.jaybulb.com/mcp (Streamable HTTP, Bearer key). Tools: list_inbox, file_messages, archive_messages, trash_message
+- [Privacy](https://mailbag.jaybulb.com/privacy)
+- [Source](https://github.com/nulljosh/mailbag)

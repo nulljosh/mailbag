@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Mailbag. Inbox zero, one button.</title>
-<meta name="description" content="Mailbag clears your Gmail or iCloud inbox in one click. Machine mail goes into seven folders, people go to your archive. Nothing is deleted.">
+<title>Mailbag: inbox zero in one button. Email cleaner for Mac, iPhone and web</title>
+<meta name="description" content="Clean up Gmail, iCloud, Yahoo and other email in one click. Receipts, alerts and newsletters go into folders, people go to your archive. Nothing is deleted.">
 <meta name="theme-color" content="#f4f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)">
+<meta name="apple-itunes-app" content="app-id=6811141466">
 <link rel="canonical" href="https://mailbag.jaybulb.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,14 +22,14 @@
 <meta name="twitter:description" content="One button clears your inbox. Machine mail goes into seven folders, people go to your archive. Nothing is deleted.">
 <meta name="twitter:image" content="https://mailbag.jaybulb.com/og.png">
 <link rel="stylesheet" href="tokens.css?v=5">
-<link rel="stylesheet" href="landing.css?v=5">
+<link rel="stylesheet" href="landing.css?v=6">
 </head>
 <body>
 
 <nav class="localnav" aria-label="Main">
   <div class="pill">
     <a class="brand" href="#top" aria-label="Mailbag home"><img src="icon.svg" alt="" width="24" height="24"><span>Mailbag</span></a>
-    <a class="link" href="#features">Features</a><a class="link" href="#faq">Questions</a><a class="link" href="https://github.com/nulljosh/mailbag">Source</a>
+    <a class="link" href="#features">Features</a><a class="link" href="#faq">Questions</a><a class="link" href="/app">Open on the web</a><a class="link" href="https://github.com/nulljosh/mailbag">Source</a>
     <a class="get" href="https://apps.apple.com/app/id6811141466?mt=12">Get for Mac</a>
   </div>
 </nav>
@@ -44,7 +45,7 @@
     <div class="inbox" id="inbox" role="region" aria-label="Your inbox, live">
       <div id="inboxBody"></div>
     </div>
-    <p class="hero-fine">Free on the Mac App Store, macOS 26 or later. Also on the web, for Gmail and iCloud.</p>
+    <p class="hero-fine">Free on the Mac App Store, macOS 26 or later. Also on iPhone and <a href="/app">on the web</a>.</p>
   </div>
 </header>
 
@@ -66,7 +67,7 @@
   <p class="sub">Your mail is read only when you open Mailbag.</p>
   <div class="bento">
     <article class="tile"><h3>On the Mac.</h3><p>A count and one button, in a native app.</p><a href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a></article>
-    <article class="tile"><h3>On the web.</h3><p>Connect Gmail or iCloud and press it here.</p><a href="#inbox">Open the inbox</a></article>
+    <article class="tile"><h3>On the web.</h3><p>Connect Gmail, iCloud, Yahoo or most other mail.</p><a href="/app">Open the inbox</a></article>
     <article class="tile"><h3>On iPhone.</h3><p>The same list. Swipe a message to archive or trash it.</p><a href="https://apps.apple.com/app/id6811141466">Download for iPhone</a></article>
   </div>
 </section>
@@ -76,9 +77,11 @@
   <details><summary>Where does my mail go?</summary><p>Machine mail goes into seven folders under one called Mailbag. Mail from people goes to your archive. It all stays in your own account.</p></details>
   <details><summary>Is anything deleted?</summary><p>Not by Clear inbox. Delete is its own button, and you have to press it.</p></details>
   <details><summary>Does an AI read my mail?</summary><p>Not mail from people. Rules do most of the sorting. A small model sees the sender, subject and a short preview of machine mail the rules could not place, and you can turn it off in the app's Settings.</p></details>
-  <details><summary>Which accounts work?</summary><p>Gmail and iCloud. The Mac app can also clear other accounts you have set up in Apple Mail.</p></details>
+  <details><summary>Which accounts work?</summary><p>On the web: Gmail, iCloud, Yahoo, AOL, Fastmail, Zoho, GMX, Bell, Shaw and most mail on your own domain. The Mac app can also clear any account you have set up in Apple Mail, and that is the way in for Outlook, Hotmail and Proton. On iPhone it is Gmail and iCloud for now.</p></details>
   <details><summary>Why does Google show a warning?</summary><p>Google has not verified Mailbag yet, so it shows an extra screen when you connect Gmail. The code is public if you want to check it first.</p></details>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does my mail go?", "acceptedAnswer": {"@type": "Answer", "text": "Machine mail goes into seven folders under one called Mailbag. Mail from people goes to your archive. It all stays in your own account."}}, {"@type": "Question", "name": "Is anything deleted?", "acceptedAnswer": {"@type": "Answer", "text": "Not by Clear inbox. Delete is its own button, and you have to press it."}}, {"@type": "Question", "name": "Does an AI read my mail?", "acceptedAnswer": {"@type": "Answer", "text": "Not mail from people. Rules do most of the sorting. A small model sees the sender, subject and a short preview of machine mail the rules could not place, and you can turn it off in the app's Settings."}}, {"@type": "Question", "name": "Which accounts work?", "acceptedAnswer": {"@type": "Answer", "text": "Gmail and iCloud. The Mac app can also clear other accounts you have set up in Apple Mail."}}, {"@type": "Question", "name": "Why does Google show a warning?", "acceptedAnswer": {"@type": "Answer", "text": "Google has not verified Mailbag yet, so it shows an extra screen when you connect Gmail. The code is public if you want to check it first."}}]}</script>
+  <details><summary>Can I use it from my own tools?</summary><p>Yes. Sign in <a href="/app">on the web</a> and make a key. It opens a small API and an MCP server, so Claude and other AI tools can look at your inbox and file it. They cannot send mail.</p></details>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mailbag", "description": "Clears an email inbox in one button. Machine mail goes into folders, mail from people goes to the archive, nothing is deleted.", "url": "https://mailbag.jaybulb.com/", "image": "https://mailbag.jaybulb.com/og.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, iOS, Web", "downloadUrl": "https://apps.apple.com/app/id6811141466", "author": {"@type": "Person", "name": "Joshua Trommel", "url": "https://jaybulb.com"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does my mail go?", "acceptedAnswer": {"@type": "Answer", "text": "Machine mail goes into seven folders under one called Mailbag. Mail from people goes to your archive. It all stays in your own account."}}, {"@type": "Question", "name": "Is anything deleted?", "acceptedAnswer": {"@type": "Answer", "text": "Not by Clear inbox. Delete is its own button, and you have to press it."}}, {"@type": "Question", "name": "Does an AI read my mail?", "acceptedAnswer": {"@type": "Answer", "text": "Not mail from people. Rules do most of the sorting. A small model sees the sender, subject and a short preview of machine mail the rules could not place, and you can turn it off in the app's Settings."}}, {"@type": "Question", "name": "Which accounts work?", "acceptedAnswer": {"@type": "Answer", "text": "On the web: Gmail, iCloud, Yahoo, AOL, Fastmail, Zoho, GMX, Bell, Shaw and most mail on your own domain. The Mac app can also clear any account you have set up in Apple Mail, and that is the way in for Outlook, Hotmail and Proton. On iPhone it is Gmail and iCloud for now."}}, {"@type": "Question", "name": "Why does Google show a warning?", "acceptedAnswer": {"@type": "Answer", "text": "Google has not verified Mailbag yet, so it shows an extra screen when you connect Gmail. The code is public if you want to check it first."}}]}</script>
 </section>
 </main>
 
@@ -88,7 +91,7 @@
     <div><h2>Press the button.<br>Get on with your day.</h2><p class="cta"><a class="btn-ink" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn-line" href="#inbox">Try the demo</a></p></div>
   </div>
   <nav class="foot-dir" aria-label="Footer">
-    <div><h3>Mailbag</h3><a href="#inbox">Try the demo</a><a href="#features">Features</a><a href="privacy">Privacy</a></div>
+    <div><h3>Mailbag</h3><a href="/app">Open on the web</a><a href="#inbox">Try the demo</a><a href="#features">Features</a><a href="/app#api">API and MCP</a><a href="privacy">Privacy</a></div>
     <div><h3>Source</h3><a href="https://github.com/nulljosh/mailbag">GitHub</a><a href="https://github.com/nulljosh/mailbag/blob/main/docs/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/mailbag/blob/main/docs/SECURITY.md">Security</a></div>
     <div><h3>More</h3><a href="https://github.com/nulljosh/mailbag/blob/main/SKILL.md">The /mail skill</a><a href="https://github.com/nulljosh/mailbag/issues">Report a bug</a><a href="https://jaybulb.com">More apps</a></div>
   </nav>
@@ -97,337 +100,6 @@
 </footer>
 <script src="footer-band.js" defer></script>
 
-<script>
-// inbox: real triage, gated on a connected session (cookie for web, ?token= for native).
-(function(){
-  const body = document.getElementById('inboxBody');
-  const params = new URLSearchParams(location.search);
-  const nativeToken = params.get('token');
-  if (nativeToken) { localStorage.setItem('sieve_token', nativeToken); history.replaceState(null, '', location.pathname); }
-  const token = localStorage.getItem('sieve_token');
-  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
-  const FOLDERS = ['Receipts', 'Travel', 'Dev', 'Newsletters', 'Social', 'Promotions', 'Junk'];
-  const ALL_FOLDERS = [...FOLDERS, 'Customers', 'Suppliers']; // the last two only fill through the user's own sender rules
-  const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const post = (path, payload) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders }, credentials: 'include', body: JSON.stringify(payload) });
-
-  function domainOf(addr) { const m = (addr||'').match(/@([^ >]+)/); return m ? m[1].toLowerCase() : (addr||'unknown'); }
-
-  function renderBoxes(messages) {
-    const counts = Object.fromEntries(ALL_FOLDERS.map(f => [f, 0]));
-    for (const m of messages) if (counts[m.category] !== undefined) counts[m.category]++;
-    return `<ol class="boxes" aria-label="Smart folders">${ALL_FOLDERS.filter(f => FOLDERS.includes(f) || counts[f]).map(f => `<li><b data-box="${f}">${counts[f]}</b><span>${f}</span></li>`).join('')}</ol>`;
-  }
-
-  function renderRollup(messages) {
-    const junk = messages.filter(m => m.listUnsubscribe && ['Junk', 'Promotions', 'Newsletters'].includes(m.category));
-    const groups = {};
-    for (const m of junk) (groups[domainOf(m.from)] ||= []).push(m);
-    const senders = Object.entries(groups).filter(([, list]) => list.length > 1).sort((a, b) => b[1].length - a[1].length);
-    if (!senders.length) return '';
-    return `<div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
-      <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Unsubscribe from repeat senders</div>
-      ${senders.map(([domain, list]) => `
-        <div data-rollup="${esc(domain)}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;">
-          <div style="font-size:13px;color:var(--text);">${esc(domain)} <span style="color:var(--muted);">(${list.length})</span></div>
-          <button class="mini" data-rollup-act="${esc(domain)}" style="color:var(--accent);">Unsubscribe all</button>
-        </div>`).join('')}
-    </div>`;
-  }
-
-  // Standing consent to press File everything on each visit. Off until ticked, kept in this browser, dropped when signed out.
-  const AUTO_FILE = 'mailbag_auto_file';
-  const autoFileOn = () => localStorage.getItem(AUTO_FILE) === '1';
-  const autoFileBox = () => `<label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--muted);cursor:pointer;">
-      <input type="checkbox" id="autoFile" style="width:16px;height:16px;padding:0;margin:0;flex-shrink:0;" ${autoFileOn() ? 'checked' : ''}>
-      From my next visit, file machine mail for me when I open this page</label>`;
-  body.addEventListener('change', (e) => {
-    if (e.target.id !== 'autoFile') return;
-    if (e.target.checked) localStorage.setItem(AUTO_FILE, '1'); else localStorage.removeItem(AUTO_FILE);
-  });
-
-  const loadMessages = () => fetch('/api/messages', { headers: authHeaders, credentials: 'include' });
-
-  // The user's own sender rules: an address always stays in the inbox, or always goes to one folder. Kept in this browser only.
-  const KEEP = 'mailbag_keep_senders', RULES = 'mailbag_sender_folders';
-  // a damaged saved value reads as empty instead of stopping the page; a copy is kept so the next save cannot destroy it
-  const stored = (k, d) => { let raw = null; try { raw = localStorage.getItem(k); return JSON.parse(raw) ?? d; } catch { try { if (raw) localStorage.setItem(k + '.unreadable', raw); } catch {} return d; } };
-  const senderFolders = () => stored(RULES, {});
-  const addressOf = (from) => (String(from || '').match(/<([^>]*)>/) || [, String(from || '')])[1].trim().toLowerCase();
-  const keptSenders = () => stored(KEEP, []);
-  const gone = new Set(); // already filed, archived or deleted, so redrawing after a rule change leaves them out
-
-  // result is what the last Clear inbox did, shown above whatever is left. redraw is true after a rule change.
-  function render(all, result, redraw) {
-    const kept = keptSenders(), rules = senderFolders();
-    let messages = all.filter(m => !gone.has(m.id)).map(m => {
-      const address = addressOf(m.from), folder = rules[address];
-      if (kept.includes(address)) return { ...m, category: 'Inbox', kept: true };
-      // a folder rule never files mail that needs the user
-      return ALL_FOLDERS.includes(folder) && !m.needsYou ? { ...m, category: folder, ruled: true } : m;
-    });
-    if (!messages.length) { body.innerHTML = `<p style="margin:0;color:var(--muted);font-size:14px;">${result ? `${result} ` : ''}Inbox is clean. Nothing to file.</p>` + autoFileBox(); return; }
-    // debt, legal and government mail comes first, and Clear inbox leaves it until it is archived by hand
-    const needing = messages.filter(m => m.needsYou);
-    messages = [...needing, ...messages.filter(m => !m.needsYou)];
-    const filable = messages.filter(m => ALL_FOLDERS.includes(m.category));
-    const staying = messages.length - filable.length;
-    // the to-do list leaves out mail already replied to, the same as the apps. The buttons above it still cover that mail.
-    const todo = messages.filter(m => m.needsYou || !m.replied);
-    body.innerHTML = renderBoxes(messages) +
-      `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
-        <div id="summary" style="font-size:13px;color:var(--muted);">${result || `${filable.length} to file. ${staying} stay${staying === 1 ? 's' : ''} in your inbox.`}</div>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" id="fileAll" style="margin:0;" ${filable.length ? '' : 'disabled'}>File everything</button>
-          <button class="btn primary" id="clearAll" style="margin:0;" ${messages.some(m => !m.needsYou && !m.kept) ? '' : 'disabled'}>Clear inbox</button>
-        </span>
-      </div>` +
-      autoFileBox() + renderRollup(messages) + (todo.length ? '' : '<p style="margin:8px 0;color:var(--muted);font-size:14px;">You have replied to everything here.</p>') + todo.map(m => {
-        const folder = ALL_FOLDERS.includes(m.category) ? m.category : null;
-        const canUnsub = m.listUnsubscribe && ['Junk', 'Promotions', 'Newsletters'].includes(m.category);
-        return `
-      <div class="row" data-id="${esc(m.id)}">
-        <div class="text">
-          <div style="font-size:13px;font-weight:600;">${esc(m.from)}</div>
-          <div style="font-size:13px;color:var(--text);">${esc(m.subject || '(no subject)')}</div>
-          ${m.snippet ? `<div class="says">${esc(m.snippet)}</div>` : ''}
-          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${folder ? `<span class="chip">${folder}</span>` : '<span class="chip" style="border-color:var(--border);color:var(--muted);">Inbox</span>'}${m.needsYou ? 'needs you, stays until you archive it' : m.kept ? 'your rule, stays put' : m.ruled ? 'your rule' : m.isJunk ? esc(`${m.score} signals: ${m.reasons.join(', ')}`) : (folder ? '' : 'a person, stays put')}</div>
-        </div>
-        <div class="acts">
-          ${folder ? `<button class="mini" data-act="organize" data-cat="${folder}">File to ${folder}</button>` : ''}
-          ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
-          <button class="mini" data-act="archive">Archive</button>
-          <button class="mini" data-act="delete">Trash</button>
-          <details class="more"><summary class="mini">More</summary><div>
-          ${canUnsub ? `<button class="mini" data-act="unsubscribe">Unsubscribe</button>` : ''}
-          <button class="mini" data-keep="${esc(addressOf(m.from))}">${m.kept ? 'Stop keeping sender' : 'Always keep sender'}</button>
-          <select class="mini" data-rule="${esc(addressOf(m.from))}" aria-label="Always file this sender to a folder">
-            <option value="">No folder rule</option>
-            ${ALL_FOLDERS.map(f => `<option value="${f}" ${rules[addressOf(m.from)] === f ? 'selected' : ''}>Always file to ${f}</option>`).join('')}
-          </select>
-          </div></details>
-        </div>
-      </div>`; }).join('');
-
-    // by id, since replied mail has no row and still has to count as gone
-    const fade = (id) => {
-      gone.add(id);
-      const row = body.querySelector(`[data-id="${CSS.escape(id)}"]`);
-      if (row) { row.style.opacity = '0.35'; row.style.pointerEvents = 'none'; }
-    };
-    // no rule changes while mail is moving
-    const lockKeep = (on) => body.querySelectorAll('[data-keep], [data-rule]').forEach(b => { b.disabled = on; });
-
-    // files every message that has a folder; resolves to null if the server refused
-    async function fileAll() {
-      if (!filable.length) return { total: 0, names: [], failed: 0 };
-      const r = await post('/api/organize', { items: filable.map(m => ({ messageId: m.id, category: m.category })) });
-      if (!r.ok) return null;
-      const { organized = {}, failed = 0 } = await r.json();
-      for (const m of filable) if (organized[m.category]) fade(m.id);
-      return { total: Object.values(organized).reduce((a, b) => a + b, 0), names: Object.keys(organized), failed };
-    }
-    const fileBtn = document.getElementById('fileAll'), clearBtn = document.getElementById('clearAll'), summary = document.getElementById('summary');
-
-    fileBtn.addEventListener('click', async () => {
-      fileBtn.disabled = true; fileBtn.textContent = 'Filing…';
-      lockKeep(true);
-      const done = await fileAll();
-      lockKeep(false);
-      if (!done) { fileBtn.disabled = false; fileBtn.textContent = 'File everything'; summary.textContent = 'Could not file. Try again.'; return; }
-      fileBtn.textContent = 'Filed';
-      summary.textContent = `Filed ${done.total} into ${done.names.length} ${done.names.length === 1 ? 'folder' : 'folders'}${done.failed ? `, ${done.failed} failed` : ''}. ${staying} stay${staying === 1 ? 's' : ''} in your inbox. Nothing was deleted.`;
-    });
-
-    // inbox zero: file what has a folder, archive the people, leave what needs the user. Nothing is deleted.
-    clearBtn.addEventListener('click', async () => {
-      clearBtn.disabled = fileBtn.disabled = true; clearBtn.textContent = 'Clearing…';
-      lockKeep(true);
-      const done = await fileAll();
-      if (!done) { lockKeep(false); clearBtn.disabled = false; fileBtn.disabled = !filable.length; clearBtn.textContent = 'Clear inbox'; summary.textContent = 'Could not clear. Try again.'; return; }
-      const people = messages.filter(m => !ALL_FOLDERS.includes(m.category) && !m.needsYou && !m.kept);
-      const held = messages.filter(m => m.kept && !m.needsYou).length;
-      const results = await Promise.all(people.map(m => post('/api/action', { messageId: m.id, action: 'archive' }).then(r => r.ok, () => false)));
-      people.forEach((m, i) => { if (results[i]) fade(m.id); });
-      lockKeep(false);
-      const failed = done.failed + results.filter(ok => !ok).length;
-      const result = `Filed ${done.total}, archived ${results.filter(Boolean).length}${failed ? `, ${failed} failed` : ''}${needing.length ? `, left ${needing.length} for you` : ''}${held ? `, kept ${held} by your rules` : ''}. Nothing was deleted.`;
-      // the server hands over 30 at a time, so show what is still there and let the user look before the next press
-      const next = await loadMessages().then(r => r.ok ? r.json() : null).catch(() => null);
-      if (next) {
-        const rules = keptSenders(), more = next.filter(m => !m.needsYou && !rules.includes(addressOf(m.from))).length;
-        render(next, more ? `${result} ${more} more to clear. Look them over, then press Clear inbox again.` : result);
-        offerMerge();
-        return;
-      }
-      clearBtn.textContent = failed ? 'Clear inbox' : 'Cleared'; clearBtn.disabled = !failed;
-      summary.textContent = `${result} Reload the page to check for more.`;
-    });
-
-    const redrawList = () => {
-      const merge = document.getElementById('mergeBox'); // not part of the list, so it survives a redraw
-      render(all, '', true);
-      if (merge) body.append(merge);
-    };
-    // one rule per sender: setting either kind drops the other
-    body.querySelectorAll('[data-keep]').forEach(btn => btn.addEventListener('click', () => {
-      const sender = btn.dataset.keep, list = keptSenders(), folders = senderFolders();
-      delete folders[sender];
-      localStorage.setItem(RULES, JSON.stringify(folders));
-      localStorage.setItem(KEEP, JSON.stringify(list.includes(sender) ? list.filter(s => s !== sender) : [...list, sender]));
-      redrawList();
-    }));
-    body.querySelectorAll('[data-rule]').forEach(select => select.addEventListener('change', () => {
-      const sender = select.dataset.rule, folders = senderFolders();
-      if (select.value) folders[sender] = select.value; else delete folders[sender];
-      localStorage.setItem(RULES, JSON.stringify(folders));
-      localStorage.setItem(KEEP, JSON.stringify(keptSenders().filter(s => s !== sender)));
-      redrawList();
-    }));
-    body.querySelectorAll('.row button[data-act]').forEach(btn => btn.addEventListener('click', async () => {
-      const row = btn.closest('[data-id]');
-      const id = row.dataset.id;
-      const msg = messages.find(m => m.id === id);
-      btn.disabled = true; btn.textContent = '…';
-      const r = await post('/api/action', { messageId: id, action: btn.dataset.act, category: btn.dataset.cat, listUnsubscribe: msg.listUnsubscribe, oneClick: msg.oneClick });
-      fade(id);
-      if (!r.ok) gone.delete(id);
-    }));
-    body.querySelectorAll('[data-rollup-act]').forEach(btn => btn.addEventListener('click', async () => {
-      const domain = btn.dataset.rollupAct;
-      const group = messages.filter(m => m.listUnsubscribe && ['Junk', 'Promotions', 'Newsletters'].includes(m.category) && domainOf(m.from) === domain);
-      btn.disabled = true; btn.textContent = '…';
-      await Promise.all(group.map(m => post('/api/action', { messageId: m.id, action: 'unsubscribe', listUnsubscribe: m.listUnsubscribe, oneClick: m.oneClick })));
-      btn.closest('[data-rollup]').style.opacity = '0.35';
-      for (const m of group) fade(m.id);
-    }));
-
-    // same button, same rules: people and mail that needs the user stay in the inbox
-    // only on a visit, not on the list shown after Clear inbox or after a rule change
-    if (!result && !redraw && autoFileOn() && filable.length) fileBtn.click();
-  }
-
-  // Gmail labels or iCloud folders the user already had that mean the same as one of our folders. Each merges only when its button is pressed.
-  async function offerMerge() {
-    const r = await fetch('/api/merge', { headers: authHeaders, credentials: 'include' }).catch(() => null);
-    const labels = r && r.ok ? await r.json() : [];
-    if (!labels.length) return;
-    const box = document.createElement('div');
-    box.id = 'mergeBox';
-    box.style.cssText = 'margin-top:16px;padding-top:12px;border-top:1px solid var(--border);';
-    box.innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:4px;">Merge your old folders</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Every message in the old folder moves, including mail from people. No mail is deleted. Gmail hides the empty label until new mail lands in it. iCloud keeps the empty folder.</div>` +
-      labels.map(l => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;">
-        <div style="font-size:13px;color:var(--text);min-width:0;">${esc(l.name)} <span style="color:var(--muted);" role="status">(${l.count}) goes into ${esc(l.folder)}</span></div>
-        <button class="mini" data-merge="${esc(l.id)}">Merge</button>
-      </div>`).join('');
-    body.append(box);
-    box.querySelectorAll('[data-merge]').forEach(btn => btn.addEventListener('click', async () => {
-      const status = btn.parentNode.querySelector('[role=status]'), { folder } = labels.find(l => l.id === btn.dataset.merge);
-      btn.disabled = true; btn.textContent = 'Merging…';
-      let moved = 0, more = true, ok = true;
-      // a very big label takes more than one round
-      while (more && ok) {
-        const res = await post('/api/merge', { labelId: btn.dataset.merge }).catch(() => null);
-        const done = res && res.ok ? await res.json() : null;
-        if (done) moved += done.moved;
-        ok = !!done && !done.failed; more = ok && done.more;
-      }
-      btn.textContent = ok ? 'Merged' : 'Merge'; btn.disabled = ok;
-      status.textContent = ok ? `${moved} moved into ${folder}` : `${moved} moved, some could not. Try again.`;
-    }));
-  }
-
-  const native = params.get('native');
-  // Signed out: sample mail and the one button, the same shape as the Mac app. Press it and it clears.
-  const SAMPLE = [
-    { from: 'Air Canada', subject: 'Your boarding pass: YVR to SFO', category: 'Travel' },
-    { from: 'Mom', subject: 'Dinner Sunday?', category: null },
-    { from: 'GitHub', subject: '[mailbag] CI passed on main', category: 'Dev' },
-    { from: 'Apple', subject: 'Your receipt from Apple', category: 'Receipts' },
-    { from: 'Substack', subject: 'This week in design', category: 'Newsletters' },
-    { from: 'Prize Center', subject: 'You won a $500 gift card!!', category: 'Junk' },
-    { from: 'Sam', subject: 'Notes from today', category: null },
-    { from: 'Best Buy', subject: '48 hour sale starts now', category: 'Promotions' },
-  ];
-  function playDemo(el) {
-    const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260;
-    const people = SAMPLE.filter(m => !m.category).length;
-    el.innerHTML = `<div class="demo-top"><p class="demo-count"><b id="demoCount">${SAMPLE.length}</b> <span id="demoSummary" role="status">in your inbox</span></p>
-        <button class="btn primary" id="demoClear">Clear inbox</button></div>` + renderBoxes([]) +
-      `<ul class="demo-list">${SAMPLE.map(m => `<li><b>${esc(m.from)}</b><span>${esc(m.subject)}</span><i class="chip">${m.category || 'Archive'}</i></li>`).join('')}</ul>`;
-    const btn = el.querySelector('#demoClear'), count = el.querySelector('#demoCount'), summary = el.querySelector('#demoSummary');
-    const rows = [...el.querySelectorAll('.demo-list li')];
-    btn.addEventListener('click', async () => {
-      if (!+count.textContent) { playDemo(el); el.querySelector('#demoClear').focus({ preventScroll: true }); return; }
-      btn.setAttribute('aria-disabled', 'true'); if (btn.dataset.busy) return; btn.dataset.busy = 1;
-      for (const [i, m] of SAMPLE.entries()) {
-        rows[i].classList.add('filed');
-        count.textContent = SAMPLE.length - i - 1;
-        const box = el.querySelector(`[data-box="${m.category}"]`);
-        if (box) { box.textContent = +box.textContent + 1; box.parentNode.classList.add('bump'); }
-        if (wait) await new Promise(done => setTimeout(done, wait));
-      }
-      summary.textContent = `Inbox zero. Filed ${SAMPLE.length - people}, archived ${people}, deleted none.`;
-      btn.removeAttribute('aria-disabled'); delete btn.dataset.busy; btn.textContent = 'Start over';
-    });
-  }
-
-  function connectPicker() {
-    localStorage.removeItem(AUTO_FILE); // the next account to sign in here has not agreed to anything
-    body.innerHTML = `
-      <div id="autoDemo"></div>
-      <p class="connect-title">Now do yours</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
-        <a class="btn" href="/auth/start">Connect Gmail</a>
-        <a class="btn" id="outlookBtn" href="/auth/start/outlook" hidden>Connect Outlook</a>
-        <button class="btn" id="icloudBtn">Connect iCloud</button>
-      </div>
-      <form id="icloudForm" style="display:none;margin:12px auto 0;max-width:320px;text-align:left;">
-        <p style="font-size:14px;color:var(--muted);margin:0 0 12px;">Apple has no Connect button for mail, so it makes a password just for Mailbag. It takes a minute, and you can cancel it at Apple whenever you like.</p>
-        <a class="btn" href="https://account.apple.com/account/manage" target="_blank" rel="noopener">Make one at Apple</a>
-        <p style="font-size:14px;color:var(--muted);margin:12px 0;">There: Sign-In and Security, App-Specific Passwords, then the plus. Copy what it shows you and paste it here.</p>
-        <label style="display:block;font-size:14px;">Your iCloud address
-        <input name="email" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="you@icloud.com" required style="width:100%;margin-top:4px;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;border-radius:3px;"></label>
-        <label style="display:block;font-size:14px;">The password from Apple
-        <input name="appPassword" type="password" autocomplete="off" placeholder="abcd-efgh-ijkl-mnop" required style="width:100%;margin-top:4px;padding:10px;margin-bottom:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;border-radius:3px;"></label>
-        <button type="submit" class="btn">Connect</button>
-        <p id="icloudErr" role="alert" style="color:var(--text);font-size:14px;margin:8px 0 0;"></p>
-      </form>`;
-    playDemo(document.getElementById('autoDemo'));
-    // Outlook only shows once the server says its sign-in is switched on
-    fetch('/api/providers').then(r => r.json()).then(p => { if (p.outlook) document.getElementById('outlookBtn').hidden = false; }).catch(() => {});
-    document.getElementById('icloudBtn').addEventListener('click', () => {
-      document.getElementById('icloudForm').style.display = 'block';
-      document.querySelector('#icloudForm [name=email]').focus({ preventScroll: true });
-    });
-    // Pasting the whole password with the address filled in is the last step, so it connects by itself
-    document.querySelector('#icloudForm [name=appPassword]').addEventListener('paste', (e) => {
-      const form = document.getElementById('icloudForm');
-      setTimeout(() => { if (/^[a-z]{16}$/i.test(e.target.value.replace(/[\s-]+/g, '')) && form.email.value.trim()) form.requestSubmit(); });
-    });
-    document.getElementById('icloudForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const r = await fetch('/auth/icloud', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: fd.get('email'), appPassword: fd.get('appPassword') }) });
-      if (!r.ok) { document.getElementById('icloudErr').textContent = await r.text(); return; }
-      const { token } = await r.json();
-      localStorage.setItem('sieve_token', token);
-      location.reload();
-    });
-  }
-
-  fetch('/api/session', { headers: authHeaders, credentials: 'include' }).then(r => r.json()).catch(() => ({ in: false })).then(s => {
-    if (!s.in) { connectPicker(); return; }
-    return loadMessages();
-  }).then(r => {
-    if (!r) return;
-    if (r.status === 401) { connectPicker(); return; }
-    if (!r.ok) { body.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px;">Could not load inbox.</p>'; return; }
-    return r.json().then(list => render(list)).then(offerMerge);
-  });
-})();
-</script>
+<script type="module" src="inbox.js?v=1"></script>
 </body>
 </html>

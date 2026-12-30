@@ -24,6 +24,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .hero h1 { color: #fff; font-size: clamp(44px, 7vw, 92px); line-height: 1.02; letter-spacing: -.035em; font-weight: 700; text-shadow: 0 2px 24px rgba(20, 10, 40, .35); }
 .hero h1 em { font-style: normal; color: #ffd98a; }
 .hero-sub { max-width: 46ch; margin: 18px auto 0; color: #fff; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.5; text-wrap: balance; }
+.hero-fine a { color: inherit; }
 .hero-fine { margin-top: 20px; color: #fff; font-size: 13px; line-height: 20px; text-wrap: balance; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .hero .cta { justify-content: center; }
@@ -126,6 +127,35 @@ footer { max-width: 1020px; margin: 0 auto; padding: 120px 20px 40px; }
 .demo-list .chip { font-style: normal; margin: 0; opacity: 0; transition: opacity .2s ease; }
 .demo-list .filed b, .demo-list .filed span { opacity: .6; }
 .demo-list .filed .chip { opacity: 1; }
+.ways { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ways .btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+#inboxBody > .connect-title { text-align: center; }
+.note.sample { margin: 24px 0 0; text-align: center; }
+.note { margin: 0 0 var(--sp-3); color: var(--sub); font-size: 14px; }
+.sign { display: grid; gap: 12px; justify-items: start; max-width: 340px; margin: 20px auto 0; font-size: 14px; line-height: 20px; }
+.sign p { color: var(--sub); }
+.sign label { width: 100%; font-weight: 600; }
+.sign label span { font-weight: 400; color: var(--sub); }
+.inbox .sign input { display: block; width: 100%; margin-top: 4px; font-size: 16px; }
+.sign .wrong { color: var(--text); font-weight: 600; }
+.sign .wrong:empty { display: none; }
+.account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.account #who { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 600; }
+#accountBar { padding: 12px var(--sp-5); border-bottom: 1px solid var(--line); }
+
+/* /app: the inbox as a page of its own */
+.webapp { max-width: 860px; margin: 0 auto; padding: 112px 20px 0; }
+.webapp h1 { margin-bottom: 16px; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -.035em; }
+.webapp .inbox { max-width: none; margin: 16px 0 0; box-shadow: none; }
+.webapp #inboxBody { max-height: none !important; overflow: visible; }
+.webapp section { display: grid; gap: 12px; margin-top: 72px; }
+.webapp h2 { font-size: 28px; line-height: 36px; letter-spacing: -.02em; }
+.webapp section p { max-width: 62ch; color: var(--sub); }
+.webapp code { font: 13px/20px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+#key { display: grid; gap: 12px; justify-items: start; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+#key > code { width: 100%; padding: 12px; border-radius: 10px; background: var(--bg); user-select: all; }
+#key .btn { background: var(--surface); color: var(--text); border-color: var(--line); cursor: pointer; }
+
 .connect-title { font-weight: 600; font-size: 17px; margin-bottom: var(--sp-3); }
 
 .privacy { max-width: 720px; margin: 0 auto; padding: 120px 20px 0; display: grid; gap: 32px; }
