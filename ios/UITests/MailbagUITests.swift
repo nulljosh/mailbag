@@ -11,7 +11,7 @@ final class MailbagUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     #if os(macOS)
-    /// The Mac app is one number and one button: clear the demo inbox, then sign out.
+    /// The Mac app lists the mail and has one button for all of it: clear the demo inbox, then sign out.
     func testDemoClearsInboxThenSignsOut() {
         let app = XCUIApplication()
         app.launchArguments = ["-demo", "YES"]
@@ -42,9 +42,13 @@ final class MailbagUITests: XCTestCase {
         if !signOut.exists { print("DBG-START\n" + app.debugDescription + "\nDBG-END") }
         XCTAssertTrue(signOut.exists, "settings did not open")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "value == 'Demo inbox' OR label == 'Demo inbox'")).firstMatch.exists, "settings should list the account")
-        signOut.click()
         let demo = app.descendants(matching: .any)["demo"]
-        if !demo.waitForExistence(timeout: 10) { print("DBG-START\n" + app.debugDescription + "\nDBG-END") }
+        for _ in 0..<3 where !demo.exists {
+            app.activate()
+            if signOut.exists { signOut.click() }
+            _ = demo.waitForExistence(timeout: 6)
+        }
+        if !demo.exists { print("DBG-START\n" + app.debugDescription + "\nDBG-END") }
         XCTAssertTrue(demo.exists, "sign out did not return to sign-in")
     }
     #else

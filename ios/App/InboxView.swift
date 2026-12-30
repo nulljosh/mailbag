@@ -79,13 +79,14 @@ struct InboxView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(m.sender).font(.mb(.subheadline, .semibold)).foregroundStyle(m.isJunk ? Color.accentColor : .primary)
             Text(m.subject ?? "(no subject)").font(.mb(.subheadline))
+            if let snippet = m.snippet, !snippet.isEmpty { Text(Summary.preview(snippet)).font(.mb(.footnote)).foregroundStyle(.secondary).lineLimit(3) }
             Text(caption(m))
                 .font(.mb(.caption)).foregroundStyle(.secondary)
             if m.needsYou == true, let link = m.link { Link("Open in your mail", destination: link).font(.mb(.subheadline)) }
         }
         .padding(.vertical, 2)
         .swipeActions(edge: .trailing) {
-            Button("Delete", role: .destructive) { Task { await run(.delete, m) } }
+            Button("Trash", role: .destructive) { Task { await run(.delete, m) } }
             Button("Archive") { Task { await run(.archive, m) } }.tint(.gray)
             if let folder = m.folder { Button("File") { Task { await run(.organize, m) } }.tint(.accentColor).accessibilityLabel("File to \(folder)") }
         }
@@ -106,7 +107,7 @@ struct InboxView: View {
                     Task { await load() }
                 }
             }.disabled(filing)
-            Button("Delete", role: .destructive) { Task { await run(.delete, m) } }
+            Button("Trash", role: .destructive) { Task { await run(.delete, m) } }
         }
     }
 

@@ -54,7 +54,7 @@
   <div class="bento">
     <article class="tile tint wide"><h3>Seven folders.</h3><p>Receipts, travel, dev, newsletters, social, promotions and junk. They are real labels in Gmail and real folders in iCloud, under one called Mailbag.</p></article>
     <article class="tile"><h3>A person is never filed.</h3><p>Mail with no sign of a machine is treated as a person. Debt, legal and government mail is never filed either.</p></article>
-    <article class="tile"><h3>Look first.</h3><p>On the web you see the whole list before you press anything.</p></article>
+    <article class="tile"><h3>Look first.</h3><p>You see the whole list before you press anything. Archive or trash one message, or clear them all.</p></article>
     <article class="tile"><h3>Unsubscribe in one click.</h3><p>Sent the way the sender&rsquo;s own list expects it.</p></article>
     <article class="tile"><h3>A gentler button.</h3><p>File everything sorts the machine mail and leaves people in your inbox.</p></article>
     <article class="tile tint full"><h3>Rules first, then a small model.</h3><p>Plain rules know a receipt from a boarding pass. A small AI model then reads the sender, subject and a short preview of machine mail the rules could not place. It never sees mail from people.</p></article>
@@ -67,7 +67,7 @@
   <div class="bento">
     <article class="tile"><h3>On the Mac.</h3><p>A count and one button, in a native app.</p><a href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a></article>
     <article class="tile"><h3>On the web.</h3><p>Connect Gmail or iCloud and press it here.</p><a href="#inbox">Open the inbox</a></article>
-    <article class="tile"><h3>On iPhone, soon.</h3><p>The app is built and waiting on App Review.</p></article>
+    <article class="tile"><h3>On iPhone.</h3><p>The same list. Swipe a message to archive or trash it.</p><a href="https://apps.apple.com/app/id6811141466">Download for iPhone</a></article>
   </div>
 </section>
 
@@ -190,19 +190,22 @@
         <div style="min-width:0;">
           <div style="font-size:13px;font-weight:600;">${esc(m.from)}</div>
           <div style="font-size:13px;color:var(--text);">${esc(m.subject || '(no subject)')}</div>
+          ${m.snippet ? `<div class="says">${esc(m.snippet)}</div>` : ''}
           <div style="font-size:12px;color:var(--muted);margin-top:3px;">${folder ? `<span class="chip">${folder}</span>` : '<span class="chip" style="border-color:var(--border);color:var(--muted);">Inbox</span>'}${m.needsYou ? 'needs you, stays until you archive it' : m.kept ? 'your rule, stays put' : m.ruled ? 'your rule' : m.isJunk ? esc(`${m.score} signals: ${m.reasons.join(', ')}`) : (folder ? '' : 'a person, stays put')}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;align-self:center;flex-wrap:wrap;justify-content:flex-end;">
           ${folder ? `<button class="mini" data-act="organize" data-cat="${folder}">File to ${folder}</button>` : ''}
+          ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
+          <button class="mini" data-act="archive">Archive</button>
+          <button class="mini" data-act="delete">Trash</button>
+          <details class="more"><summary class="mini">More</summary><div>
           ${canUnsub ? `<button class="mini" data-act="unsubscribe">Unsubscribe</button>` : ''}
           <button class="mini" data-keep="${esc(addressOf(m.from))}">${m.kept ? 'Stop keeping sender' : 'Always keep sender'}</button>
           <select class="mini" data-rule="${esc(addressOf(m.from))}" aria-label="Always file this sender to a folder">
             <option value="">No folder rule</option>
             ${ALL_FOLDERS.map(f => `<option value="${f}" ${rules[addressOf(m.from)] === f ? 'selected' : ''}>Always file to ${f}</option>`).join('')}
           </select>
-          ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
-          <button class="mini" data-act="archive">Archive</button>
-          <button class="mini quiet" data-act="delete">Delete</button>
+          </div></details>
         </div>
       </div>`; }).join('');
 

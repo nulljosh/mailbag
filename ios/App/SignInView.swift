@@ -3,7 +3,7 @@ import SwiftUI
 /// The name on the store listing, read from the bundle so a rename never touches the views.
 let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Mail"
 
-private let pitch = "Machine mail goes into its own folders. People go to your archive. Nothing is deleted, and nothing moves until you press a button."
+private let pitch = "Machine mail goes into its own folders. People go to your archive. Nothing is deleted unless you press Trash, and nothing moves until you press a button."
 private let aiNote = "To sort machine mail the rules cannot place, its sender, subject and a short preview go to a language model on our server. Mail from people is never sent. You can turn that off in Settings."
 
 struct SignInView: View {
@@ -39,7 +39,7 @@ struct SignInView: View {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
                 .accessibilityHidden(true)
             Text(appName).font(.mbDisplay(40)).tracking(-1).padding(.top, 10)
-            Text("Inbox zero, one button.").font(.mb(.title3)).foregroundStyle(.secondary).padding(.top, 4)
+            Text("Connect a mail account to start.").font(.mb(.title3)).foregroundStyle(.secondary).padding(.top, 4)
 
             VStack(spacing: 10) {
                 wide("Continue with Gmail", prominent: true) { session.gmail() }
@@ -89,7 +89,7 @@ struct SignInView: View {
                 Section {
                     Text(pitch).foregroundStyle(.secondary)
                 }
-                Section("Sign in") {
+                Section("Connect a mail account to start") {
                     // ponytail: Gmail on iPhone and iPad signs in with an app password over IMAP, so it never
                     // meets Google's "unverified app" screen. Back to session.gmail() once the OAuth app is verified.
                     Button("Continue with Gmail") { toggle("Gmail") }

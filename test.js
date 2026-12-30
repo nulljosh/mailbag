@@ -410,3 +410,17 @@ console.log('open links: ok');
   assert.equal(await ctx.whoami({ provider: 'mac' }), '');
 }
 console.log('whoami: ok');
+
+// The first words of iCloud and app-password mail, however the sender wrapped them.
+{
+  const { mimePreview } = runInNewContext(source + '\n;({ mimePreview });', { TextDecoder, atob, Uint8Array });
+  const raw = (h, b) => `${h}\r\n\r\n${b}`;
+  assert.equal(mimePreview(raw('Subject: x', 'Hi  there\r\nSam')), 'Hi there Sam');
+  assert.equal(mimePreview(raw('Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable', 'Caf=C3=A9 at =\r\nnoon')), 'Café at noon');
+  assert.equal(mimePreview(raw('Content-Type: text/plain; charset="utf-8"\r\nContent-Transfer-Encoding: base64', Buffer.from('Your order shipped').toString('base64'))), 'Your order shipped');
+  assert.equal(mimePreview(raw('Content-Type: text/html', '<head><style>p{}</style></head><p>Pay &amp; go</p><a href="x')), 'Pay & go');
+  assert.equal(mimePreview(raw('Content-Type: multipart/mixed; boundary="b1"', '--b1\r\nContent-Type: multipart/alternative;\r\n boundary=b2\r\n\r\n--b2\r\nContent-Type: text/plain\r\n\r\nInner text\r\n--b2--\r\n--b1--')), 'Inner text');
+  assert.equal(mimePreview(raw('Content-Type: image/png', 'xxxx')), '');
+  assert.equal(mimePreview('cut off'), '');
+  console.log('mime previews: ok');
+}

@@ -470,6 +470,54 @@ function parseImapHeaders(text) {
   return headers;
 }
 
+// The first words of a raw message, for the list. `raw` is only the start of it, so every part may be cut off.
+function mimePreview(raw, depth = 0) {
+  const at = raw.search(/\r?\n\r?\n/);
+  if (at < 0) return "";
+  const headers = parseImapHeaders(raw.slice(0, at));
+  let text = raw.slice(at).replace(/^\r?\n\r?\n/, "");
+  const type = header(headers, "Content-Type") || "text/plain";
+  const boundary = type.match(/boundary=(?:"([^"]+)"|([^;\s]+))/i);
+  if (/^multipart\//i.test(type)) {
+    if (!boundary || depth > 3) return "";
+    for (const part of text.split(`--${boundary[1] || boundary[2]}`).slice(1)) {
+      const found = mimePreview(part.replace(/^\r?\n/, ""), depth + 1);
+      if (found) return found;
+    }
+    return "";
+  }
+  if (!/^text\/(plain|html)/i.test(type)) return "";
+  let decoder = new TextDecoder();
+  try { decoder = new TextDecoder((type.match(/charset="?([^";\s]+)/i) || [])[1] || "utf-8"); } catch { /* unknown charset: read it as UTF-8 */ }
+  const encoding = header(headers, "Content-Transfer-Encoding").toLowerCase();
+  if (encoding === "base64") {
+    const b64 = text.replace(/[^A-Za-z0-9+/]/g, "");
+    text = decoder.decode(Uint8Array.from(atob(b64.slice(0, b64.length - (b64.length % 4))), (c) => c.charCodeAt(0)));
+  } else if (encoding === "quoted-printable") {
+    text = text.replace(/=\r?\n/g, "").replace(/(?:=[0-9A-F]{2})+/gi, (run) => decoder.decode(Uint8Array.from(run.slice(1).split("="), (h) => parseInt(h, 16))));
+  }
+  if (/^text\/html/i.test(type)) {
+    text = text.replace(/<!--[\s\S]*?(-->|$)/g, " ").replace(/<(style|script|head|title)\b[\s\S]*?(<\/\1>|$)/gi, " ").replace(/<[^>]*(>|$)/g, " ")
+      .replace(/&nbsp;/gi, " ").replace(/&#(\d{1,6});/g, (_, n) => String.fromCodePoint(Math.min(Number(n), 0x10ffff)))
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  }
+  return text.replace(/https?:\/\/\S+/g, "").replace(/[\p{Cf}\u034F]/gu, "").replace(/\s+/g, " ").trim().slice(0, 400);
+}
+
+// uid -> preview. The list still works without them, so a failure here only leaves the previews out.
+async function imapPreviews(client, uids) {
+  const found = new Map();
+  try {
+    const lines = await client.cmd(`UID FETCH ${uids.join(",")} (BODY.PEEK[]<0.12000>)`);
+    lines.forEach((line, i) => {
+      const m = line.match(/^\* \d+ FETCH \(UID (\d+)/);
+      if (!m) return;
+      try { found.set(m[1], mimePreview(lines[i + 1] || "")); } catch { /* one odd message */ }
+    });
+  } catch (e) { console.log("previews failed", String(e)); }
+  return found;
+}
+
 async function icloudList(session) {
   const client = await imapLogin(session);
   try {
@@ -483,6 +531,7 @@ async function icloudList(session) {
     if (!wanted.length) return [];
     const fetchLines = await client.cmd(`UID FETCH ${wanted.join(",")} (BODY.PEEK[HEADER.FIELDS (FROM SUBJECT REPLY-TO LIST-UNSUBSCRIBE LIST-UNSUBSCRIBE-POST)])`);
     const answered = new Set(((await client.cmd("UID SEARCH ANSWERED")).find((l) => l.startsWith("* SEARCH")) || "").split(/\s+/));
+    const previews = await imapPreviews(client, wanted);
     const out = [];
     for (let i = 0; i < fetchLines.length; i++) {
       const m = fetchLines[i].match(/^\* \d+ FETCH \(UID (\d+)/);
@@ -496,7 +545,7 @@ async function icloudList(session) {
       const oneClick = /one-click/i.test(header(headers, "List-Unsubscribe-Post"));
       const { score, reasons, isJunk } = scoreMessage({ from, replyTo, subject, snippet: "", listUnsubscribe });
       const category = categorize({ from, subject, snippet: "", listUnsubscribe, isJunk });
-      out.push({ id: m[1], from, subject, snippet: "", score, reasons, isJunk, category, listUnsubscribe, oneClick, replied: answered.has(m[1]) });
+      out.push({ id: m[1], from, subject, snippet: previews.get(m[1]) || "", score, reasons, isJunk, category, listUnsubscribe, oneClick, replied: answered.has(m[1]) });
     }
     return out.reverse();
   } finally {
@@ -528,14 +577,9 @@ async function icloudAction(session, { messageId, action, listUnsubscribe, oneCl
       await client.cmd(`UID MOVE ${messageId} ${JSON.stringify(await archiveBox(session, client))}`);
       return { archived: true };
     }
-    if (action === "delete" && session.gmail) {
-      // In Gmail, \Deleted + EXPUNGE in INBOX only drops the Inbox label. Delete means Trash, as on the web.
-      await client.cmd(`UID MOVE ${messageId} ${JSON.stringify(await specialBox(client, "Trash", "[Gmail]/Trash"))}`);
-      return { deleted: true };
-    }
     if (action === "delete") {
-      await client.cmd(`UID STORE ${messageId} +FLAGS (\\Deleted)`);
-      await client.cmd("EXPUNGE");
+      // Delete means Trash, so it can be undone. Never EXPUNGE: that loses iCloud mail for good, and in Gmail only drops the Inbox label.
+      await client.cmd(`UID MOVE ${messageId} ${JSON.stringify(await specialBox(client, "Trash", session.gmail ? "[Gmail]/Trash" : "Deleted Messages"))}`);
       return { deleted: true };
     }
     return { error: "unknown action" };

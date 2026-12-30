@@ -34,8 +34,6 @@ final class Session: ObservableObject {
 
     @Published private(set) var token: String?
     @Published private(set) var label = "Inbox"
-    /// True after Sign out is pressed, until the next sign-in. Keeps the personal build from walking straight back into Mail.app mode.
-    private(set) var choseToSignOut = false
     @Published var busy = false
     @Published var error: String?
 
@@ -103,7 +101,6 @@ final class Session: ObservableObject {
     /// `save: false` keeps the session in memory only. The demo uses it, so a relaunch never lands back in sample mail.
     func store(_ t: String?, label newLabel: String = "Inbox", save: Bool = true) {
         token = t; label = newLabel
-        if t != nil { choseToSignOut = false }
         guard save, !scripted else { return }
         Keychain.set("session", t)
         UserDefaults.standard.set(newLabel, forKey: "label")
@@ -111,7 +108,6 @@ final class Session: ObservableObject {
 
     /// Signs out of everything: the main session and every added Gmail account, here and on the server.
     func signOut() {
-        choseToSignOut = true
         let tokens = [api?.token].compactMap { $0 } + Array(gmailTokens.values)
         store(nil)
         gmailTokens = [:]; saveGmail()
