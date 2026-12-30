@@ -52,6 +52,9 @@ struct InboxView: View {
                 if let api = session.api, !session.isDemo { MergeSection(api: api) }
             }
             .refreshable { await load() }
+            #if os(iOS)
+            .onChange(of: messages) { WatchLink.shared.send(inbox: messages) }
+            #endif
             .navigationTitle("Inbox")
             .toolbar {
                 Button(filing ? "Clearing..." : "Clear inbox") { Task { await clearAll() } }
