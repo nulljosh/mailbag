@@ -58,6 +58,10 @@ struct RootView: View {
         #if os(macOS)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         #endif
+        #if DEBUG
+        // `-plans YES` fills the window with the Pro screen, for a picture of it
+        .overlay { if launchFlag("plans") { ProPlansView().frame(maxWidth: .infinity, maxHeight: .infinity).background(.background) } }
+        #endif
         .overlay { if splash { Splash(shown: $splash) } }
         .tint(brandBlue)
         .font(.mb(.body))
