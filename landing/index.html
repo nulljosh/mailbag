@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mailbag: inbox zero in one button. Email cleaner for Mac, iPhone and web</title>
 <meta name="description" content="Clean up Gmail, iCloud, Yahoo and other email in one click. Receipts, alerts and newsletters go into folders, people go to your archive. Nothing is deleted.">
-<meta name="theme-color" content="#f4f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0062cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0062cc" media="(prefers-color-scheme: dark)">
 <meta name="apple-itunes-app" content="app-id=6811141466">
 <link rel="canonical" href="https://mailbag.jaybulb.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -21,8 +21,8 @@
 <meta name="twitter:title" content="Mailbag. Inbox zero, one button.">
 <meta name="twitter:description" content="One button clears your inbox. Machine mail goes into seven folders, people go to your archive. Nothing is deleted.">
 <meta name="twitter:image" content="https://mailbag.jaybulb.com/og.png">
-<link rel="stylesheet" href="tokens.css?v=5">
-<link rel="stylesheet" href="landing.css?v=6">
+<link rel="stylesheet" href="tokens.css?v=6">
+<link rel="stylesheet" href="landing.css?v=7">
 </head>
 <body>
 
@@ -35,40 +35,40 @@
 </nav>
 
 <main id="top">
-<!-- The dunes are Joshua Tree's own wallpaper, art/wallpaper/dunes.jpg in nulljosh/joshuatree. -->
 <header class="hero">
-  <div class="hero-card">
-    <div class="glass" aria-hidden="true"><i class="l" style="--c:0;--r:1;--d:0"></i><i class="l" style="--c:0;--r:2;--d:4"></i><i class="l" style="--c:1;--r:2;--d:1"></i><i class="l" style="--c:1;--r:3;--d:3"></i><i class="r" style="--c:0;--r:0;--d:0"></i><i class="r" style="--c:0;--r:1;--d:2"></i><i class="r" style="--c:1;--r:1;--d:4"></i><i class="r" style="--c:0;--r:3;--d:1"></i></div>
-    <h1>Inbox zero, <em>one button.</em></h1>
-    <p class="hero-sub">Receipts, alerts and newsletters go into folders. Mail from people goes to your archive. Nothing is deleted.</p>
-    <p class="cta"><a class="btn-paper" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn-glass" href="#inbox">Try the demo</a></p>
+  <div class="hero-in">
+    <div>
+      <h1>Inbox zero,<br>one button.</h1>
+      <p class="hero-sub">Receipts, alerts and newsletters get filed. People go to your archive. Nothing is deleted.</p>
+      <p class="cta"><a class="btn-paper" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn-glass" href="/app">Open on the web</a></p>
+      <p class="hero-fine">Free. Mac with macOS 26, <a href="https://apps.apple.com/app/id6811141466">iPhone</a> and web.</p>
+    </div>
     <div class="inbox" id="inbox" role="region" aria-label="Your inbox, live">
       <div id="inboxBody"></div>
     </div>
-    <p class="hero-fine">Free on the Mac App Store, macOS 26 or later. Also on iPhone and <a href="/app">on the web</a>.</p>
   </div>
 </header>
+<div class="airmail" aria-hidden="true"></div>
 
 <section class="sec" id="features">
-  <h2>Everything lands somewhere sensible.</h2>
-  <p class="sub">Seven folders for the machines. Your archive for the people.</p>
-  <div class="bento">
-    <article class="tile tint wide"><h3>Seven folders.</h3><p>Receipts, travel, dev, newsletters, social, promotions and junk. They are real labels in Gmail and real folders in iCloud, under one called Mailbag.</p></article>
-    <article class="tile"><h3>A person is never filed.</h3><p>Mail with no sign of a machine is treated as a person. Debt, legal and government mail is never filed either.</p></article>
-    <article class="tile"><h3>Look first.</h3><p>You see the whole list before you press anything. Archive or trash one message, or clear them all.</p></article>
-    <article class="tile"><h3>Unsubscribe in one click.</h3><p>Sent the way the sender&rsquo;s own list expects it.</p></article>
-    <article class="tile"><h3>A gentler button.</h3><p>File everything sorts the machine mail and leaves people in your inbox.</p></article>
-    <article class="tile tint full"><h3>Rules first, then a small model.</h3><p>Plain rules know a receipt from a boarding pass. A small AI model then reads the sender, subject and a short preview of machine mail the rules could not place. It never sees mail from people.</p></article>
-  </div>
+  <h2>Seven folders for the machines.</h2>
+  <p class="sub">Real folders in your own account, under one called Mailbag.</p>
+  <ul class="folders" role="list">
+    <li style="--c:#2ecc40">Receipts<span>Orders, bills</span></li>
+    <li style="--c:#7fdbff">Travel<span>Flights, rooms</span></li>
+    <li class="ink" style="--c:#0074d9">Dev<span>Builds, alerts</span></li>
+    <li style="--c:#ff851b">Newsletters<span>Weekly reads</span></li>
+    <li style="--c:#ffdc00">Social<span>Likes, follows</span></li>
+    <li style="--c:#b8c4d4">Promotions<span>Sales</span></li>
+    <li style="--c:#ff4136">Junk<span>Scams</span></li>
+  </ul>
 </section>
 
-<section class="sec" id="more">
-  <h2>Same button, wherever you are.</h2>
-  <p class="sub">Your mail is read only when you open Mailbag.</p>
-  <div class="bento">
-    <article class="tile"><h3>On the Mac.</h3><p>A count and one button, in a native app.</p><a href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a></article>
-    <article class="tile"><h3>On the web.</h3><p>Connect Gmail, iCloud, Yahoo or most other mail.</p><a href="/app">Open the inbox</a></article>
-    <article class="tile"><h3>On iPhone.</h3><p>The same list. Swipe a message to archive or trash it.</p><a href="https://apps.apple.com/app/id6811141466">Download for iPhone</a></article>
+<section class="sec">
+  <div class="facts">
+    <div><h3>People are never filed.</h3><p>Mail with no sign of a machine goes to your archive. Debt, court and government mail stays in your inbox.</p></div>
+    <div><h3>Look before you press.</h3><p>See the whole list first. Archive, trash or unsubscribe one at a time, or clear it all.</p></div>
+    <div><h3>Rules first, AI second.</h3><p>A small model only sees machine mail the rules could not place. Never mail from people.</p></div>
   </div>
 </section>
 
@@ -88,7 +88,7 @@
 <footer>
   <div class="foot-story">
     <img src="mascot.svg" width="112" height="112" alt="" loading="lazy">
-    <div><h2>Press the button.<br>Get on with your day.</h2><p class="cta"><a class="btn-ink" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn-line" href="#inbox">Try the demo</a></p></div>
+    <div><h2>Press the button.<br>Get on with your day.</h2><p class="cta"><a class="btn-ink" href="https://apps.apple.com/app/id6811141466?mt=12">Download for Mac</a><a class="btn-line" href="/app">Open on the web</a></p></div>
   </div>
   <nav class="foot-dir" aria-label="Footer">
     <div><h3>Mailbag</h3><a href="/app">Open on the web</a><a href="#inbox">Try the demo</a><a href="#features">Features</a><a href="/app#api">API and MCP</a><a href="privacy">Privacy</a></div>

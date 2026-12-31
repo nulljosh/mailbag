@@ -14,21 +14,20 @@ One bold flat white glyph on an accent gradient tile. No text, no outline, no em
 `mascot.svg` is the sack awake: the icon's sack with two eyes, a smile and two stubby legs, a letter in its mouth, flat in the icon blues on a pale disc. Show it at 112 px (hero or call to action) or 28 px (nav), never with a ring, shadow or animation. It is the same object as the icon, never a bird (a blue bird reads as Twitter).
 
 ## Colour
-Warm paper and bark ink, shared with Joshua Tree since 2026-12-07. One blue accent.
+White and cool greys with navy ink, one mail blue. Folder cards use clrs.cc colours. No beige, pink, purple or teal.
 
 | Role | Light | Dark |
 |---|---|---|
 | Accent (actions, links) | `#0062cc` | `#4da3ff` |
-| Buttons, white label | `#0062cc` | same |
+| Hero and top bar | `#0062cc` | same |
 | Icon tile | `#0074D9` to `#004C8F` | same |
-| Hero headline, second half | `#ffd98a` | same |
-| Background | `#f4f3ec` | `#15110e` |
-| Surface | `#fbfaf5` | `#1e1813` |
-| Line | `#ddd6c6` | `#3b3128` |
-| Text | `#261a13` | `#f2ece1` |
-| Secondary text | `#66574a` | `#b8aa96` |
+| Background | `#ffffff` | `#08111d` |
+| Surface | `#f4f7fb` | `#101c2c` |
+| Line | `#dfe6ef` | `#24344a` |
+| Text | `#001f3f` | `#eaf1fa` |
+| Secondary text | `#51627a` | `#9fb0c6` |
 
-Filed, waiting and failed dots keep the shared greens, ambers and reds. The accent is for actions, links and the icon. Never pink (retired 2026-10-20), purple or teal. Warm paper replaced the old no-beige rule when the landing took the Joshua Tree look.
+Filed, waiting and failed dots keep the shared greens, ambers and reds.
 
 ## Type
 Two faces, both shipped in `fonts/` with their licences.
@@ -37,10 +36,10 @@ Two faces, both shipped in `fonts/` with their licences.
 - **Mailbag Display**, headlines and big numbers only: Inter's display cut (optical size 32, SF Pro Display in spirit, OFL). Sentence case, bold, tight tracking the way Apple sets SF: hero 12vw at 700 and -.045em, section heads 5.6vw at 700 and -.035em, card heads 28 at 600. Buttons, labels and chips are Mailbag Sans in sentence case, no tracking. The apps use the one Bold static for the big count and the title. Condensed Antonio caps were dropped on 2026-10-30.
 
 ## The landing
-Dressed after the Joshua Tree landing since 2026-12-07: warm paper `#f4f3ec` (dark `#15110e`), bark ink, one blue accent, a floating glass pill for a nav, and rounded tiles.
-- **The hero card** holds the dunes (Joshua Tree's own wallpaper, `landing/dunes.webp`), a two-tone headline, and the live inbox where Joshua Tree has its dock.
-- **The demo** is the product: a count, one Clear inbox button, zero.
-- **The footer** is the mascot, one big line and the links.
+Its own look, built from mail: it must not look like the Joshua Tree landing.
+- **Hero**: solid blue, headline on the left, the live inbox on the right, an airmail stripe underneath.
+- **Folders**: seven coloured folder cards, then three short facts and the questions.
+- **Footer**: the family footer (mascot, one line, links, engraved band).
 
 ## Space and shape (app)
 - Space on the 8 point grid: 4, 8, 12, 16, 24, 32, 48, 64, 96. Side margin 20. Reading column 680. Page width 1120.
