@@ -25,6 +25,9 @@ struct Message: Codable, Identifiable, Equatable {
     /// Where to read and answer that mail in the user's own webmail. Nil for mail read from Mail.app.
     var openUrl: String? = nil
     var link: URL? { openUrl.flatMap { URL(string: $0) } }
+    /// A started reply to mail that needs the user, opened in their mail app. Nil when nobody reads the address.
+    var replyUrl: String? = nil
+    var replyLink: URL? { replyUrl.flatMap { URL(string: $0) } }
     /// The user's own rule keeps this sender in the inbox, so Clear inbox leaves it. Set by `SenderRules`, never by the server.
     var kept: Bool? = nil
 

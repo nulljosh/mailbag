@@ -190,6 +190,7 @@ struct SimpleInboxView: View {
                     .accessibilityLabel("Trash \(m.sender), \(m.subject ?? "no subject")")
                 Menu {
                     if m.link != nil || item.api == nil { Button("Open in your mail") { open(m) } }
+                    if let reply = m.replyLink { Link("Write a reply", destination: reply) }
                     Menu("Sender rule") { SenderRulePicker(from: m.from) { Task { await load() } } }
                 } label: { Image(systemName: "ellipsis.circle") }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()

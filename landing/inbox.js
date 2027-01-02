@@ -80,6 +80,7 @@ function render(all, result, redraw) {
       <div class="acts">
         ${folder ? `<button class="mini" data-act="organize" data-cat="${folder}">File to ${folder}</button>` : ''}
         ${m.needsYou && m.openUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.openUrl)}" target="_blank" rel="noopener">Open in your mail</a>` : ''}
+        ${m.needsYou && m.replyUrl ? `<a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;" href="${esc(m.replyUrl)}">Write a reply</a>` : ''}
         <button class="mini" data-act="archive">Archive</button>
         <button class="mini" data-act="delete">Trash</button>
         <details class="more"><summary class="mini">More</summary><div>
