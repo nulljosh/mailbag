@@ -10,6 +10,7 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     #expect(senderDomain("DealDrop <hello@DealDrop.example>") == "dealdrop.example")
     #expect(msg("\"PayPal\" <a@b.example>").sender == "PayPal")
     #expect(msg("plain@x.example").sender == "plain@x.example")
+    #expect(msg("<bare@x.example>").sender == "bare@x.example")
 }
 
 @Test func repeatSendersNeedTwoJunkMailsWithUnsubscribe() {
@@ -19,6 +20,12 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     let groups = repeatSenders(inbox)
     #expect(groups.map(\.domain) == ["deal.example"])
     #expect(groups[0].messages.count == 2)
+}
+
+@Test func previewDropsLinksAndLayout() {
+    #expect(Summary.preview("Hi\u{200B}\n\n  there https://x.example/abc?d=1  friend\u{00A0}") == "Hi there friend")
+    #expect(Summary.preview(String(repeating: "a", count: 300)).count == 223)
+    #expect(Summary.preview("") == "")
 }
 
 @Test func requestsCarryTheBearerToken() {
@@ -45,7 +52,7 @@ private func msg(_ from: String, junk: Bool = true, unsub: String? = "<https://x
     let list = try JSONDecoder().decode([Message].self, from: Data(json.utf8))
     #expect(list[0].folder == "Receipts")
     #expect(list[1].folder == nil)
-    #expect(smartFolders.count == 7)
+    #expect(smartFolders.count == 11)
 }
 
 @Test func senderRulesKeepOrFileButNeverMoveMailThatNeedsYou() {

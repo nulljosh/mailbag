@@ -1,24 +1,24 @@
 /* Mailbag design tokens, shared with the landing (the native apps keep their own accent in the asset catalog).
    Shared system: 8 point grid, one radius set, 48 point capsule controls. The accent is the only colour Mailbag owns. */
-/* Type: Mailbag Sans and Display (Inter), matching the Joshua Tree landing */
-@font-face { font-family: "Mailbag Sans"; src: url(../fonts/MailbagSans-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Mailbag Sans"; src: url(../fonts/MailbagSans-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Mailbag Sans"; src: url(../fonts/MailbagSans-Semibold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Mailbag Sans"; src: url(../fonts/MailbagSans-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Mailbag Display"; src: url(../fonts/MailbagDisplay.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+/* Type: Mailbag Sans and Display (Inter), white paper, cool greys, mail blue */
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Semibold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Mailbag Sans"; src: url(fonts/MailbagSans-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Mailbag Display"; src: url(fonts/MailbagDisplay.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
 
 :root {
   /* colour */
-  --accent: #0062cc;          /* actions and links; the one accent, AA on paper */
+  --accent: #0062cc;          /* actions and links; the one accent, AA on white */
   --btn: #0062cc;             /* solid buttons, white label */
   --accent-light: #0074D9;    /* icon gradient top, clrs.cc blue */
   --accent-deep: #004C8F;     /* icon gradient bottom */
   --ring: color-mix(in srgb, var(--accent) 30%, transparent);
-  --bg: #f4f3ec;
-  --surface: #fbfaf5;
-  --line: #ddd6c6;
-  --text: #261a13;
-  --sub: #66574a;
+  --bg: #ffffff;
+  --surface: #f4f7fb;
+  --line: #dfe6ef;
+  --text: #001f3f;
+  --sub: #51627a;
   --live: #2f8a4e;            /* filed */
   --pending: #b07a00;         /* waiting */
   --bad: #c0392b;             /* failed */
@@ -56,11 +56,11 @@
   :root {
     --accent: #4da3ff;
     --btn: #0062cc;
-    --bg: #15110e;            /* clrs.cc navy */
-    --surface: #1e1813;
-    --line: #3b3128;
-    --text: #f2ece1;
-    --sub: #b8aa96;
+    --bg: #08111d;
+    --surface: #101c2c;
+    --line: #24344a;
+    --text: #eaf1fa;
+    --sub: #9fb0c6;
     --live: #4caf6e;
     --pending: #e0a800;
     --bad: #d9534f;

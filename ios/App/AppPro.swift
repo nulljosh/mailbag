@@ -92,7 +92,7 @@ struct ProPlansView: View {
         SubscriptionStoreView(productIDs: pro.plan.ids) {
             VStack(spacing: 16) {
                 Image(systemName: pro.plan.symbol)
-                    .font(.system(size: 52, weight: .semibold))
+                    .font(.system(size: 44, weight: .semibold))
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 Text(verbatim: pro.plan.name).font(.largeTitle.bold())
@@ -111,7 +111,12 @@ struct ProPlansView: View {
             }
             .padding(24)
         }
+        #if os(macOS)
+        // side by side: stacked cards ran under the buy button and hid the monthly plan
+        .subscriptionStoreControlStyle(.compactPicker)
+        #else
         .subscriptionStoreControlStyle(.picker)
+        #endif
         .subscriptionStoreButtonLabel(.multiline)
         .subscriptionStorePolicyDestination(url: pro.plan.privacy, for: .privacyPolicy)
         .subscriptionStorePolicyDestination(url: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!, for: .termsOfService)
@@ -125,7 +130,7 @@ struct ProPlansView: View {
         }
         .onChange(of: pro.isPro) { _, now in if now { dismiss() } } // Restore
         #if os(macOS)
-        .frame(width: 460, height: 660)
+        .frame(width: 480, height: 580)
         #endif
     }
 }

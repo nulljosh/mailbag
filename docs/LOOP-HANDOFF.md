@@ -1,36 +1,35 @@
-# Mailbag loop handoff (2026-12-15)
+# Mailbag loop handoff (2026-12-30)
 
 ## What the loop is
 
-No loop is live. The October QA loop (landing, iPhone and Mac screenshots until A+) was stopped when the Mac app went live. This file is the state to pick up from.
+No loop is live. The UI pass and the mail sorting from 2026-12-29 are finished.
 
 ## Where things stand
 
-- Mac 1.0 is live on the Mac App Store as Mailbag since 2026-11-17. Its store description still says Hagaki until 1.0.1 ships.
-- iPhone 1.0 (build 202611212115) is WAITING_FOR_REVIEW, not accepted yet. Its description was corrected in place from Hagaki to Mailbag on 2026-12-07, which Apple allows while it waits. No appeal was sent and none is needed.
-- Mac 1.0.1 (build 202612072300) was submitted 2026-12-15 and is WAITING_FOR_REVIEW. It carries the Mail.app inbox count fix in `ios/App/MacMail.swift`, which compiles but has not been tried on a real inbox yet.
-- Clear inbox ran on the real inboxes on 2026-12-15: 13 messages, all three accounts at zero, counted in Mail.app.
-- Government mail (gc.ca, canada.ca, gov.*) is never filed into a folder. Fixed in `worker.js` and deployed.
-- The sorting rules now know eleven folders (Money, School, AI and Accounts are new). The shipped apps and the website still show seven until the next Mac version. A bank e-Transfer junk bug is fixed.
-- Sort old mail: a button in the Mac app's Settings, in Joshua's own build only, not on the App Store. It has not run successfully on real mail. The first run misfiled some iCloud mail and five moves were undone; the second moved nothing because of a session check bug, now fixed and tested with one made-up email. Still misplaced: Cloudflare invoices, a Claude sign-in link and Ollama mail in Dev, a Craigslist renewal in Archive. Mailbag deleted nothing.
-- License is now Apache 2.0. AGENTS.md is deleted and its docs moved into docs/.
-- Landing: rebuilt in the Joshua Tree look (dunes hero, the live inbox in it, a demo with a Clear inbox button that works signed out, Mac App Store links). Live at mailbag.jaybulb.com.
-- The README and the GitHub description point to the Mac App Store, and the old hosts are now jaybulb.com.
-- Google OAuth: the Mailbag callback is not yet in GCP Web client 1, and the app is not submitted for verification.
-- Outlook: parked. It needs a personal Microsoft account with its own directory.
-- The glass icon and Inter-based fonts from the October loop were meant for the next store build. Check what 1.0.1 actually carries before calling them shipped.
+- Mac 1.1.0 (build 202612300010) and both Pro subscriptions were submitted on 2026-12-29 and are WAITING_FOR_REVIEW. Mac 1.0.1 and iPhone 1.0 are live.
+- New in 1.1.0: every message in a list with a short summary, Archive and Trash on each, a resizable window, a splash, a one-time welcome, and no inbox until a mail account is connected. The demo stays because App Review needs it.
+- Trash moves iCloud mail to Trash. It used to erase it for good. Live on the Worker.
+- iCloud and app-password sign-ins now get previews from the Worker (`mimePreview`). Unit tested and deployed, not yet tried on a real mailbox.
+- The iPhone app has the same changes in code but was not looked at on a screen: the Mac Mini has no simulators installed. No iPhone 1.1.0 was submitted.
+- The Mac Pro screen hid the monthly plan under the buy button. Fixed in `AppPro.swift` with `.compactPicker`. Other Mac apps carry the old copy of that file, so check them.
+- Review notes are capped at 4,000 characters. They are at 3,989.
+
+- 2026-12-30: the web app has its own page at `/app`, with most mail providers, sign out, an API key, `/mcp` and `openapi.json`. Tested against a pretend mail server and the sample inbox. No real Yahoo, AOL, Fastmail, Bell or other account has signed in yet.
+- The apps have the same "other email" sign-in in code. It ships with the version after 1.1.0.
+- Store words for that version are in `metadata/version/1.2.0/`.
 
 ## Next, in order
 
-1. Run Sort old mail on the real mailboxes and check the result, including the misplaced mail above (issue #12). Do not call it working until it has run.
-2. Watch the Mac 1.0.1 review, submitted 2026-12-15.
-3. Watch the iPhone 1.0 review. Report any Apple message to Joshua; reply to Apple only on his yes.
-4. Once 1.0.1 is on the Mac, try the inbox count on a real inbox: the filed and archived tally should match what Mail.app actually moved.
-5. Google OAuth: add `https://mailbag.jaybulb.com/auth/callback` in GCP Web client 1, move `GOOGLE_REDIRECT` and `apiBase` to the mailbag host, then submit for verification to lift the unverified-app warning and the 100-user cap.
-6. Outlook waits for a personal Microsoft account with its own directory. Then `az login`, register the Entra app, make a secret, `wrangler secret put` both values, deploy, and test on a real mailbox.
+1. Watch the Mac 1.1.0 review. Reply to Apple only on Joshua's yes.
+2. Look at the iPhone app on a real screen or on GitHub's Mac, then submit iPhone 1.1.0.
+3. Check the Pro screen in the other Mac apps that use `AppPro.swift`.
+4. Run Sort old mail on the real mailboxes and check the result. The inboxes are sorted, the archives were not touched.
+5. When 1.1.0 is live, change "seven folders" on the site to match the app.
+6. Google OAuth: add `https://mailbag.jaybulb.com/auth/callback` in GCP Web client 1, move `GOOGLE_REDIRECT` and `apiBase` to the mailbag host, then submit for verification.
+7. Outlook waits for a personal Microsoft account with its own directory.
 
 ## Restart prompt
 
 ```
-Mailbag: check asc for Mac 1.0.1 (build 202612072300) and the iPhone 1.0 review. Then work the next item in docs/LOOP-HANDOFF.md.
+Mailbag: check asc for the Mac 1.1.0 review (build 202612300010). Then work the next item in docs/LOOP-HANDOFF.md.
 ```

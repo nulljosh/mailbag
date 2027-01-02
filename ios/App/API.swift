@@ -33,7 +33,8 @@ struct Message: Codable, Identifiable, Equatable {
 
     var sender: String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""
-        return name.isEmpty ? from : name
+        // "<a@b.example>" with no name in front: show the bare address
+        return name.isEmpty || from.hasPrefix("<") ? senderAddress(from) : name
     }
     var domain: String { senderDomain(from) }
     /// One of the smart folders, or nil when the mail is from a person and stays in the inbox.
@@ -205,6 +206,17 @@ struct API {
         return try JSONDecoder().decode(OrganizeResult.self, from: data)
     }
 
+    /// Archives them all in one request: mail servers cut off an account that signs in thirty times in a row. Returns how many moved.
+    func archive(_ messages: [Message]) async throws -> Int {
+        guard !messages.isEmpty else { return 0 }
+        struct Body: Encodable { let messageIds: [String] }
+        struct Done: Decodable { let archived: Int }
+        let body = try JSONEncoder().encode(Body(messageIds: messages.map(\.id)))
+        let (data, response) = try await session.data(for: request("api/archive", method: "POST", body: body))
+        try check(response, data)
+        return try JSONDecoder().decode(Done.self, from: data).archived
+    }
+
     /// The user's own Gmail labels or iCloud folders that match one of ours and still hold mail. Changes nothing.
     func mergeLabels() async throws -> [MergeLabel] {
         let (data, response) = try await session.data(for: request("api/merge"))
@@ -234,6 +246,11 @@ enum Auth {
     /// iCloud, or Gmail with a Google app password: both are plain IMAP on the server.
     static func icloud(email: String, appPassword: String, gmail: Bool = false) async throws -> String {
         try await token("auth/icloud", body: ["email": email, "appPassword": appPassword, "provider": gmail ? "gmail" : "icloud"])
+    }
+
+    /// Any other mail that takes an address and a password. The server finds where it lives, unless `server` says so.
+    static func imap(email: String, appPassword: String, server: String) async throws -> String {
+        try await token("auth/imap", body: ["email": email, "appPassword": appPassword, "server": server])
     }
 
     private static func token(_ path: String, body: [String: String]?) async throws -> String {

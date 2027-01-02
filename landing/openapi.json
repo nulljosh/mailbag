@@ -1,0 +1,372 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Mailbag API",
+  "version": "1.0.0",
+  "description": "Sort one mail inbox. Make a key at https://mailbag.jaybulb.com/app and send it as a Bearer token. It works for 30 days."
+ },
+ "servers": [
+  {
+   "url": "https://mailbag.jaybulb.com"
+  }
+ ],
+ "security": [
+  {
+   "key": []
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "key": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  },
+  "schemas": {
+   "Message": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "snippet": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string",
+      "description": "Suggested folder, or Inbox"
+     },
+     "needsYou": {
+      "type": "boolean"
+     },
+     "replied": {
+      "type": "boolean"
+     },
+     "isJunk": {
+      "type": "boolean"
+     },
+     "openUrl": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "paths": {
+  "/api/whoami": {
+   "get": {
+    "summary": "Which account this key belongs to",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "provider": {
+           "type": "string"
+          },
+          "email": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Something in the request is wrong. The body says what."
+     },
+     "401": {
+      "description": "The key is missing, off or out of date"
+     },
+     "502": {
+      "description": "The mail provider did not answer"
+     }
+    }
+   }
+  },
+  "/api/messages": {
+   "get": {
+    "summary": "The newest 30 messages in the inbox, each with a suggested folder",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Message"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Something in the request is wrong. The body says what."
+     },
+     "401": {
+      "description": "The key is missing, off or out of date"
+     },
+     "502": {
+      "description": "The mail provider did not answer"
+     }
+    },
+    "parameters": [
+     {
+      "name": "v",
+      "in": "query",
+      "description": "Send 2 for all eleven folders",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        2
+       ]
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "description": "Send 0 to sort by rules only",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/api/organize": {
+   "post": {
+    "summary": "File messages into Mailbag folders",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "organized": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "integer"
+           }
+          },
+          "failed": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Something in the request is wrong. The body says what."
+     },
+     "401": {
+      "description": "The key is missing, off or out of date"
+     },
+     "502": {
+      "description": "The mail provider did not answer"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "items"
+        ],
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "messageId",
+            "category"
+           ],
+           "properties": {
+            "messageId": {
+             "type": "string"
+            },
+            "category": {
+             "type": "string",
+             "enum": [
+              "Receipts",
+              "Money",
+              "Travel",
+              "School",
+              "Dev",
+              "AI",
+              "Accounts",
+              "Newsletters",
+              "Social",
+              "Promotions",
+              "Junk",
+              "Customers",
+              "Suppliers"
+             ]
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/archive": {
+   "post": {
+    "summary": "Archive messages, 200 at most",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "archived": {
+           "type": "integer"
+          },
+          "failed": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Something in the request is wrong. The body says what."
+     },
+     "401": {
+      "description": "The key is missing, off or out of date"
+     },
+     "502": {
+      "description": "The mail provider did not answer"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "messageIds"
+        ],
+        "properties": {
+         "messageIds": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/action": {
+   "post": {
+    "summary": "Archive, trash, file or unsubscribe from one message",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Something in the request is wrong. The body says what."
+     },
+     "401": {
+      "description": "The key is missing, off or out of date"
+     },
+     "502": {
+      "description": "The mail provider did not answer"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "messageId",
+         "action"
+        ],
+        "properties": {
+         "messageId": {
+          "type": "string"
+         },
+         "action": {
+          "type": "string",
+          "enum": [
+           "archive",
+           "delete",
+           "organize",
+           "unsubscribe"
+          ],
+          "description": "delete moves to Trash"
+         },
+         "category": {
+          "type": "string",
+          "enum": [
+           "Receipts",
+           "Money",
+           "Travel",
+           "School",
+           "Dev",
+           "AI",
+           "Accounts",
+           "Newsletters",
+           "Social",
+           "Promotions",
+           "Junk",
+           "Customers",
+           "Suppliers"
+          ],
+          "description": "Only for organize"
+         },
+         "listUnsubscribe": {
+          "type": "string",
+          "description": "Only for unsubscribe, as /api/messages gave it"
+         },
+         "oneClick": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

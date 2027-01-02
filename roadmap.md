@@ -6,11 +6,11 @@
 - Outlook needs a personal Microsoft account with its own directory. The current Microsoft account cannot register apps. See docs/LOOP-HANDOFF.md.
 
 ## Live on the stores (App Store Connect, read 2026-12-28)
+- Mac 1.1.0 (build 202612300010) is waiting for review, submitted 2026-12-29 with both Pro subscriptions.
 - Mac 1.0.1 (build 202612072300) is live. Submitted 2026-12-15 on Joshua's yes.
 - iPhone 1.0 (build 202611212115) is live. Resubmitted 2026-11-21 after a 2.1 rejection.
 
 ## Open
-- [x] Better filtering, next up (Joshua, 2026-12-16). Contact-form leads stay in the inbox. The web, iPhone and Mac have two sender rules, Always keep sender and Always file to a folder, and those rules can file to Customers and Suppliers. The app versions still need a release.
 - [ ] Run Sort old mail on the real mailboxes and check the result. The first run misfiled some iCloud mail and was partly undone, the second moved nothing, and the session fix has not run on real mail. `test.js` now sends more made-up mail through it first, as Joshua asked.
 
 ## Ingested 2026-10-16
@@ -35,6 +35,5 @@
 - [ ] (Note "Mailbag") Why not on iOS? The App Store page on iPhone says "Not compatible with this device" and "Only on Mac". (notes/attachments/2026-12-17/24281-1.png)
 
 ## Ingested 2026-12-19
-- [ ] (Note "Mailbag") App needs a splash screen.
 
 ## Ingested 2026-12-22

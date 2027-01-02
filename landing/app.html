@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mailbag on the web: clear your inbox in the browser</title>
+<meta name="description" content="Connect Gmail, iCloud, Yahoo or most other email and clear your inbox in the browser. With an API and an MCP server for your own tools.">
+<meta name="theme-color" content="#0062cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0062cc" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://mailbag.jaybulb.com/app">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Mailbag on the web">
+<meta property="og:description" content="Connect Gmail, iCloud, Yahoo or most other email and clear your inbox in the browser.">
+<meta property="og:url" content="https://mailbag.jaybulb.com/app">
+<meta property="og:image" content="https://mailbag.jaybulb.com/og.png">
+<link rel="stylesheet" href="tokens.css?v=6">
+<link rel="stylesheet" href="landing.css?v=7">
+</head>
+<body>
+<nav class="localnav" aria-label="Main">
+  <div class="pill">
+    <a class="brand" href="/" aria-label="Mailbag home"><img src="icon.svg" alt="" width="24" height="24"><span>Mailbag</span></a>
+    <a class="link" href="#api">API and MCP</a><a class="link" href="privacy">Privacy</a>
+    <a class="get" href="https://apps.apple.com/app/id6811141466?mt=12">Get for Mac</a>
+  </div>
+</nav>
+<main class="webapp">
+  <h1>Your inbox</h1>
+  <div id="account"></div>
+  <div class="inbox" id="inbox" role="region" aria-label="Your inbox, live"><div id="inboxBody"></div></div>
+  <section id="api">
+    <h2>API and MCP</h2>
+    <p>Use this inbox from your own scripts, or let Claude and other AI tools file it for you. They can list, file, archive and trash. They cannot send mail, and nothing is deleted for good.</p>
+    <div id="key"><p>Connect a mail account above, then make a key here.</p></div>
+    <p>MCP server: <code>https://mailbag.jaybulb.com/mcp</code>, with the key as a Bearer token. The API is described in <a href="openapi.json">openapi.json</a>.</p>
+  </section>
+</main>
+<footer><p class="legal">&copy; 2026 Joshua Trommel &middot; <a href="/">Mailbag</a> &middot; <a href="privacy">Privacy</a> &middot; <a href="https://github.com/nulljosh/mailbag">Source</a></p></footer>
+<script type="module" src="inbox.js?v=1"></script>
+</body>
+</html>

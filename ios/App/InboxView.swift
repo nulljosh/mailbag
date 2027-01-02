@@ -52,6 +52,9 @@ struct InboxView: View {
                 if let api = session.api, !session.isDemo { MergeSection(api: api) }
             }
             .refreshable { await load() }
+            #if os(iOS)
+            .onChange(of: messages) { WatchLink.shared.send(inbox: messages) }
+            #endif
             .navigationTitle("Inbox")
             .toolbar {
                 Button(filing ? "Clearing..." : "Clear inbox") { Task { await clearAll() } }
@@ -79,6 +82,7 @@ struct InboxView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(m.sender).font(.mb(.subheadline, .semibold)).foregroundStyle(m.isJunk ? Color.accentColor : .primary)
             Text(m.subject ?? "(no subject)").font(.mb(.subheadline))
+            if let snippet = m.snippet, !snippet.isEmpty { Text(Summary.preview(snippet)).font(.mb(.footnote)).foregroundStyle(.secondary).lineLimit(3) }
             Text(caption(m))
                 .font(.mb(.caption)).foregroundStyle(.secondary)
             if m.needsYou == true {
@@ -91,7 +95,7 @@ struct InboxView: View {
         }
         .padding(.vertical, 2)
         .swipeActions(edge: .trailing) {
-            Button("Delete", role: .destructive) { Task { await run(.delete, m) } }
+            Button("Trash", role: .destructive) { Task { await run(.delete, m) } }
             Button("Archive") { Task { await run(.archive, m) } }.tint(.gray)
             if let folder = m.folder { Button("File") { Task { await run(.organize, m) } }.tint(.accentColor).accessibilityLabel("File to \(folder)") }
         }
@@ -112,7 +116,7 @@ struct InboxView: View {
                     Task { await load() }
                 }
             }.disabled(filing)
-            Button("Delete", role: .destructive) { Task { await run(.delete, m) } }
+            Button("Trash", role: .destructive) { Task { await run(.delete, m) } }
         }
     }
 
@@ -149,7 +153,13 @@ struct InboxView: View {
     /// Inbox zero: file what has a box, archive the people, leave what needs the user. Nothing is deleted.
     private func clearAll() async {
         await fileAll()
-        for m in people { await run(.archive, m) }
+        if let api = session.api, !people.isEmpty {
+            do {
+                let leaving = people
+                // all or nothing, unless it is Outlook, so anything short of all of them stays on screen until the reload below
+                if try await api.archive(leaving) == leaving.count { withAnimation { messages.removeAll { m in leaving.contains { $0.id == m.id } } } }
+            } catch { self.error = error.localizedDescription }
+        }
         // The server hands over 30 at a time, so show what is still there. The demo is fixed sample mail and would all come back.
         if error == nil, !session.isDemo { await load() }
         let left = needing.isEmpty ? "" : " \(needing.count) left for you to deal with, then archive."

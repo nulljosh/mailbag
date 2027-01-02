@@ -25,3 +25,9 @@ binding = "AI"
 
 [observability]
 enabled = true
+
+# Sign-in tries per address, so nobody can use us to guess mail passwords.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "6811"
+simple = { limit = 20, period = 60 }

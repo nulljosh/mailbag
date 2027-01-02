@@ -81,6 +81,32 @@ enum MacMail {
         """)
     }
 
+    /// The start of one inbox message as plain text. It stays on this Mac. Takes an id from `inbox()`.
+    static func body(_ id: String) throws -> String {
+        let f = id.components(separatedBy: sep)
+        guard f.count == 2, let mid = Int(f[1]) else { return "" }
+        return try run("""
+        tell application "Mail" to set t to content of (first message of mailbox "INBOX" of account \(quoted(f[0])) whose id is \(mid))
+        if (length of t) > 3000 then set t to text 1 thru 3000 of t
+        return t
+        """)
+    }
+
+    /// Moves one inbox message to its account's Trash. True only if it really left the inbox.
+    static func trash(_ id: String) throws -> Bool {
+        let f = id.components(separatedBy: sep)
+        guard f.count == 2, let mid = Int(f[1]) else { return false }
+        return try run("""
+        tell application "Mail"
+            set b to mailbox "INBOX" of account \(quoted(f[0]))
+            try
+                delete (first message of b whose id is \(mid))
+            end try
+            return ((count of (messages of b whose id is \(mid))) is 0) as string
+        end tell
+        """) == "true"
+    }
+
     /// Mail that was already cleared: what sits in Mailbag's folders and the newest 500 in Archive, per non-Gmail account.
     /// The id is "account<US>message id<US>mailbox".
     static func cleared() throws -> [MailItem] {
